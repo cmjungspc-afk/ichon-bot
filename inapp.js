@@ -59,9 +59,29 @@
   window.showOpenOutside=function(){if(!inapp)return false;d._inst=false;open('inapp');return true};
   window.isInappBrowser=inapp;
   /* 휴대폰에 깔린 브라우저로 넘기기: 안드로이드는 시스템이 브라우저 목록(또는 기본 브라우저)을 띄움 */
-  window.openInSystemBrowser=function(){var u=url(),np=u.replace(/^https?:\/\//,''),enc=encodeURIComponent(u);
+  window.openInSystemBrowser=function(){var u=url();u=u+(u.indexOf('?')<0?'?':'&')+'install=1';var np=u.replace(/^https?:\/\//,''),enc=encodeURIComponent(u);
     if(android){go('intent://'+np+'#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url='+enc+';end');return true}
     if(kakao){go('kakaotalk://web/openExternal?url='+enc);return true}
     if(line){go(u+(u.indexOf('?')<0?'?':'&')+'openExternalBrowser=1');return true}
     return false};
+
+  /* 카톡에서 넘어와 브라우저로 열리면(?install=1) 바로 '앱으로 설치할까요?' 창 — 버튼 한 번이면 설치 창이 떠요
+     (브라우저 규칙상 사람이 한 번은 눌러야 설치 창을 띄울 수 있어요) */
+  var bip=null;window.addEventListener('beforeinstallprompt',function(e){bip=e});
+  function askInstall(){
+    var sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(sa||inapp)return;
+    var name=(document.querySelector('meta[name="apple-mobile-web-app-title"]')||{}).content||document.title||'이 앱';
+    var w=document.createElement('div');w.className='iasx-bg';var p=document.createElement('div');p.className='iasx';p.setAttribute('role','dialog');
+    p.innerHTML='<h3>📲 '+name.replace(/</g,'&lt;')+'을(를) 앱으로 설치할까요?</h3><p>홈 화면에 아이콘이 생기고, 다음부터 바로 열 수 있어요.</p>'+
+      '<button type="button" class="b i" data-k="y">설치하기</button><p class="tip" hidden></p><button type="button" class="b x" data-k="n">나중에</button>';
+    document.body.appendChild(w);document.body.appendChild(p);
+    var done=function(){p.remove();w.remove()};w.onclick=done;
+    p.addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(!b)return;
+      if(b.getAttribute('data-k')==='n')return done();
+      if(bip){var x=bip;bip=null;done();try{x.prompt()}catch(_){}return}
+      if(!b._w){b._w=1;b.textContent='잠시만요…';setTimeout(function(){b.textContent='설치하기';b.click()},1200);return}
+      var t=p.querySelector('.tip');t.hidden=false;t.innerHTML=ios?'아래 <b>공유 버튼(□↑)</b> → <b>홈 화면에 추가</b>를 눌러 주세요.':samsung?'아래 <b>≡ 메뉴 → 현재 페이지 추가 → 홈 화면</b>을 눌러 주세요.':'오른쪽 위 <b>⋮ 메뉴 → 앱 설치</b>(또는 <b>홈 화면에 추가</b>)를 눌러 주세요.'})}
+  if(/[?&]install=1/.test(location.search)){
+    try{history.replaceState(null,'',location.href.replace(/([?&])install=1&?/,'$1').replace(/[?&]$/,''))}catch(_){}
+    if(document.body)setTimeout(askInstall,600);else document.addEventListener('DOMContentLoaded',function(){setTimeout(askInstall,600)})}
 })();
