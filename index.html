@@ -1579,11 +1579,11 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
   window.addEventListener('appinstalled',()=>{b.textContent='설치됐어요!';b.disabled=true});
   const ua=navigator.userAgent||'',kakao=/KAKAOTALK/i.test(ua),inapp=kakao||/NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua);
   const show=()=>{hp.hidden=false;try{hp.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}};
-  if(inapp){b.textContent=kakao?'크롬으로 열어서 설치하기':'다른 브라우저로 열어서 설치하기';const n=document.getElementById('instInapp');if(n)n.hidden=false}
-  b.hidden=false;b.addEventListener('click',async()=>{
-    if(window.showOpenOutside&&window.showOpenOutside())return;
-    if(inapp){show();return}
-    if(dp){dp.prompt();try{const r=await dp.userChoice;if(r.outcome==='accepted'){b.textContent='설치됐어요!';b.disabled=true}}catch(e){}dp=null;return}
+  if(inapp){const n=document.getElementById('instInapp');if(n)n.hidden=false}
+  const doInstall=async()=>{if(!dp)return;const p=dp;dp=null;p.prompt();try{const r=await p.userChoice;if(r.outcome==='accepted'){b.textContent='설치됐어요!';b.disabled=true}}catch(e){}};
+  b.hidden=false;b.addEventListener('click',()=>{
+    if(window.openInstallChooser){window.openInstallChooser(dp?doInstall:null);return}
+    if(dp){doInstall();return}
     if(hp.hidden)show();else hp.hidden=true})})();
 {const tg=$('#kpiTog'),kp=$('#kpis');let op=false;try{op=localStorage.getItem('ib_kpi')==='1'}catch(e){}
   const set=o=>{kp.hidden=!o;tg.setAttribute('aria-expanded',o);tg.querySelector('.tgi').innerHTML=o?'<b>닫기</b>▲':'<b>열기</b>▼';try{localStorage.setItem('ib_kpi',o?'1':'0')}catch(e){}};
