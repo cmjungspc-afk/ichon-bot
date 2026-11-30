@@ -1543,15 +1543,15 @@ initBuilder();
 /* ---------- 다크 모드 · 캐롤 · 눈 ---------- */
 (function(){
   const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v==='1'}catch(e){return d}},ss=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
-  let dark=ls('ib_dark',false),snow=ls('ib_snow',true),music=ls('ib_sound',true),sfx=music;
+  let dark=ls('ib_dark',false),snow=true,music=ls('ib_sound',true),sfx=music;
   const IC={music:'<svg viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13" fill="none"/><circle cx="6.5" cy="18" r="2.6" fill="#e0664f"/><circle cx="17.5" cy="16" r="2.6" fill="#e0664f"/></svg>',
    dark:'<svg viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="#f6dc9a"/><path d="M17 3v3M15.5 4.5h3"/></svg>',
    snow:'<svg viewBox="0 0 24 24" fill="none" stroke="#5b8fb3" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>'};
   const bar=document.createElement('div');bar.className='sndbar';
-  bar.innerHTML=`<div class="zrow"><button type="button" id="bZin" class="zb" aria-label="확대">＋</button><button type="button" id="bZout" class="zb" aria-label="축소">－</button></div><div class="prow"><button type="button" id="bMusic" class="pill">🔊 소리 <em></em></button><button type="button" id="bSnow" class="pill">❄️ 눈 <em></em></button><button type="button" id="bDark" class="pill">🌙 다크 <em></em></button></div>`;
+  bar.innerHTML=`<div class="zrow"><button type="button" id="bZin" class="zb" aria-label="확대">＋</button><button type="button" id="bZout" class="zb" aria-label="축소">－</button></div><div class="prow"><button type="button" id="bMusic" class="pill">🔊 소리 <em></em></button><button type="button" id="bDark" class="pill">🌙 다크 <em></em></button></div>`;
   document.body.appendChild(bar);
   const apply=()=>{document.documentElement.classList.toggle('dark',dark);document.documentElement.classList.toggle('nosnow',!snow);
-    const set=(id,on)=>{const b=document.getElementById(id);b.classList.toggle('on',on);b.classList.toggle('off',!on);b.setAttribute('aria-pressed',on);const e=b.querySelector('em');if(e)e.textContent=on?'ON':'OFF'};set('bMusic',music);set('bDark',dark);set('bSnow',snow)};
+    const set=(id,on)=>{const b=document.getElementById(id);b.classList.toggle('on',on);b.classList.toggle('off',!on);b.setAttribute('aria-pressed',on);const e=b.querySelector('em');if(e)e.textContent=on?'ON':'OFF'};set('bMusic',music);set('bDark',dark)};
   /* 저작권 없는 전통 캐롤 (스케쥴표와 다른 곡): 고요한 밤, 소나무야, 기쁘다 구주 오셨네 */
   const S=(str,bpm)=>({bpm,notes:str.trim().split(/\s+/).map(t=>{const a=t.split(':');return[a[0],+a[1]]})});
   const SONGS=[
@@ -1576,7 +1576,7 @@ initBuilder();
   {const sn=document.querySelector('.snow');if(sn){let h='';for(let k=0;k<55;k++){const big=Math.random()<.22,sz=(3+Math.random()*7).toFixed(1),l=(Math.random()*100).toFixed(1),du=(7+Math.random()*12).toFixed(1),de=(-Math.random()*18).toFixed(1),op=(.55+Math.random()*.45).toFixed(2);
     h+=big?`<i class="fl" style="left:${l}%;animation-duration:${du}s;animation-delay:${de}s;font-size:${(9+Math.random()*9).toFixed(0)}px;opacity:${op}">❄</i>`:`<i style="left:${l}%;animation-duration:${du}s;animation-delay:${de}s;width:${sz}px;height:${sz}px;opacity:${op}"></i>`}sn.insertAdjacentHTML('beforeend',h)}}
   document.getElementById('bDark').addEventListener('click',()=>{dark=!dark;ss('ib_dark',dark);apply()});
-  document.getElementById('bSnow').addEventListener('click',()=>{snow=!snow;ss('ib_snow',snow);apply()});
+  /* 눈은 항상 켜짐 */
   /* 확대·축소: 버튼만 (스크롤 중 저절로 확대되던 핀치 처리 제거) */
   let zm=1;try{zm=+localStorage.getItem('ib_zoom')||1}catch(e){}
   const setZ=v=>{zm=Math.min(2,Math.max(.7,Math.round(v*100)/100));document.body.style.zoom=zm;try{localStorage.setItem('ib_zoom',zm)}catch(e){}};
