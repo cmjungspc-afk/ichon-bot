@@ -536,6 +536,23 @@ header .top>div:not(#kpis){flex:1 1 100%;min-width:0}
 /* 소리·다크 버튼 색 통일 (켜짐/꺼짐은 오른쪽 ON·OFF 표시로만) */
 .sndbar button.pill,.sndbar button.pill.on,.sndbar button.pill.off{background:#fffaf1!important;opacity:1!important}
 html.dark .sndbar button.pill,html.dark .sndbar button.pill.on{background:#352c23!important}
+
+.kpis.mk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 14px}
+@media(max-width:1000px){.kpis.mk{grid-template-columns:minmax(0,1fr)}}
+/* 열기·닫기 표시가 뒤집히지 않게 */
+.togb .tgi,.kpitog[aria-expanded="true"] .tgi{transform:none!important}
+
+/* 이번달 요약도 이번년도와 같은 모양 */
+.kpis.mk .krow{padding:3px 6px 3px 4px;gap:5px;border-width:1.5px;border-radius:12px;flex-wrap:nowrap}
+.kpis.mk .krl{font-size:13px;min-width:38px;padding:0 2px}
+.kpis.mk .kpi{padding:3px 8px!important;border-width:1.5px!important;border-radius:10px!important;box-shadow:0 2px 0 rgba(58,40,28,.15)!important;column-gap:6px!important;flex:1 1 0;min-width:0}
+.kpis.mk .kpi .ic{width:20px!important;height:20px!important;padding:2px!important;border-width:1.5px!important}
+.kpis.mk .kpi b{font-size:17px!important;line-height:1.2}
+.kpis.mk .kpi span{font-size:11px!important;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpis.mk .kpi:hover{transform:none}
+.kpis.mk .krow{flex-wrap:wrap}
+.kpis.mk .kpi{flex:1 1 30%}
+.kpis.mk .kpi span{white-space:normal}
 .lock{position:fixed;inset:0;z-index:9999;background:#f3ead9;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#fffaf1;border:3px solid #5b4636;border-radius:22px 18px 24px 17px;box-shadow:3px 4px 0 #5b4636;padding:26px 22px;max-width:340px;width:100%;text-align:center;font-family:"Jua",sans-serif;color:#5b4636}
 .lockm{font-size:44px}.lockc h2{margin:4px 0 8px;font-size:26px}.lockc>*{max-width:100%}.lockc p{width:100%;font-family:"Noto Sans KR",sans-serif;font-size:14px;color:#7a6450;margin:0 0 14px}
@@ -1011,6 +1028,20 @@ function renderLoss(){if(!LS)return;const v=UI.loss,[d0,d1]=rangeOf(v),t=UI.ltyp
   const lq=T.loss_query({group:'month',filter:xf});const lr=Object.fromEntries(lq.items.map(x=>[x.key,x]));const mo=T.sales_daily({group:'month',filter:xf}).items;const mx=Math.max(...mo.map(x=>x.amt),1);
   $('#lossMT').textContent=(Ls?pl+' ':'')+'월별 매출 · 로스율';
   $('#lossM').innerHTML=mo.map(x=>{const l=lr[x.key]||{};return `<div class="br"><span>${+x.key.slice(5)}월 ${esc(won(x.amt))}</span><span class="t"><i style="width:${(x.amt/mx*100).toFixed(1)}%"></i></span><span class="v">로스 ${esc(won(l.loss_amt||0))} · ${l.loss_rate_vs_sales??'-'}% <span style="color:var(--sub)">(전년 ${l.prev_loss_rate_vs_sales??'-'}%)</span></span></div>`}).join('')}
+/* 이번달 누계 요약: 위쪽 '이번년도' 6줄과 같은 모양으로 이번 달만 */
+function monthKpis(){try{
+  const mm=(PG&&PG.month)||S_END.slice(0,7),m=+mm.slice(5),d0=mm+'-01',dl=mm+'-'+String(new Date(+mm.slice(0,4),m,0).getDate()).padStart(2,'0'),d1=dl<S_END?dl:S_END;
+  const f1=v=>Number(v).toFixed(1),r1=v=>Math.round(v*10)/10,sg=v=>(v>0?'+':'')+v;
+  const row=(cls,lab,ic,big,sub,mid,midSub,right,rightSub)=>`<div class="krow ${cls}"><span class="krl">${lab}</span><div class="kpi" data-ic="${ic}"><b>${big}</b><span>${sub}</span></div><div class="kpi" data-ic="up">${mid}<span>${midSub}</span></div><div class="kpi" data-ic="${ic==='coin'&&cls==='ks'?'sales':ic}">${right}<span>${rightSub}</span></div></div>`;
+  const B=(v,good)=>`<b class="${good?'up':'dn'}">${v}</b>`;let h='';
+  if(DS){const a=T.sales_daily({group:'L',date_from:d0,date_to:d1}).total;h+=row('ks','매출','coin',esc(won(a.amt)),`${m}월 매출 (${+d0.slice(8)}~${+d1.slice(8)}일)`,B(sg(a.yoy)+'%',a.diff>=0),'전년 같은 기간 대비',B(esc(dWon(a.diff)),a.diff>=0),'전년 같은 기간 증감액')}
+  if(LS){const l=T.loss_query({group:'L',date_from:d0,date_to:d1}).total,rp=r1(l.loss_rate_vs_sales-l.prev_loss_rate_vs_sales);h+=row('kl','로스','loss',esc(won(l.loss_amt)),`${m}월 로스 · 매출 대비 ${l.loss_rate_vs_sales}%`,B(sg(l.loss_yoy)+'%',l.loss_diff<=0),`전년 같은 기간 대비 (로스율 ${sg(f1(rp))}%p)`,B(esc(dWon(l.loss_diff)),l.loss_diff<=0),'전년 같은 기간 증감액')}
+  if(PL&&PL.months.includes(mm)){const r=T.pl_query({month_from:mm,month_to:mm,items:['제상품원가','인건비','소모품비','점포이익']}).items,g=k=>r.find(x=>x.name===k);const c=g('제상품원가'),lb=g('인건비'),sm=g('소모품비'),op=g('점포이익');
+    const cost=(cls,lab,ic,x,isRate)=>{const dp=r1(x.ratio_cur-x.ratio_prev);return row(cls,lab,ic,isRate?x.ratio_cur+'%':esc(won(x.cur)),isRate?`${m}월 원가율 · ${esc(won(x.cur))}`:`${m}월 ${lab==='소모품'?'소모품비':lab} · 매출비 ${f1(x.ratio_cur)}%`,B(isRate?sg(dp)+'%p':sg(x.yoy)+'%',isRate?dp<=0:x.diff<=0),isRate?`원가율 전년 대비 (전년 ${f1(x.ratio_prev)}%)`:`전년 같은 달 대비 (매출비 ${sg(dp)}%p)`,B(esc(dWon(x.diff)),x.diff<=0),isRate?`원가 금액 증감 (${sg(x.yoy)}%)`:'전년 같은 달 증감액')};
+    h+=cost('kc','원가','cost',c,1)+cost('kb','인건비','labor',lb)+cost('ksm','소모품','box',sm);
+    const od=r1(op.ratio_cur-op.ratio_prev);h+=row('kop','점포이익','coin',esc(won(op.cur)),`${m}월 점포이익 · 이익률 ${f1(op.ratio_cur)}%`,B(sg(od)+'%p',od>=0),`이익률 전년 대비 (전년 ${f1(op.ratio_prev)}%)`,B(esc(dWon(op.diff)),op.diff>=0),`전년 같은 달 증감액 (${sg(op.yoy)}%)`)}
+  else{const pc=progCostData();if(pc){const dp=r1(pc.rate-pc.prate);h+=row('kc','원가','cost',pc.rate+'%',`${m}월 진행 원가율`,B(sg(dp)+'%p',dp<=0),`원가율 전년 대비 (전년 ${pc.prate}%)`,'<b>-</b>','인건비·소모품·점포이익은 월 마감 후 나와요')}}
+  return h?`<div class="kpis mk">${h}</div>`:''}catch(e){return ''}}
 /* 점유비 탭 */
 const SHUI={per:'ytd'};
 function shTable(L,tot,ptot,lab,top){const r1=v=>Math.round(v*10)/10;const rows=L.filter(x=>x.amt>0||x.prev_amt>0).sort((a,b)=>b.amt-a.amt).slice(0,top||99);const mx=Math.max(...rows.map(x=>x.amt/tot*100),1);
@@ -1115,7 +1146,7 @@ function drawQuick(){const sel=!!QP,P=partOf(QP);
 function showView(v){if(v==='closed'){{const c=$('#ctaProg');if(c&&c.classList){c.classList.remove('on');c.setAttribute('aria-expanded','false');const t=c.querySelector('.tgi');if(t)t.innerHTML='<b>열기</b>▼'}}for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-pressed','false');for(const x of document.querySelectorAll('.view'))x.hidden=true;return}if(!['prog','bot','share','sales','loss','pl','sheet'].includes(v))v='prog';
   for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-pressed',b.dataset.v===v);{const c=$('#ctaProg');if(c&&c.classList){c.classList.toggle('on',v==='prog');c.setAttribute('aria-expanded',v==='prog');const t=c.querySelector('.tgi');if(t)t.innerHTML=v==='prog'?'<b>닫기</b>▲':'<b>열기</b>▼'}}
   for(const x of document.querySelectorAll('.view'))x.hidden=x.id!=='v-'+v;
-  if(D){if(v==='prog')$('#progBox').innerHTML=progReport();if(v==='sales')renderSales();if(v==='loss')renderLoss();if(v==='pl')renderPL();if(v==='sheet')renderPLSheet();if(v==='share')renderShare()}}
+  if(D){if(v==='prog'){$('#progBox').innerHTML=monthKpis()+progReport();try{decorate()}catch(e){}}if(v==='sales')renderSales();if(v==='loss')renderLoss();if(v==='pl')renderPL();if(v==='sheet')renderPLSheet();if(v==='share')renderShare()}}
 /* ---------- 생산 조정(늘릴/줄일) 엔진 ---------- */
 const LEFT=['폐기·기부'];
 /* 주문 후 만드는 상품(미리 만들지 않음) → 생산 조정 대상에서 제외 */
