@@ -553,7 +553,7 @@ html.dark .plgrp .sb.grp{background:#2c3a24}
 
 <section class="view" id="v-prog" hidden><div class="card wide" id="progBox"></div></section>
 
-<section class="view" id="v-bot">
+<section class="view" id="v-bot" hidden>
   <div class="card wide qb">
     <h3>무엇을 볼까요?</h3>
     <p class="s">위에서부터 순서대로 누르면 아래에 바로 답이 나와요.</p>
@@ -1631,6 +1631,9 @@ new ResizeObserver(drawHours).observe($('#hr'));
 }).catch(()=>{$('#warn').textContent='데이터를 불러오지 못했어요.'})}
 
 
+
+/* 데이터 불러오기 전에도 버튼 모양(아이콘·날짜·크기)을 미리 맞춰 둠 */
+try{decorate()}catch(e){}
 }
 </script>
 <script src="inapp.js"></script>
