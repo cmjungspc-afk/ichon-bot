@@ -1582,7 +1582,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
   if(inapp){const n=document.getElementById('instInapp');if(n)n.hidden=false}
   const doInstall=async()=>{if(!dp)return;const p=dp;dp=null;p.prompt();try{const r=await p.userChoice;if(r.outcome==='accepted'){b.textContent='설치됐어요!';b.disabled=true}}catch(e){}};
   b.hidden=false;b.addEventListener('click',()=>{
-    if(window.openInstallChooser){window.openInstallChooser(dp?doInstall:null);return}
+    if(inapp&&window.openInSystemBrowser&&window.openInSystemBrowser())return;
     if(dp){doInstall();return}
     if(hp.hidden)show();else hp.hidden=true})})();
 {const tg=$('#kpiTog'),kp=$('#kpis');let op=false;try{op=localStorage.getItem('ib_kpi')==='1'}catch(e){}

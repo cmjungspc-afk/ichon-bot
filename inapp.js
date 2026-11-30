@@ -58,4 +58,10 @@
   window.openInstallChooser=function(fn){prompter=typeof fn==='function'?fn:null;d._inst=true;open('install');return true};
   window.showOpenOutside=function(){if(!inapp)return false;d._inst=false;open('inapp');return true};
   window.isInappBrowser=inapp;
+  /* 휴대폰에 깔린 브라우저로 넘기기: 안드로이드는 시스템이 브라우저 목록(또는 기본 브라우저)을 띄움 */
+  window.openInSystemBrowser=function(){var u=url(),np=u.replace(/^https?:\/\//,''),enc=encodeURIComponent(u);
+    if(android){go('intent://'+np+'#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url='+enc+';end');return true}
+    if(kakao){go('kakaotalk://web/openExternal?url='+enc);return true}
+    if(line){go(u+(u.indexOf('?')<0?'?':'&')+'openExternalBrowser=1');return true}
+    return false};
 })();
