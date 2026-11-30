@@ -1564,6 +1564,10 @@ function mascotPng(){return new Promise(res=>{try{const svg=document.querySelect
 
 /* ---------- 웹 버전: 비밀번호 잠금 · 복호화 · 새 데이터 확인 · 홈 화면 설치 ---------- */
 const BUNDLE={};const getJ=n=>Promise.resolve(BUNDLE[n]??null);let DVER='';
+/* ?reset=1 로 열면 이 기기의 이촌봇 기록만 지우고 처음(비밀번호 화면)부터 — 같은 주소를 쓰는 스케쥴표 기록은 건드리지 않음 */
+if(/[?&]reset=1/.test(location.search)){try{Object.keys(localStorage).filter(k=>/^ib_|^part$|^plSel$/.test(k)).forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('iasx_off')}catch(e){}
+  try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(r.scope.includes('/ichon-bot/'))r.unregister()}));caches&&caches.keys().then(ks=>ks.filter(k=>k.startsWith('ichonbot')).forEach(k=>caches.delete(k)))}catch(e){}
+  try{history.replaceState(null,'',location.pathname)}catch(e){}}
 async function unlock(pw){const buf=new Uint8Array(await (await fetch('data.enc?'+Date.now(),{cache:'no-store'})).arrayBuffer());
   const salt=buf.slice(0,16),iv=buf.slice(16,28),ct=buf.slice(28);
   const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
