@@ -512,6 +512,24 @@ html.dark .plgrp .sb.grp{background:#2c3a24}
 .tabin .tab svg.ic{width:20px;height:20px}
 .tabin .tab svg{flex:none}
 @media(min-width:900px){.tabin{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
+
+/* 하단 버튼: 글자 버튼 (효과음·눈·다크·BGM) + 확대·축소 */
+.sndbar{right:8px!important;bottom:8px!important;display:flex!important;flex-direction:column;align-items:flex-end;gap:6px!important;max-width:calc(100vw - 16px)}
+.sndbar .zrow,.sndbar .prow{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sndbar button{width:auto!important;height:auto!important;border-radius:99px!important;display:inline-flex!important;align-items:center;gap:4px;padding:6px 11px!important;font-family:"Jua",sans-serif;font-size:14px;color:#5b4636;background:#fffaf1!important;white-space:nowrap}
+.sndbar button.zb{width:36px!important;height:36px!important;padding:0!important;justify-content:center;font-size:20px;border-radius:50%!important}
+.sndbar button.pill em{font-style:normal;font-size:12px;padding:1px 6px;border-radius:99px;background:#d9cbb4;color:#fff}
+.sndbar button.pill.on{background:#f6c56b!important}.sndbar button.pill.on em{background:#6f9650}
+.sndbar button.pill.off{opacity:.85}.sndbar button.off::after{display:none!important}
+html.dark .sndbar button{background:#352c23!important;color:#f3e9da;border-color:#e9d6b8}html.dark .sndbar button.pill.on{background:#8a6a2e!important}
+/* 쌓인 눈: 카드 윗면 */
+.card,header .top{position:relative}
+.card::before,header .top::before{content:"";position:absolute;left:10px;right:10px;top:-2px;height:15px;pointer-events:none;z-index:3;border-radius:0 0 12px 12px;
+ background:radial-gradient(circle at 12px 2px,#fff 10px,transparent 11px) 0 0/38px 15px repeat-x,radial-gradient(circle at 30px 0,#fff 8px,transparent 9px) 0 0/38px 15px repeat-x,linear-gradient(#fff,#fff) 0 0/100% 5px no-repeat;
+ filter:drop-shadow(0 2px 1px rgba(110,140,160,.35))}
+html.dark .card::before,html.dark header .top::before{filter:drop-shadow(0 2px 1px rgba(0,0,0,.5)) brightness(.88)}
+html.nosnow .card::before,html.nosnow header .top::before{display:none}
+.snow{z-index:1}
 .lock{position:fixed;inset:0;z-index:9999;background:#f3ead9;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#fffaf1;border:3px solid #5b4636;border-radius:22px 18px 24px 17px;box-shadow:3px 4px 0 #5b4636;padding:26px 22px;max-width:340px;width:100%;text-align:center;font-family:"Jua",sans-serif;color:#5b4636}
 .lockm{font-size:44px}.lockc h2{margin:4px 0 8px;font-size:26px}.lockc>*{max-width:100%}.lockc p{width:100%;font-family:"Noto Sans KR",sans-serif;font-size:14px;color:#7a6450;margin:0 0 14px}
@@ -1525,15 +1543,15 @@ initBuilder();
 /* ---------- 다크 모드 · 캐롤 · 눈 ---------- */
 (function(){
   const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v==='1'}catch(e){return d}},ss=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
-  let dark=ls('ib_dark',false),snow=ls('ib_snow',true),music=false;
+  let dark=ls('ib_dark',false),snow=ls('ib_snow',true),music=ls('ib_sound',true),sfx=music;
   const IC={music:'<svg viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13" fill="none"/><circle cx="6.5" cy="18" r="2.6" fill="#e0664f"/><circle cx="17.5" cy="16" r="2.6" fill="#e0664f"/></svg>',
    dark:'<svg viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="#f6dc9a"/><path d="M17 3v3M15.5 4.5h3"/></svg>',
    snow:'<svg viewBox="0 0 24 24" fill="none" stroke="#5b8fb3" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>'};
   const bar=document.createElement('div');bar.className='sndbar';
-  bar.innerHTML=`<button type="button" id="bZin" aria-label="확대"><b class="zt">＋</b><span class="tip">확대</span></button><button type="button" id="bZout" aria-label="축소"><b class="zt">－</b><span class="tip">축소</span></button><button type="button" id="bMusic" aria-label="캐롤 켜기/끄기">${IC.music}<span class="tip">캐롤</span></button><button type="button" id="bDark" aria-label="다크 모드">${IC.dark}<span class="tip">다크 모드</span></button><button type="button" id="bSnow" aria-label="눈 내리기">${IC.snow}<span class="tip">눈 내리기</span></button>`;
+  bar.innerHTML=`<div class="zrow"><button type="button" id="bZin" class="zb" aria-label="확대">＋</button><button type="button" id="bZout" class="zb" aria-label="축소">－</button></div><div class="prow"><button type="button" id="bMusic" class="pill">🔊 소리 <em></em></button><button type="button" id="bSnow" class="pill">❄️ 눈 <em></em></button><button type="button" id="bDark" class="pill">🌙 다크 <em></em></button></div>`;
   document.body.appendChild(bar);
   const apply=()=>{document.documentElement.classList.toggle('dark',dark);document.documentElement.classList.toggle('nosnow',!snow);
-    const set=(id,on)=>{const b=document.getElementById(id);b.classList.toggle('on',on);b.classList.toggle('off',!on);b.setAttribute('aria-pressed',on)};set('bMusic',music);set('bDark',dark);set('bSnow',snow)};
+    const set=(id,on)=>{const b=document.getElementById(id);b.classList.toggle('on',on);b.classList.toggle('off',!on);b.setAttribute('aria-pressed',on);const e=b.querySelector('em');if(e)e.textContent=on?'ON':'OFF'};set('bMusic',music);set('bDark',dark);set('bSnow',snow)};
   /* 저작권 없는 전통 캐롤 (스케쥴표와 다른 곡): 고요한 밤, 소나무야, 기쁘다 구주 오셨네 */
   const S=(str,bpm)=>({bpm,notes:str.trim().split(/\s+/).map(t=>{const a=t.split(':');return[a[0],+a[1]]})});
   const SONGS=[
@@ -1544,9 +1562,19 @@ initBuilder();
   let ac=null,master=null,timer=0,si=0,ni=0,nt=0;
   const bell=(f,t,d)=>{[[1,.09],[2,.025],[3,.012]].forEach(([h,v])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*h;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0005,t+Math.max(.6,d*1.6));o.connect(g);g.connect(master);o.start(t);o.stop(t+Math.max(.7,d*1.7))})};
   const tick=()=>{if(!music||!ac)return;while(nt<ac.currentTime+.6){const s=SONGS[si],n=s.notes[ni],d=n[1]*60/s.bpm;if(n[0]!=='R')bell(N(n[0]),nt,d);nt+=d;if(++ni>=s.notes.length){ni=0;si=(si+1)%SONGS.length}}};
-  const start=()=>{try{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;ac=new C();master=ac.createGain();master.gain.value=.7;master.connect(ac.destination)}ac.resume&&ac.resume();nt=ac.currentTime+.1;clearInterval(timer);timer=setInterval(tick,200);return true}catch(e){return false}};
-  const stop=()=>{clearInterval(timer);try{ac&&ac.suspend&&ac.suspend()}catch(e){}};
-  document.getElementById('bMusic').addEventListener('click',()=>{music=!music;if(music&&!start())music=false;if(!music)stop();apply()});
+  const ensure=()=>{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;ac=new C();master=ac.createGain();master.gain.value=.7;master.connect(ac.destination)}if(ac.state!=='running'&&ac.resume)ac.resume();return true};
+  const start=()=>{try{if(!ensure())return false;nt=ac.currentTime+.1;clearInterval(timer);timer=setInterval(tick,200);return true}catch(e){return false}};
+  const stop=()=>{clearInterval(timer)};
+  /* 소리 = 캐롤(BGM) + 버튼 효과음 한 번에 */
+  document.getElementById('bMusic').addEventListener('click',()=>{music=!music;sfx=music;if(music&&!start())music=false;if(!music)stop();ss('ib_sound',music);apply()});
+  /* 버튼 효과음: 톡 하는 짧은 소리 */
+  const pop=()=>{try{if(!ensure())return;const t=ac.currentTime;[[880,1320,.07],[1320,1760,.035]].forEach(([f0,f1,v],k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=k?'sine':'triangle';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+.06);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+.13);o.connect(g);g.connect(master);o.start(t);o.stop(t+.15)})}catch(e){}};
+  document.addEventListener('click',e=>{if(!sfx)return;if(e.target.closest('button,.sb,.tab,[data-pli],[data-plg],summary,a'))pop()},true);
+  /* 캐롤은 기본 켜짐: 브라우저 규칙상 화면을 처음 누를 때 시작돼요 */
+  if(music){const kick=()=>{if(music&&start()){['pointerdown','touchstart','keydown'].forEach(t=>document.removeEventListener(t,kick,true))}};['pointerdown','touchstart','keydown'].forEach(t=>document.addEventListener(t,kick,true))}
+  /* 눈 더 풍성하게 */
+  {const sn=document.querySelector('.snow');if(sn){let h='';for(let k=0;k<55;k++){const big=Math.random()<.22,sz=(3+Math.random()*7).toFixed(1),l=(Math.random()*100).toFixed(1),du=(7+Math.random()*12).toFixed(1),de=(-Math.random()*18).toFixed(1),op=(.55+Math.random()*.45).toFixed(2);
+    h+=big?`<i class="fl" style="left:${l}%;animation-duration:${du}s;animation-delay:${de}s;font-size:${(9+Math.random()*9).toFixed(0)}px;opacity:${op}">❄</i>`:`<i style="left:${l}%;animation-duration:${du}s;animation-delay:${de}s;width:${sz}px;height:${sz}px;opacity:${op}"></i>`}sn.insertAdjacentHTML('beforeend',h)}}
   document.getElementById('bDark').addEventListener('click',()=>{dark=!dark;ss('ib_dark',dark);apply()});
   document.getElementById('bSnow').addEventListener('click',()=>{snow=!snow;ss('ib_snow',snow);apply()});
   /* 확대·축소: 버튼만 (스크롤 중 저절로 확대되던 핀치 처리 제거) */
