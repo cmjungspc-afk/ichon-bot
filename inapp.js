@@ -37,8 +37,8 @@
   function render(mode){
     var inst=mode==='install';
     d.innerHTML='<h3>'+(inst?'어디서 설치할까요?':'앱 안 브라우저에서 열렸어요')+'</h3>'+
-      '<p>'+(inst?'지금 브라우저에서 바로 설치하거나, 다른 브라우저로 열어서 설치할 수 있어요.':(kakao?'카카오톡':naver?'네이버 앱':'이 앱')+' 안에서는 홈 화면 설치·로그인이 잘 안 돼요.<br>아래 버튼을 누르면 바로 넘어가요.')+'</p>'+
-      (inst?'<button type="button" class="b i" data-a="i">'+(prompter?'⬇ 지금 바로 설치하기':'⬇ 지금 이 브라우저에서 설치하기')+'</button>':'')+
+      '<p>'+(inst?(inapp?'카카오톡 안에서는 설치가 안 돼요. 아래 브라우저로 열어서 [앱으로 설치하기]를 한 번 더 눌러 주세요.':'지금 브라우저에서 바로 설치하거나, 다른 브라우저로 열어서 설치할 수 있어요.'):(kakao?'카카오톡':naver?'네이버 앱':'이 앱')+' 안에서는 홈 화면 설치·로그인이 잘 안 돼요.<br>아래 버튼을 누르면 바로 넘어가요.')+'</p>'+
+      (inst&&!inapp?'<button type="button" class="b i" data-a="i">'+(prompter?'⬇ 지금 바로 설치하기':'⬇ 지금 이 브라우저에서 설치하기')+'</button>':'')+
       '<button type="button" class="b c" data-a="c">크롬으로 열기</button>'+
       (naver?'':'<button type="button" class="b n" data-a="n">네이버로 열기</button>')+
       '<button type="button" class="b s" data-a="s">'+(ios?'Safari(기본 브라우저)로 열기':'기본 브라우저로 열기')+'</button>'+
