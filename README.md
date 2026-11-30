@@ -1,4 +1,4 @@
-# 이촌봇
+# 챙민봇
 
 PC이촌점 매출·로스·손익 앱. 주소: https://cmjungspc-afk.github.io/ichon-bot/
 
