@@ -1581,7 +1581,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
   const show=()=>{hp.hidden=false;try{hp.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}};
   if(inapp){b.textContent=kakao?'크롬으로 열어서 설치하기':'다른 브라우저로 열어서 설치하기';const n=document.getElementById('instInapp');if(n)n.hidden=false}
   b.hidden=false;b.addEventListener('click',async()=>{
-    if(kakao&&!ios){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);setTimeout(show,900);return}
+    if(window.showOpenOutside&&window.showOpenOutside())return;
     if(inapp){show();return}
     if(dp){dp.prompt();try{const r=await dp.userChoice;if(r.outcome==='accepted'){b.textContent='설치됐어요!';b.disabled=true}}catch(e){}dp=null;return}
     if(hp.hidden)show();else hp.hidden=true})})();
@@ -1633,5 +1633,6 @@ new ResizeObserver(drawHours).observe($('#hr'));
 
 }
 </script>
+<script src="inapp.js"></script>
 </body>
 </html>
