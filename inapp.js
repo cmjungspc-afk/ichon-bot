@@ -1,5 +1,4 @@
 /* 브라우저 선택창
-   - 카카오톡·네이버 등 앱 안 브라우저에서 열리면 자동으로 띄움
    - [앱으로 설치하기]를 누르면 언제나 띄움 (지금 여기서 설치 / 크롬 / 네이버 / 기본 브라우저) */
 (function(){
   if(window.__inappSheet)return;window.__inappSheet=1;
@@ -53,8 +52,7 @@
       if(a==='i'){if(prompter&&!inapp){var p=prompter;prompter=null;close();try{p()}catch(_){}}else tipShow(hereGuide())}
       else if(a==='c')chrome();else if(a==='n')naverApp();else if(a==='s')system();
       else{close();if(!d._inst){try{sessionStorage.setItem('iasx_off','1')}catch(_){}}}});
-    var off=false;try{off=sessionStorage.getItem('iasx_off')==='1'}catch(_){}
-    if(inapp&&!off){d._inst=false;open('inapp')}}
+  }/* 처음 들어올 때는 자동으로 띄우지 않음 — [앱으로 설치하기]를 눌렀을 때만 */
   if(document.body)mount();else document.addEventListener('DOMContentLoaded',mount);
   /* 설치 버튼에서 호출: fn = 지금 바로 설치하는 함수(없으면 null) */
   window.openInstallChooser=function(fn){prompter=typeof fn==='function'?fn:null;d._inst=true;open('install');return true};
