@@ -1107,8 +1107,8 @@ let plBound=false;function renderPL(){if(!PL)return;if(!plBound&&$('#plMain').ad
   const r=v==='ytd'?T.pl_query({}):T.pl_query({month_from:`2026-${v.padStart(2,'0')}`,month_to:`2026-${v.padStart(2,'0')}`});
   $('#plBoxT').textContent=`손익 ${v==='ytd'?`26년 1~${last}월 누적`:`26년 ${v}월`}`;
   $('#plBox').innerHTML='<div class="tw"><table>'+['순매출액','제상품원가','인건비','소모품비','점포이익'].map(k=>{const x=r.items.find(z=>z.name===k);if(!x)return '';return `<tr><td>${esc(k==='일반관리비'?'점포비용':k==='제상품원가'?'원가(제상품원가)':k)}</td><td class="n">${esc(won(x.cur))} <span style="color:var(--sub)">(${x.ratio_cur}%)</span></td><td class="n"><span class="${plGood(k,x.diff)}">${esc(dWon(x.diff))}</span></td></tr>`}).join('')+'</table></div>'}
-const PQ=[['컷오프·감산 추천','cut'],['줄일 상품','down'],['늘릴 상품','up'],['요일별 남는 수량','wd'],['뜨는·지는 상품','trend'],['요일별 생산 참고표','guide'],['시간대별 판매','hour'],['폐기·기부 TOP','loss'],['11월 매출','sales'],['전년 대비 감소 상품','dec']];
-const PQTXT={cut:'컷오프·감산 추천',down:'줄일 상품',up:'늘릴 상품',wd:'요일별 남는 수량',trend:'뜨는 지는 상품',guide:'생산 참고표',hour:'시간대별 판매',loss:'11월 폐기 로스',sales:'11월 매출',dec:'감소 상품'};
+const PQ=[['컷오프·감산 추천','cut'],['줄일 상품','down'],['증산 추천','up'],['요일별 남는 수량','wd'],['뜨는·지는 상품','trend'],['요일별 생산 참고표','guide'],['시간대별 판매','hour'],['폐기·기부 TOP','loss'],['11월 매출','sales'],['전년 대비 감소 상품','dec']];
+const PQTXT={cut:'컷오프·감산 추천',down:'줄일 상품',up:'증산 추천',wd:'요일별 남는 수량',trend:'뜨는 지는 상품',guide:'생산 참고표',hour:'시간대별 판매',loss:'11월 폐기 로스',sales:'11월 매출',dec:'감소 상품'};
 let QP='';
 function partSummary(k){const [pk,pl,Ls]=partOf(k);if(!DS||!Ls)return '';
   const d1=S_END,d0=d1.slice(0,8)+'01',m=+d1.slice(5,7),f={Ls};
@@ -1124,7 +1124,7 @@ function partSummary(k){const [pk,pl,Ls]=partOf(k);if(!DS||!Ls)return '';
   const lines=[];
   if(cut.length)lines.push(['dn','컷오프',cut.slice(0,2).map(x=>sn(x.name)+(x.is_new?' <span class="nb">신규</span>':'')).join(', '),`${pl} 컷오프·감산 추천`]);
   if(dnP.length)lines.push(['dn','줄어든',dnP.map(x=>sn(x.key)).join(', '),`${pl} 감소 상품`]);
-  if(inc.length)lines.push(['up','늘릴',inc.slice(0,2).map(x=>sn(x.name)).join(', '),`${pl} 늘릴 상품`]);
+  if(inc.length)lines.push(['up','늘릴',inc.slice(0,2).map(x=>sn(x.name)).join(', '),`${pl} 증산 추천`]);
   else if(upP.length)lines.push(['up','뜨는',upP.map(x=>sn(x.key)).join(', '),`${pl} 뜨는 지는 상품`]);
   if(wd[0]&&wd[0].g<-5)lines.push(['dn','약한 요일',`${wd[0].k}요일 (${wd[0].g.toFixed(0)}%)`,`${pl} ${m}월 요일별 매출`]);
   const verdict=(s.yoy??0)>=0&&(lrD??0)<=0?['good','순항 중']:(s.yoy??0)<0&&(lrD??0)>0?['bad','점검 필요']:['mid','일부 점검'];
@@ -1209,7 +1209,7 @@ function localProd(kind,Ls,pl){
   if(Ls&&Ls.every(l=>NOPROD_L.includes(l)))return `<p><b>${esc(pl)} 파트</b>는 ${Ls.includes('음료')?'주문 들어오면 만드는 상품이라':'선물류 같은 완제품이라'} 생산 조정(늘리기·줄이기·컷오프) 대상에서 뺐어요. 매출·시간대·로스 버튼으로 봐주세요.</p>`;
   const r=prodLists(Ls),per=`최근 4주(${r.range[0].slice(5).replace('-','/')}~${r.range[1].slice(5).replace('-','/')})`;
   const mtoNote='<p style="font-size:12px;color:var(--sub);margin:4px 0 0">브런치·음료·케이터링·옵션처럼 주문 후 만드는 상품과 선물류·OEM 같은 완제품은 제외했어요.</p>';
-  const head=`<p><b>${esc(pl)} · ${kind==='cut'?'컷오프·감산 추천':kind==='down'?'줄일 상품':kind==='up'?'늘릴 상품':kind==='wd'?'요일별 남는 수량':kind==='trend'?'뜨는·지는 상품':'요일별 생산 참고표'}</b> <span style="color:var(--sub);font-size:13px">${esc(per)}</span></p>`+mtoNote;
+  const head=`<p><b>${esc(pl)} · ${kind==='cut'?'컷오프·감산 추천':kind==='down'?'줄일 상품':kind==='up'?'증산 추천':kind==='wd'?'요일별 남는 수량':kind==='trend'?'뜨는·지는 상품':'요일별 생산 참고표'}</b> <span style="color:var(--sub);font-size:13px">${esc(per)}</span></p>`+mtoNote;
   const nm=x=>esc(x.name)+newBadge(x);
   if(kind==='cut'){if(!r.cut.length)return head+`<p>${CUT.minRate}% 이상 남는 상품이 없어요(시즌 제외).</p>`+seasonNote(r.cutSeason);
     return head+cutHtml(r.cut)+seasonNote(r.cutSeason)}
@@ -1401,7 +1401,7 @@ function whyCost(){let h='';const c=progCostData();
 const FOLLOW={
   s:[['why_s','왜 이렇게 됐어? (원인 분석)'],['s_inc','끌어올린 상품'],['s_dec','끌어내린 상품'],['s_cat','분류별로 보면?'],['t_wd','요일별로 보면?'],['t_hour','시간대별로 보면?'],['l_sum','같은 기간 로스는?']],
   l:[['why_l','왜 이렇게 됐어? (원인 분석)'],['l_type','유형별로 보면?'],['l_disp','폐기·기부 많은 상품'],['l_rate','로스율 높은 상품'],['t_lwd','요일별로 보면?'],['p_cut','컷오프·감산 추천'],['s_sum','같은 기간 매출은?']],
-  p:[['p_cut','컷오프·감산 추천'],['p_down','줄일 상품'],['p_up','늘릴 상품'],['p_wd','요일별 남는 수량'],['p_guide','요일별 생산 참고표'],['l_disp','폐기·기부 많은 상품']],
+  p:[['p_cut','컷오프·감산 추천'],['p_down','줄일 상품'],['p_up','증산 추천'],['p_wd','요일별 남는 수량'],['p_guide','요일별 생산 참고표'],['l_disp','폐기·기부 많은 상품']],
   t:[['why_s','매출 원인 분석'],['t_hour','시간대별'],['t_wd','요일별 매출'],['t_lwd','요일별 로스']],
   g:[['why_cost','원가율 왜 변했어?'],['g_cost','원가율 추이'],['g_lab','인건비 추이'],['g_sup','제조지원 추이'],['g_pl','손익 분석'],['g_prog','이번 달 진행 점검']]};
 function followHtml(k){const g=k.startsWith('why_')?(k==='why_l'?'l':k==='why_cost'?'g':'s'):k[0];let list=(FOLLOW[g]||[]).filter(x=>x[0]!==k);
@@ -1417,8 +1417,8 @@ function qbPerLabel(){if(QB.per==='date'&&QB.date)return perLabel(QB.date,QB.dat
 function qbQuestions(){const P=partOf(QB.part),np=P[2]&&P[2].every(l=>NOPROD_L.includes(l));
   return{
   sales:[['s_sum','매출 요약 (전년 대비)'],['s_daily','일별 매출 흐름'],['s_cat',P[2]?'중분류별 매출':'대분류별 매출'],['s_top','많이 팔린 상품 TOP 10'],['s_inc','전년보다 늘어난 상품'],['s_dec','전년보다 줄어든 상품']],
-  loss:[['l_sum','로스 요약 (전년 대비)'],['l_type','유형별 로스'],['l_disp','폐기·기부 많은 상품'],['l_rate','로스율 높은 상품'],['l_cat',P[2]?'중분류별 로스':'대분류별 로스']],
-  prod:np?[]:[['p_sum','현황 한눈에'],['p_cut','컷오프·감산 추천 TOP 5'],['p_down','줄일 상품'],['p_up','늘릴 상품 (품절 의심)'],['p_trend','뜨는·지는 상품'],['p_wd','요일별 남는 수량'],['p_guide','요일별 생산 참고표']],
+  loss:[['l_sum','로스 요약 (전년 대비)'],['l_type','유형별 로스'],['l_disp','폐기·기부 많은 상품'],['l_rate','로스율 높은 상품'],['l_cat',P[2]?'중분류별 로스':'대분류별 로스'],...(np?[]:[['p_cut','컷오프·감산 추천'],['p_up','증산 추천 (품절 의심)']])],
+  prod:np?[]:[['p_sum','현황 한눈에'],['p_cut','컷오프·감산 추천 TOP 5'],['p_down','줄일 상품'],['p_up','증산 추천 (품절 의심)'],['p_trend','뜨는·지는 상품'],['p_wd','요일별 남는 수량'],['p_guide','요일별 생산 참고표']],
   time:[['t_hour','시간대별 판매'],['t_wd','요일별 매출 (일평균)'],['t_lwd','요일별 로스']],
   pl:[['g_prog','이번 달 진행 점검'],['g_pl','손익 분석 (전년 같은 달)'],['g_cost','원가율 추이'],['g_lab','인건비 추이'],['g_sup','제조지원 추이'],['g_op','점포이익 추이'],['g_sheet','월 마감표 보기']]}[QB.topic]||[]}
 function qbRun(k){const P=partOf(QB.part),Ls=P[2],pl=Ls?P[1]:'',xf=Ls?{Ls}:{};const [d0,d1]=qbRange();const per=qbPerLabel();
