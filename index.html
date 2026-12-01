@@ -641,7 +641,7 @@ html.dark .sndbar button.pill,html.dark .sndbar button.pill.on{background:#352c2
   <div class="seg" id="lossPer" role="group" aria-label="로스 기간"></div>
   <div class="seg sub" id="lossType" role="group" aria-label="로스 유형"></div>
   <div class="cards">
-    <div class="card wide cutcard" id="cutCard" hidden><h3>컷오프 추천</h3><div id="cutBox"></div></div>
+    <div class="card wide cutcard" id="cutCard" hidden><h3>컷오프·감산 추천</h3><div id="cutBox"></div></div>
     <div class="card wide"><div id="lossMain"></div></div>
     <div class="card"><h3 id="lossLT">대분류별 로스</h3><p class="s">오른쪽은 전년 대비 (줄면 초록)</p><div id="lossL"></div></div>
     <div class="card"><h3>요일별 로스</h3><p class="s">요일 합계 · 전년 동요일 대비</p><div id="lossWd"></div></div>
@@ -1107,8 +1107,8 @@ let plBound=false;function renderPL(){if(!PL)return;if(!plBound&&$('#plMain').ad
   const r=v==='ytd'?T.pl_query({}):T.pl_query({month_from:`2026-${v.padStart(2,'0')}`,month_to:`2026-${v.padStart(2,'0')}`});
   $('#plBoxT').textContent=`손익 ${v==='ytd'?`26년 1~${last}월 누적`:`26년 ${v}월`}`;
   $('#plBox').innerHTML='<div class="tw"><table>'+['순매출액','제상품원가','인건비','소모품비','점포이익'].map(k=>{const x=r.items.find(z=>z.name===k);if(!x)return '';return `<tr><td>${esc(k==='일반관리비'?'점포비용':k==='제상품원가'?'원가(제상품원가)':k)}</td><td class="n">${esc(won(x.cur))} <span style="color:var(--sub)">(${x.ratio_cur}%)</span></td><td class="n"><span class="${plGood(k,x.diff)}">${esc(dWon(x.diff))}</span></td></tr>`}).join('')+'</table></div>'}
-const PQ=[['컷오프 추천','cut'],['줄일 상품','down'],['늘릴 상품','up'],['요일별 남는 수량','wd'],['뜨는·지는 상품','trend'],['요일별 생산 참고표','guide'],['시간대별 판매','hour'],['폐기·기부 TOP','loss'],['11월 매출','sales'],['전년 대비 감소 상품','dec']];
-const PQTXT={cut:'컷오프 추천',down:'줄일 상품',up:'늘릴 상품',wd:'요일별 남는 수량',trend:'뜨는 지는 상품',guide:'생산 참고표',hour:'시간대별 판매',loss:'11월 폐기 로스',sales:'11월 매출',dec:'감소 상품'};
+const PQ=[['컷오프·감산 추천','cut'],['줄일 상품','down'],['늘릴 상품','up'],['요일별 남는 수량','wd'],['뜨는·지는 상품','trend'],['요일별 생산 참고표','guide'],['시간대별 판매','hour'],['폐기·기부 TOP','loss'],['11월 매출','sales'],['전년 대비 감소 상품','dec']];
+const PQTXT={cut:'컷오프·감산 추천',down:'줄일 상품',up:'늘릴 상품',wd:'요일별 남는 수량',trend:'뜨는 지는 상품',guide:'생산 참고표',hour:'시간대별 판매',loss:'11월 폐기 로스',sales:'11월 매출',dec:'감소 상품'};
 let QP='';
 function partSummary(k){const [pk,pl,Ls]=partOf(k);if(!DS||!Ls)return '';
   const d1=S_END,d0=d1.slice(0,8)+'01',m=+d1.slice(5,7),f={Ls};
@@ -1122,7 +1122,7 @@ function partSummary(k){const [pk,pl,Ls]=partOf(k);if(!DS||!Ls)return '';
   const lrD=l.loss_rate_vs_sales!=null&&l.prev_loss_rate_vs_sales!=null?l.loss_rate_vs_sales-l.prev_loss_rate_vs_sales:null;
   const sn=n=>esc(String(n).replace(/^[0-9A-Za-z가-힣]{1,4}\)/,'').replace(/샌드위치$/,'SW'));
   const lines=[];
-  if(cut.length)lines.push(['dn','컷오프',cut.slice(0,2).map(x=>sn(x.name)+(x.is_new?' <span class="nb">신규</span>':'')).join(', '),`${pl} 컷오프 추천`]);
+  if(cut.length)lines.push(['dn','컷오프',cut.slice(0,2).map(x=>sn(x.name)+(x.is_new?' <span class="nb">신규</span>':'')).join(', '),`${pl} 컷오프·감산 추천`]);
   if(dnP.length)lines.push(['dn','줄어든',dnP.map(x=>sn(x.key)).join(', '),`${pl} 감소 상품`]);
   if(inc.length)lines.push(['up','늘릴',inc.slice(0,2).map(x=>sn(x.name)).join(', '),`${pl} 늘릴 상품`]);
   else if(upP.length)lines.push(['up','뜨는',upP.map(x=>sn(x.key)).join(', '),`${pl} 뜨는 지는 상품`]);
@@ -1166,7 +1166,7 @@ function prodCalc({Ls=null,weeks=4,end=P_END}={}){
     const o=m.get(norm(p[1]));if(!o)continue;let lq=0,la=0,dq=0;for(let i=6;i<r.length;i+=3)if(ti.includes(r[i])){lq+=r[i+1];la+=r[i+2];if(r[i]===di)dq+=r[i+1]}
     o.lq+=lq;o.la+=la;o.dq+=dq;if(lq)o.ad.add(day);o.wd[new Date(day+'T00:00:00').getDay()].l+=lq}
   const FS=firstSale(),newSince=shiftD(d0,-28);
-  const items=[...m.values()].filter(o=>o.sq>0||o.lq>0).map(o=>{const made=o.sq+o.lq;const fd=FS.get(norm(o.name))||null;const ap=fd&&fd>=newSince?fd:(o.pq===0&&o.sq>0?o.fc:null);const nw=!!ap&&ap>=shiftD(end,-13);return{name:o.name,first_sale:ap||fd,is_new:nw,M:o.M,sold:o.sq,sales_amt:o.sa,left:o.lq,left_amt:o.la,disposed:o.dq,
+  const items=[...m.values()].filter(o=>o.sq>0||o.lq>0).map(o=>{const made=o.sq+o.lq;const fd=FS.get(norm(o.name))||null;const ap=fd&&fd>=newSince?fd:(o.pq===0&&o.sq>0?o.fc:null);const nw=!!ap&&ap>=shiftD(end,-13);return{name:o.name,first_sale:ap||fd,is_new:nw,L:o.L,M:o.M,sold:o.sq,sales_amt:o.sa,left:o.lq,left_amt:o.la,disposed:o.dq,
     left_rate:made?+(o.lq/made*100).toFixed(1):null,prev4w_sold:o.pq,trend:o.pq?+((o.sq-o.pq)/o.pq*100).toFixed(1):null,yoy_sold:o.yq,yoy:o.yq?+((o.sq-o.yq)/o.yq*100).toFixed(1):null,
     active_days:o.ad.size,per_day_made:o.ad.size?+((o.sq+o.lq)/o.ad.size).toFixed(1):0,disposed_rate:(o.sq+o.lq)?+(o.dq/(o.sq+o.lq)*100).toFixed(1):null,days:o.days.size,per_day_sold:o.days.size?+(o.sq/o.days.size).toFixed(1):0,per_day_left:o.days.size?+(o.lq/o.days.size).toFixed(1):0,wd:o.wd}});
   return{range:[d0,d1],prev:[q0,q1],yoy:[y0,y1],items}}
@@ -1174,11 +1174,15 @@ function prodLists(Ls){const r=prodCalc({Ls});const it=r.items;
   const down=it.filter(x=>x.left>=5&&x.left_rate>=15).sort((a,b)=>b.left_amt-a.left_amt);
   const up=it.filter(x=>x.sold>=20&&x.left_rate<=3&&((x.trend??0)>=10||(x.yoy??0)>=10)).sort((a,b)=>(b.trend??b.yoy??0)-(a.trend??a.yoy??0));
   const soldout=it.filter(x=>x.sold>=40&&x.left===0&&!up.includes(x)).sort((a,b)=>b.sold-a.sold);
-  const cutAll=it.filter(x=>x.per_day_made>0&&x.per_day_made<CUT.maxPerDay&&x.left>=CUT.minLeft&&x.left_rate>=CUT.minRate);
-  const cutSeason=cutAll.filter(x=>isSeason(x.name));
-  const cut=it.filter(x=>!isSeason(x.name)&&x.per_day_made>0&&x.per_day_made<=CUT.maxPerDay&&x.left>=CUT.minLeft&&x.left_rate>=CUT.minRate).map(x=>({...x,urgency:+cutScore(x).toFixed(2)})).sort((a,b)=>b.urgency-a.urgency);
+  /* 판매 순위: 파트 안에서 판매 상위권(상위 20%, 최소 10위까지)이면 '감산 추천', 아니면 '컷오프·감산 추천'. 신상품도 실적이 안 좋으면 포함(신규 표시만) */
+  const partOfL=L=>{const p=PARTS.slice(1).find(p=>p[2].includes(L));return p?p[0]:'etc'};const G=new Map();
+  for(const x of it){if(!(x.sold>0))continue;const k=partOfL(x.L);if(!G.has(k))G.set(k,[]);G.get(k).push(x)}
+  for(const L of G.values()){L.sort((a,b)=>b.sold-a.sold);const n=Math.max(CUT.topMin,Math.ceil(L.length*CUT.topPct));L.forEach((x,i)=>{x.sold_rank=i+1;x.top_n=n})}/* 판매 순위는 항상 '파트 안' 기준 */
+  const bad=x=>x.left>=CUT.minLeft&&x.left_rate>=CUT.minRate;
+  const cutSeason=it.filter(x=>isSeason(x.name)&&bad(x));
+  const cut=it.filter(x=>!isSeason(x.name)&&bad(x)).map(x=>({...x,urgency:+cutScore(x).toFixed(2),action:x.sold_rank&&x.sold_rank<=x.top_n?'감산':'컷오프'})).sort((a,b)=>b.urgency-a.urgency);
   return{...r,down,up,soldout,cut,cutSeason}}
-const CUT={maxPerDay:10,minRate:10,minLeft:5,top:5};/* 하루 생산 10개 이상은 판매가 많아 로스도 많은 것일 수 있어 제외 *//* 위급도 = 남은 비율(%) × 4주 남은 금액(만원) */
+const CUT={minRate:10,minLeft:5,top:5,topPct:.2,topMin:10};/* 판매 상위권은 컷오프 대신 감산 추천 *//* 위급도 = 남은 비율(%) × 4주 남은 금액(만원) */
 const cutScore=x=>x.left_rate*(x.left_amt/10000)/100;
 /* 시즌 상품: 입시·크리스마스·여름·가정의달·빼빼로·빙수·겨울·봄·하계·복날·발렌타인/화이트(VW)·딸기(B)·가을(A)·summer(s), X-MAS, 福(설) */
 const SEASON_RE=/^\d{2}(입|크|크_사|여|가|빼|빙|겨|봄|하|복|VW|B|A|s)\)|_\d{2}크$|X-MAS|福/;
@@ -1186,26 +1190,28 @@ const isSeason=n=>SEASON_RE.test(n||'');
 T.production_check=function({part,Ls,weeks=4}={}){const P=part?PARTS.find(x=>x[1].startsWith(part)||x[0]===part):null;const L=Ls||(P?P[2]:null);
   const r=prodLists(L);const sl=x=>{const{wd,...o}=x;return o};
   return{basis:`최근 ${weeks}주 ${r.range[0]}~${r.range[1]} vs 직전 ${weeks}주 ${r.prev[0]}~${r.prev[1]}, 전년 동요일 ${r.yoy[0]}~${r.yoy[1]}. 남은 수량=로스 중 ${LEFT.join('·')}`,
-    cutoff:r.cut.slice(0,CUT.top).map(sl),cutoff_rule:`위급도(남은 비율×남은 금액) 높은 순 상위 ${CUT.top}개. 대상: 하루 생산 ${CUT.maxPerDay}개 미만(10개 이상은 판매가 많아 로스가 큰 것이라 제외) & 남은 비율 ${CUT.minRate}% 이상 & 4주 남음 ${CUT.minLeft}개 이상, 시즌·주문제조·완제품 제외`,season_excluded:r.cutSeason.map(x=>x.name),
+    cutoff:r.cut.slice(0,CUT.top).map(sl),cutoff_rule:`위급도(남은 비율×남은 금액) 높은 순 상위 ${CUT.top}개. 대상: 남은 비율 ${CUT.minRate}% 이상 & 4주 남음 ${CUT.minLeft}개 이상, 시즌·주문제조·완제품 제외. 파트 판매 상위권(action=감산)은 컷오프 대신 감산 추천, 신규는 출시일 표시`,season_excluded:r.cutSeason.map(x=>x.name),
     reduce:r.down.slice(0,15).map(sl),increase:r.up.slice(0,15).map(sl),zero_left_bestsellers:r.soldout.slice(0,10).map(sl)}};
 const pPart=Ls=>PARTS.find(x=>x[2]&&Ls&&x[2].join()===Ls.join());
 function prodTable(rows,cols){return `<div class="tw"><table><tr>${cols.map(c=>`<th${c[2]?' class="n"':''}>${c[0]}</th>`).join('')}</tr>`+rows.map(x=>`<tr>${cols.map(c=>`<td${c[2]?' class="n"':''}>${c[1](x)}</td>`).join('')}</tr>`).join('')+'</table></div>'}
 const trendH=v=>v==null?'<span class="up">신규</span>':`<span class="${v>=0?'up':'dn'}">${v>=0?'+':''}${v}%</span>`;
 const newBadge=x=>x.is_new?` <span class="nb">신규 ${esc(x.first_sale.slice(5).replace('-','/'))}~</span>`:'';
-function cutHtml(list,limit=CUT.top){const top=list.slice(0,limit),mx=Math.max(...top.map(x=>x.urgency),1);
+const relNote=x=>{if(!x.is_new||!x.first_sale)return '';const d=Math.round((new Date(P_END)-new Date(x.first_sale))/864e5)+1;return `<br><span class="cs" style="color:#b5542f">🆕 신규 · 출시 ${+x.first_sale.slice(5,7)}/${+x.first_sale.slice(8)} (${d}일째) — 아직 자리 잡는 중일 수 있어요. ${x.action==='감산'?'수량부터 줄여 보며':'1~2주 더 보며'} 판단해 보세요.</span>`};
+function cutHtml(list,limit=CUT.top){const top=list.slice(0,limit);
   const lv=u=>u>=15?['높음','#d4503a']:u>=8?['중간','#e09a2f']:['낮음','#8a9a5b'];
-  return `<p style="font-size:14px">하루 <b>${CUT.maxPerDay}개 미만</b>으로 적게 만드는데 ${CUT.minRate}% 이상 남는 상품 중 <b>위급한 순서 ${top.length}개</b>예요. 10개 이상 만드는 상품은 많이 팔려서 로스도 많을 수 있어 뺐어요(줄일 상품에서 확인). 위급도 = 남은 비율 × 남은 금액.</p><ol class="cutl">`+
-  top.map((x,i)=>{const [l,c]=lv(x.urgency);return `<li><span class="cr">${i+1}</span><div><b>${esc(x.name)}</b>${newBadge(x)} <span class="ug" style="background:${c}">위급 ${l}</span><br><span class="cs">하루 ${x.per_day_made}개 만들어 <b>${(x.active_days?(x.sold/x.active_days):0).toFixed(1)}개</b> 팔림 · 남은 비율 <b class="dn">${x.left_rate}%</b> · 4주 남은 금액 <b>${esc(won(x.left_amt))}</b> · 판매 추세 ${trendH(x.trend)}</span></div></li>`}).join('')+'</ol>'+
-  (list.length>limit?`<details style="font-size:13px;color:var(--sub)"><summary>그 다음 후보 ${list.length-limit}개 더 보기</summary>${list.slice(limit,limit+10).map(x=>esc(x.name)+` (남은 ${x.left_rate}%, ${won(x.left_amt)})`).join(', ')}</details>`:'')+
-  '<p style="font-size:12px;color:var(--sub);margin-top:6px">하루 생산 = (판매+남음)÷판매·로스가 있던 날 수(추정). 남음 = 폐기·기부(간식·기타 재베이킹 제외). <b>신규</b> = 판매 시작(또는 다시 나온 지) 2주 이내라 더 지켜보세요.</p>'}
+  const tag=x=>x.action==='감산'?'<span class="ug" style="background:#e09a2f">감산 추천</span>':'<span class="ug" style="background:#c0392b">컷오프 추천</span>';
+  return `<p style="font-size:14px">${CUT.minRate}% 이상 남는 상품 중 <b>위급한 순서 ${top.length}개</b>예요. 위급도 = 남은 비율 × 남은 금액.<br><b style="color:#c0392b">컷오프 추천</b> = 판매도 적고 많이 남는 상품 · <b style="color:#e09a2f">감산 추천</b> = 판매 상위권(파트 안 상위 20%, 최소 10위까지)이라 없애기보다 수량을 줄일 상품.</p><ol class="cutl">`+
+  top.map((x,i)=>{const [l,c]=lv(x.urgency);return `<li><span class="cr">${i+1}</span><div><b>${esc(x.name)}</b>${newBadge(x)} ${tag(x)} <span class="ug" style="background:${c}">위급 ${l}</span><br><span class="cs">하루 ${x.per_day_made}개 만들어 <b>${(x.active_days?(x.sold/x.active_days):0).toFixed(1)}개</b> 팔림 · 파트 판매 ${x.sold_rank||'-'}위 · 남은 비율 <b class="dn">${x.left_rate}%</b> · 4주 남은 금액 <b>${esc(won(x.left_amt))}</b> · 판매 추세 ${trendH(x.trend)}</span>${x.action==='감산'?`<br><span class="cs">👉 하루 약 <b>${Math.max(1,Math.round(x.per_day_left||0))}개</b> 줄여 보세요 (남는 만큼)</span>`:''}${relNote(x)}</div></li>`}).join('')+'</ol>'+
+  (list.length>limit?`<p style="font-size:13px;margin:4px 0 2px"><b>다음 후보</b> · ${list.slice(limit,limit+5).map((x,k)=>`${limit+k+1}. ${esc(x.name)}${x.is_new?' <span class="nb">신규</span>':''} <span style="color:${x.action==='감산'?'#e09a2f':'#c0392b'}">${x.action}</span> (남은 ${x.left_rate}%)`).join(' · ')}</p>`:'')+(list.length>limit+5?`<details style="font-size:13px;color:var(--sub)"><summary>그 밖의 후보 ${list.length-limit-5}개 더 보기</summary>${list.slice(limit+5,limit+15).map(x=>esc(x.name)+(x.is_new?' [신규]':'')+` (${x.action} · 남은 ${x.left_rate}%, ${won(x.left_amt)})`).join(', ')}</details>`:'')+
+  '<p style="font-size:12px;color:var(--sub);margin-top:6px">하루 생산 = (판매+남음)÷판매·로스가 있던 날 수(추정). 남음 = 폐기·기부(간식·기타 재베이킹 제외). 신상품도 실적이 안 좋으면 넣고 <b>신규</b>·출시일을 같이 적어요.</p>'}
 function seasonNote(list){return list.length?`<details style="font-size:13px;color:var(--sub);margin-top:6px"><summary>시즌 상품이라 뺀 ${list.length}개 보기</summary>${list.map(x=>esc(x.name)+` (남은 ${x.left_rate}%)`).join(', ')}</details>`:''}
 function localProd(kind,Ls,pl){
   if(Ls&&Ls.every(l=>NOPROD_L.includes(l)))return `<p><b>${esc(pl)} 파트</b>는 ${Ls.includes('음료')?'주문 들어오면 만드는 상품이라':'선물류 같은 완제품이라'} 생산 조정(늘리기·줄이기·컷오프) 대상에서 뺐어요. 매출·시간대·로스 버튼으로 봐주세요.</p>`;
   const r=prodLists(Ls),per=`최근 4주(${r.range[0].slice(5).replace('-','/')}~${r.range[1].slice(5).replace('-','/')})`;
   const mtoNote='<p style="font-size:12px;color:var(--sub);margin:4px 0 0">브런치·음료·케이터링·옵션처럼 주문 후 만드는 상품과 선물류·OEM 같은 완제품은 제외했어요.</p>';
-  const head=`<p><b>${esc(pl)} · ${kind==='cut'?'컷오프 추천':kind==='down'?'줄일 상품':kind==='up'?'늘릴 상품':kind==='wd'?'요일별 남는 수량':kind==='trend'?'뜨는·지는 상품':'요일별 생산 참고표'}</b> <span style="color:var(--sub);font-size:13px">${esc(per)}</span></p>`+mtoNote;
+  const head=`<p><b>${esc(pl)} · ${kind==='cut'?'컷오프·감산 추천':kind==='down'?'줄일 상품':kind==='up'?'늘릴 상품':kind==='wd'?'요일별 남는 수량':kind==='trend'?'뜨는·지는 상품':'요일별 생산 참고표'}</b> <span style="color:var(--sub);font-size:13px">${esc(per)}</span></p>`+mtoNote;
   const nm=x=>esc(x.name)+newBadge(x);
-  if(kind==='cut'){if(!r.cut.length)return head+`<p>하루 ${CUT.maxPerDay}개 미만으로 만들면서 ${CUT.minRate}% 이상 남는 상품이 없어요(시즌 제외).</p>`+seasonNote(r.cutSeason);
+  if(kind==='cut'){if(!r.cut.length)return head+`<p>${CUT.minRate}% 이상 남는 상품이 없어요(시즌 제외).</p>`+seasonNote(r.cutSeason);
     return head+cutHtml(r.cut)+seasonNote(r.cutSeason)}
   if(kind==='down'){if(!r.down.length)return head+'<p>남는 비율 15% 넘는 상품이 없어요.</p>';
     return head+'<p style="font-size:14px">남은 비율(남은÷(판매+남은))이 15% 이상인 상품이에요. <b>하루 남은 수량</b>만큼 줄이는 걸 먼저 검토해보세요.</p>'+
@@ -1319,7 +1325,7 @@ function progReport(asOf=S_END){
   for(const p of parts){
     if(p.yoy!=null&&p.yoy<0)todo.push({sev:-p.diff,html:`<b>${esc(p.n)}</b> 매출이 전년보다 <b class="dn">${p.yoy}%</b> (${esc(dWon(p.diff))})`,ask:`${p.n} 감소 상품`,btn:'감소 상품 보기'});
     else if(p.yoy!=null&&p.yoy>=5)good.push(`<b>${esc(p.n)}</b> 매출 <b class="up">+${p.yoy}%</b> (${esc(dWon(p.diff))})`);
-    if(p.lr!=null&&p.plr!=null&&p.lr-p.plr>=0.5)todo.push({sev:(p.la-p.pla)*1.2,html:`<b>${esc(p.n)}</b> 로스율 <b class="dn">${p.lr}%</b> (전년 ${p.plr}%, ${(p.lr-p.plr>0?'+':'')+(p.lr-p.plr).toFixed(1)}%p)`,ask:prodParts.includes(p.k)?`${p.n} 컷오프 추천`:`${p.n} ${m}월 폐기 로스`,btn:prodParts.includes(p.k)?'컷오프 추천 보기':'로스 보기'});
+    if(p.lr!=null&&p.plr!=null&&p.lr-p.plr>=0.5)todo.push({sev:(p.la-p.pla)*1.2,html:`<b>${esc(p.n)}</b> 로스율 <b class="dn">${p.lr}%</b> (전년 ${p.plr}%, ${(p.lr-p.plr>0?'+':'')+(p.lr-p.plr).toFixed(1)}%p)`,ask:prodParts.includes(p.k)?`${p.n} 컷오프·감산 추천`:`${p.n} ${m}월 폐기 로스`,btn:prodParts.includes(p.k)?'컷오프·감산 추천 보기':'로스 보기'});
     else if(p.lr!=null&&p.plr!=null&&p.plr-p.lr>=0.5)good.push(`<b>${esc(p.n)}</b> 로스율 <b class="up">${p.lr}%</b> (전년 ${p.plr}%)`);
   }
   const wd=T.sales_daily({group:'weekday',date_from:d0,date_to:d1}).items.map(x=>({...x,a:x.days?x.amt/x.days:0,pa:x.prev_days?x.prev_amt/x.prev_days:0})).filter(x=>x.pa).map(x=>({...x,g:(x.a-x.pa)/x.pa*100})).sort((a,b)=>a.g-b.g);
@@ -1394,8 +1400,8 @@ function whyCost(){let h='';const c=progCostData();
   return h}
 const FOLLOW={
   s:[['why_s','왜 이렇게 됐어? (원인 분석)'],['s_inc','끌어올린 상품'],['s_dec','끌어내린 상품'],['s_cat','분류별로 보면?'],['t_wd','요일별로 보면?'],['t_hour','시간대별로 보면?'],['l_sum','같은 기간 로스는?']],
-  l:[['why_l','왜 이렇게 됐어? (원인 분석)'],['l_type','유형별로 보면?'],['l_disp','폐기·기부 많은 상품'],['l_rate','로스율 높은 상품'],['t_lwd','요일별로 보면?'],['p_cut','컷오프 추천'],['s_sum','같은 기간 매출은?']],
-  p:[['p_cut','컷오프 추천'],['p_down','줄일 상품'],['p_up','늘릴 상품'],['p_wd','요일별 남는 수량'],['p_guide','요일별 생산 참고표'],['l_disp','폐기·기부 많은 상품']],
+  l:[['why_l','왜 이렇게 됐어? (원인 분석)'],['l_type','유형별로 보면?'],['l_disp','폐기·기부 많은 상품'],['l_rate','로스율 높은 상품'],['t_lwd','요일별로 보면?'],['p_cut','컷오프·감산 추천'],['s_sum','같은 기간 매출은?']],
+  p:[['p_cut','컷오프·감산 추천'],['p_down','줄일 상품'],['p_up','늘릴 상품'],['p_wd','요일별 남는 수량'],['p_guide','요일별 생산 참고표'],['l_disp','폐기·기부 많은 상품']],
   t:[['why_s','매출 원인 분석'],['t_hour','시간대별'],['t_wd','요일별 매출'],['t_lwd','요일별 로스']],
   g:[['why_cost','원가율 왜 변했어?'],['g_cost','원가율 추이'],['g_lab','인건비 추이'],['g_sup','제조지원 추이'],['g_pl','손익 분석'],['g_prog','이번 달 진행 점검']]};
 function followHtml(k){const g=k.startsWith('why_')?(k==='why_l'?'l':k==='why_cost'?'g':'s'):k[0];let list=(FOLLOW[g]||[]).filter(x=>x[0]!==k);
@@ -1412,7 +1418,7 @@ function qbQuestions(){const P=partOf(QB.part),np=P[2]&&P[2].every(l=>NOPROD_L.i
   return{
   sales:[['s_sum','매출 요약 (전년 대비)'],['s_daily','일별 매출 흐름'],['s_cat',P[2]?'중분류별 매출':'대분류별 매출'],['s_top','많이 팔린 상품 TOP 10'],['s_inc','전년보다 늘어난 상품'],['s_dec','전년보다 줄어든 상품']],
   loss:[['l_sum','로스 요약 (전년 대비)'],['l_type','유형별 로스'],['l_disp','폐기·기부 많은 상품'],['l_rate','로스율 높은 상품'],['l_cat',P[2]?'중분류별 로스':'대분류별 로스']],
-  prod:np?[]:[['p_sum','현황 한눈에'],['p_cut','컷오프 추천 TOP 5'],['p_down','줄일 상품'],['p_up','늘릴 상품 (품절 의심)'],['p_trend','뜨는·지는 상품'],['p_wd','요일별 남는 수량'],['p_guide','요일별 생산 참고표']],
+  prod:np?[]:[['p_sum','현황 한눈에'],['p_cut','컷오프·감산 추천 TOP 5'],['p_down','줄일 상품'],['p_up','늘릴 상품 (품절 의심)'],['p_trend','뜨는·지는 상품'],['p_wd','요일별 남는 수량'],['p_guide','요일별 생산 참고표']],
   time:[['t_hour','시간대별 판매'],['t_wd','요일별 매출 (일평균)'],['t_lwd','요일별 로스']],
   pl:[['g_prog','이번 달 진행 점검'],['g_pl','손익 분석 (전년 같은 달)'],['g_cost','원가율 추이'],['g_lab','인건비 추이'],['g_sup','제조지원 추이'],['g_op','점포이익 추이'],['g_sheet','월 마감표 보기']]}[QB.topic]||[]}
 function qbRun(k){const P=partOf(QB.part),Ls=P[2],pl=Ls?P[1]:'',xf=Ls?{Ls}:{};const [d0,d1]=qbRange();const per=qbPerLabel();
@@ -1534,7 +1540,7 @@ const INSTR=`너는 '이촌봇'. PC이촌점(베이커리 직영점) 점장을 �
 [손익] pl_query: 월별 손익(진행 실적) 2025-01~2026-10. 중요: 이 매장에서 '원가'는 '제상품원가'(= 본사·식유통·직사입 실금액 + 출하마진)를 그달 원가로 본다. '원가'·'원가율'을 물으면 제상품원가와 제상품원가÷순매출액으로 답하라(매출원가 아님). 항목=순매출액(부가세 제외, 다차원 총매출액과 다름), 매출원가(제상품원가·출하마진변경·제조기사), 일반관리비(인건비·제조지원·소모품비·감가상각비·임차료·전력비·지급수수료·기타경비(물류비·제휴카드 등)), 직접영업외수지, 점포이익, 본부경비, 사업부이익, 지원비용 합계, 영업이익, 영업외수지, 경상이익 등 95개. month_from/month_to=YYYY-MM, items=항목명 배열(하나만 주면 월별 추이 포함). 결과: cur/prev(전년 같은 달)/diff/yoy/ratio(매출비 %)/progress(25년 연간 대비). 비용 항목은 증가가 부담 증가라는 점을 고려해 해석하라. 11월 손익은 아직 없다.
 [로스 기준] 로스 분석에서 '간식'(직원 간식)과 '기타'(재베이킹·가공)는 로스가 아니므로 제외한다(loss_query 결과에 이미 빠져 있음).
 [로스] loss_query: 판매로스 2025-01-01~2026-11-30 일자별·상품별(기본 조회는 26년, 전년 자동 비교). 유형=시식,비매,서비스,고객증정,간식,교육,기부,폐기,폐기원료,기타,군장병 교환쿠폰,행사. share=로스점유비(로스÷로스발생상품 판매, 본사 기준). loss_rate_vs_sales=로스÷매출. 로스도 25년 1~12월 데이터가 있어 자동으로 전년 비교(prev_loss_amt, loss_yoy, prev_loss_rate_vs_sales)가 온다. 비교 기준은 compare.basis. 로스는 증가가 나쁜 것이다.
-주방 질문(뭘 늘리고 줄일지, 품절, 생산량, 컷오프·단종)은 production_check로 답하고(cutoff=적게 만드는데 많이 남는 컷오프 추천 상품(is_new=true면 판매 시작 2주 이내 신규 → 반드시 '신규'라고 표시하고 판단 보류 권고. 2주 지나면 신규 아님), 시즌 상품은 이미 제외됨). 브런치·음료·케이터링·옵션처럼 주문 후 만드는 상품과 선물류·OEM·주류 같은 완제품은 매장에서 미리 만들지 않으므로 늘리기/줄이기/컷오프 대상이 아니다(production_check에서 이미 제외됨), 상품마다 '하루 몇 개' 단위로 구체적으로 제안하라. 남은 수량 데이터는 로스 기록 기준이라 실제 생산량과 다를 수 있다고 한 줄 덧붙여라.
+주방 질문(뭘 늘리고 줄일지, 품절, 생산량, 컷오프·단종)은 production_check로 답하고(cutoff=적게 만드는데 많이 남는 컷오프·감산 추천 상품(is_new=true면 판매 시작 2주 이내 신규 → 반드시 '신규'라고 표시하고 판단 보류 권고. 2주 지나면 신규 아님), 시즌 상품은 이미 제외됨). 브런치·음료·케이터링·옵션처럼 주문 후 만드는 상품과 선물류·OEM·주류 같은 완제품은 매장에서 미리 만들지 않으므로 늘리기/줄이기/컷오프 대상이 아니다(production_check에서 이미 제외됨), 상품마다 '하루 몇 개' 단위로 구체적으로 제안하라. 남은 수량 데이터는 로스 기록 기준이라 실제 생산량과 다를 수 있다고 한 줄 덧붙여라.
 매장 파트: 제빵=대분류 제빵, 샌드=델리+케이터링, 음료=음료, 케익=케이크, 홀(선물)=선물류+OEM+주류+와인+소모품+소모+재료. 파트를 물으면 sales_daily/loss_query의 filter.Ls에 대분류 배열을 넣어라(예: {Ls:['델리','케이터링']}).
 시간대는 6~23시(정수). 상품명이 애매하면 search_products로 찾아라.
 답변은 한국어, 짧고 바로 쓸 수 있게: 핵심 한 줄 → 필요하면 표(마크다운)나 목록 → 시사점/액션 1~2줄. 금액은 '1,234만원'·'1.23억'처럼.`;
