@@ -612,6 +612,10 @@ html.dark table.pdtb tr.gsep.rl td{background:#1f2c3a;color:#9cc7f0}
 .upl .cr{background:#2b6cb0!important}.upl li:first-child .cr{background:#1f5594!important}
 .pdt.upt{background:#2b6cb0!important}
 html.dark .upcard{background:#1c2a3a!important}
+
+.ckseg .sb[aria-pressed="true"]{background:#d26a8a!important;border-color:#8a3a55!important;box-shadow:0 3px 0 #8a3a55!important}
+.ckt{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:0 0 8px;padding:8px 10px;border-radius:12px;background:#fdf0f4;border:2px solid #f0c8d4}
+html.dark .ckt{background:#3a2430;border-color:#6b4050}
 .lock{position:fixed;inset:0;z-index:9999;background:#f3ead9;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#fffaf1;border:3px solid #5b4636;border-radius:22px 18px 24px 17px;box-shadow:3px 4px 0 #5b4636;padding:26px 22px;max-width:340px;width:100%;text-align:center;font-family:"Jua",sans-serif;color:#5b4636}
 .lockm{font-size:44px}.lockc h2{margin:4px 0 8px;font-size:26px}.lockc>*{max-width:100%}.lockc p{width:100%;font-family:"Noto Sans KR",sans-serif;font-size:14px;color:#7a6450;margin:0 0 14px}
@@ -698,6 +702,7 @@ html.dark .upcard{background:#1c2a3a!important}
 
 <section class="view" id="v-prod" hidden>
   <div class="seg part" id="prodPart" role="group" aria-label="파트"></div>
+  <div class="seg pmode ckseg" id="prodCake" role="group" aria-label="케익 보기" hidden></div>
   <div class="seg pmode" id="prodMode" role="group" aria-label="평일·주말"></div>
   <div class="cards">
     <div class="card wide"><div id="prodHead"></div><div id="prodList"></div></div>
@@ -1130,9 +1135,23 @@ function relaunchHtml(Ls){const {a,b}=relaunchCalc(Ls);if(!a.length&&!b.length)r
   return `<div class="relb"><h4>🔁 재출시 추천</h4><p class="s">지금은 안 나오지만(최근 2주 판매 없음) 성적이 좋았던 상품이에요. 크리스마스 같은 시즌·이벤트 상품은 뺐어요. 하루 판매·로스율은 ${a.length?'빠지기 직전 4주':''}${a.length&&b.length?' / ':''}${b.length?'작년 같은 시기 4주':''} 기준.</p>
    <div class="tw"><table class="pdtb"><thead><tr><th>상품</th><th class="n">하루 판매</th><th class="n">로스율</th><th class="n">마지막 판매</th></tr></thead><tbody>${a.length?`<tr class="gsep rl"><td colspan="4">① 빠졌지만 잘 팔리던 상품</td></tr>`+a.map(row).join(''):''}${b.length?`<tr class="gsep rl"><td colspan="4">② 작년 이맘때 잘 팔렸는데 지금 없는 상품</td></tr>`+b.map(row).join(''):''}</tbody></table></div></div>`}
 /* ---------- 생산 탭: 파트별 상품 한 줄씩 (전체/평일/주말) ---------- */
-const PRODV={mode:'all'};
+const PRODV={mode:'all',cake:'prod',cper:'4w'};
 function renderProd(){if(!DS||!LS)return;
   partBar($('#prodPart'),renderProd);const [pk,pl,Ls]=partOf(PART);
+  const isCake=PART==='cake',ck=$('#prodCake');if(ck){ck.hidden=!isCake;if(isCake)seg(ck,[['prod','🍪 제과 생산'],['whole','🎂 홀케익 판매'],['short','🍰 쇼트케익 판매']],PRODV.cake,v=>{PRODV.cake=v;renderProd()})}
+  if(isCake&&PRODV.cake!=='prod'){const M=PRODV.cake==='whole'?'홀케익':'쇼트케익';$('#prodMode').hidden=false;
+    seg($('#prodMode'),[['4w','📅 최근 4주'],['m11','11월'],['ytd','1~11월']],PRODV.cper,v=>{PRODV.cper=v;renderProd()});
+    const [d0,d1]=PRODV.cper==='m11'?['2026-11-01','2026-11-30']:PRODV.cper==='ytd'?['2026-01-01','2026-11-30']:[shiftD(P_END,-27),P_END];
+    const R=T.sales_daily({group:'product',date_from:d0,date_to:d1,filter:{L:'케이크',M},limit:300}),nd=Math.round((new Date(d1)-new Date(d0))/864e5)+1;
+    /* 제과기타로 잡힌 _쇼트 / (쇼트) 상품도 쇼트케익에 같이 넣음 */
+    const ex=M==='쇼트케익'?T.sales_daily({group:'product',date_from:d0,date_to:d1,filter:{L:'케이크',M:'제과기타'},limit:300}).items.filter(x=>/_쇼트|\(쇼트/.test(x.key)):[];
+    const it=[...R.items,...ex].filter(x=>x.q>0||x.prev_q>0).sort((a,b)=>b.q-a.q);
+    const t={...R.total};for(const x of ex){t.q+=x.q;t.amt+=x.amt;t.prev_q+=x.prev_q||0;t.prev_amt+=x.prev_amt||0}t.yoy=t.prev_amt?+((t.amt-t.prev_amt)/t.prev_amt*100).toFixed(1):0;
+    $('#prodHead').innerHTML=`<p style="margin:0 0 6px"><b style="font-size:18px">${PRODV.cake==='whole'?'🎂':'🍰'} ${M} 판매 현황</b><br><span class="s">${d0.slice(5).replace('-','/')}~${d1.slice(5).replace('-','/')} · ${it.length}개 상품 · 판매 수량 많은 순 · 전년 같은 기간 대비</span></p>
+      <div class="ckt"><span>판매 <b>${t.q.toLocaleString()}개</b> (하루 ${(t.q/nd).toFixed(1)}개)</span><span>매출 <b>${esc(won(t.amt))}</b></span><span>전년 대비 <b class="${t.yoy>=0?'up':'dn'}">${t.yoy>=0?'+':''}${t.yoy}%</b> (전년 ${t.prev_q.toLocaleString()}개)</span></div>`;
+    $('#prodList').innerHTML=`<div class="tw"><table class="pdtb"><thead><tr><th>상품</th><th class="n">판매</th><th class="n">하루</th><th class="n">매출</th><th class="n">전년 수량</th><th class="n">전년 대비</th></tr></thead><tbody>`+
+      it.map((x,i)=>`<tr${x.q===0?' class="gone"':''}><td class="pn"><span class="pi">${i+1}</span>${x.q===0?`<s>${esc(x.key)}</s>`:esc(x.key)}</td><td class="n"><b>${x.q.toLocaleString()}</b></td><td class="n">${(x.q/nd).toFixed(1)}</td><td class="n">${esc(won(x.amt))}</td><td class="n">${(x.prev_q||0).toLocaleString()}</td><td class="n">${x.prev_amt?`<span class="${x.yoy>=0?'up':'dn'}">${x.yoy>=0?'+':''}${x.yoy}%</span>`:'<span class="up">신규</span>'}</td></tr>`).join('')+'</tbody></table></div><p class="s" style="margin-top:8px">홀케익·쇼트케익은 케익 담당이 따로 관리해서 생산·로스 추천에서는 뺐어요. 전년 대비는 매출 기준.</p>';return}
+  $('#prodMode').hidden=false;
   seg($('#prodMode'),[['all','📅 전체'],['wk','💼 평일 (월~금)'],['we','🎉 주말 (토·일)']],PRODV.mode,v=>{PRODV.mode=v;renderProd()});
   if(Ls&&Ls.every(l=>NOPROD_L.includes(l))){$('#prodHead').innerHTML=`<p><b>${esc(pl)}</b>는 주문 후 만들거나 완제품이라 생산 수량 관리 대상이 아니에요.</p>`;$('#prodList').innerHTML='';return}
   const r=prodLists(Ls),cutM=new Map(r.cut.slice(0,10).map(x=>[x.name,x.action])),upS=new Set([...r.up,...r.soldout].slice(0,10).map(x=>x.name));const rng=`${r.range[0].slice(5).replace('-','/')}~${r.range[1].slice(5).replace('-','/')}`;
@@ -1258,7 +1277,7 @@ function showView(v){if(v==='closed'){{const c=$('#ctaProg');if(c&&c.classList){
 const LEFT=['폐기·기부'];
 /* 주문 후 만드는 상품(미리 만들지 않음) → 생산 조정 대상에서 제외 */
 const NOPROD_L=['음료','케이터링','선물류','OEM','주류','와인','소모품','소모','재료','장비,기타'];/* 음료·케이터링=주문 후 제조, 선물류·OEM·주류 등=완제품 */
-const isMTO=p=>NOPROD_L.includes(p[0])||(p[0]==='델리'&&(p[1]==='브런치'||p[1]==='기타'))||/추가|사이즈업|변경|\(선택|토핑/.test(p[3]||'');// 남은 수량으로 보는 로스 유형
+const isMTO=p=>NOPROD_L.includes(p[0])||(p[0]==='케이크'&&(p[1]==='홀케익'||p[1]==='쇼트케익'||/_쇼트|\(쇼트|_홀|\(홀\)/.test(p[3]||'')))/* 홀·쇼트케익은 케익 담당이 따로 관리 → 생산·추천에서 제외 */||(p[0]==='델리'&&(p[1]==='브런치'||p[1]==='기타'))||/추가|사이즈업|변경|\(선택|토핑/.test(p[3]||'');// 남은 수량으로 보는 로스 유형
 const P_END='2026-11-29';/* 생산 판단: 최근 4주(월~일) */const S_END='2026-11-30';/* 매출·로스 마지막 날 */
 let FIRST=null;function firstSale(){if(FIRST)return FIRST;FIRST=new Map();for(const r of DS.r){const k=DS.k[r[1]],d=DS.days[r[0]];if(r[2]>0&&(!FIRST.has(k)||d<FIRST.get(k)))FIRST.set(k,d)}return FIRST}
 function prodCalc({Ls=null,weeks=4,end=P_END}={}){
