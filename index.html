@@ -591,6 +591,11 @@ table.pdtb .pi{display:inline-block;min-width:20px;color:#a08868;font-size:12px}
 table.pdtb tr.bad td.lr{color:#c0392b}table.pdtb tr.mid td.lr{color:#c27a12}table.pdtb tr.good td.lr{color:#2b8a3e}
 table.pdtb tr.bad{background:#fff6f4}
 html.dark table.pdtb tr.bad{background:#3a2620}
+
+table.pdtb tr.gone td{color:#a08868;background:#faf5ec}
+table.pdtb tr.gone s{text-decoration:line-through;text-decoration-color:#d4503a;text-decoration-thickness:2px}
+table.pdtb tr.gsep td{font-family:"Jua",sans-serif;color:#c0392b;background:#fdecea;padding:6px 8px}
+html.dark table.pdtb tr.gone td{background:#2a231c}html.dark table.pdtb tr.gsep td{background:#3a2620}
 .lock{position:fixed;inset:0;z-index:9999;background:#f3ead9;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#fffaf1;border:3px solid #5b4636;border-radius:22px 18px 24px 17px;box-shadow:3px 4px 0 #5b4636;padding:26px 22px;max-width:340px;width:100%;text-align:center;font-family:"Jua",sans-serif;color:#5b4636}
 .lockm{font-size:44px}.lockc h2{margin:4px 0 8px;font-size:26px}.lockc>*{max-width:100%}.lockc p{width:100%;font-family:"Noto Sans KR",sans-serif;font-size:14px;color:#7a6450;margin:0 0 14px}
@@ -1101,12 +1106,15 @@ function renderProd(){if(!DS||!LS)return;
   const it=r.items.filter(x=>!x.stopped&&!isSeason(x.name)&&V(x).days>0&&(x.sold>0||x.left>0)).sort((a,b)=>(V(b).lr??-1)-(V(a).lr??-1)||b.left_amt-a.left_amt);
   const ml=md==='wk'?'평일(월~금)':md==='we'?'주말(토·일)':'전체';
   $('#prodHead').innerHTML=`<p style="margin:0 0 6px"><b style="font-size:18px">${esc(Ls?pl:'전체 매장')} 생산 현황 · ${ml}</b><br><span class="s">최근 4주(${rng}) ${ml} 하루 평균 · 로스율 높은 순 · ${it.length}개 · 시즌 상품 제외</span></p>`;
-  const tag=x=>{const a=cutM.get(x.name);return (x.is_new?` <span class="nb">신규 ${esc(x.first_sale.slice(5).replace('-','/'))}~</span>`:'')+(a?` <span class="pdt ${a==='감산'?'dn2':'cut'}">${a}</span>`:'')+((x.remain_rate??100)<=3&&x.sold>=20?' <span class="pdt upt">품절?</span>':'')};
+  const tag=x=>{const a=cutM.get(x.name);return (x.is_new?` <span class="nb">신규 ${esc(x.first_sale.slice(5).replace('-','/'))}~</span>`:'')+(a?` <span class="pdt ${a==='감산'?'dn2':'cut'}">${a} 추천</span>`:'')+((x.remain_rate??100)<=3&&x.sold>=20?' <span class="pdt upt">품절?</span>':'')};
   const rows=it.map((x,i)=>{const z=V(x),lr=z.lr??0,c=lr>=30?'bad':lr>=15?'mid':lr<=3?'good':'';return `<tr class="${c}"><td class="pn"><span class="pi">${i+1}</span>${esc(x.name)}${tag(x)}</td><td class="n">${z.made}</td><td class="n">${z.sold}</td><td class="n lr"><b>${lr}%</b></td></tr>`}).join('');
-  const gone=r.gone.filter(x=>!isSeason(x.name)).slice(0,15);
-  $('#prodList').innerHTML=`<div class="tw"><table class="pdtb"><thead><tr><th>상품</th><th class="n">하루 생산</th><th class="n">하루 판매</th><th class="n">로스율</th></tr></thead><tbody>${rows}</tbody></table></div>`+
-    (gone.length?`<div class="pdgone"><b>✂️ 최근 1주 이상 판매 없음 → 이미 컷오프된 상품</b> <span class="s">(리스트에서 뺐어요)</span><br>${gone.map(x=>`${esc(x.name)} <span class="s">(마지막 판매 ${x.last_sale?x.last_sale.slice(5).replace('-','/'):'-'})</span>`).join(' · ')}</div>`:'')+
-    '<p class="s" style="margin-top:8px">하루 생산 = (판매+폐기·기부)÷판매나 로스가 있던 날 · 로스율 = 폐기·기부÷생산(간식·기타 제외) · 신규 = 판매 시작 2주 이내 · 컷오프/감산 = 컷오프·감산 추천 상위 10개 · 품절? = 기타까지 합쳐도 거의 안 남는 상품</p>'}
+  /* 이미 컷오프된 상품(최근 1주 이상 판매 없음): 표 아래쪽에 빨간 가로줄 + 컷오프 (날짜부) */
+  const gm=new Map();for(const x of r.items.filter(x=>x.stopped&&!isSeason(x.name)))gm.set(norm(x.name),{name:x.name,last_sale:x.last_sale,z:V(x)});
+  for(const x of r.gone.filter(x=>!isSeason(x.name)))if(!gm.has(norm(x.name)))gm.set(norm(x.name),{name:x.name,last_sale:x.last_sale,z:null});
+  const goneRows=[...gm.values()].sort((a,b)=>(b.last_sale||'').localeCompare(a.last_sale||'')).map(g=>{const d=g.last_sale?shiftD(g.last_sale,1):null;const ds=d?`${+d.slice(5,7)}/${+d.slice(8)}부`:'';const z=g.z&&g.z.days?g.z:null;
+    return `<tr class="gone"><td class="pn"><span class="pi">✂</span><s>${esc(g.name)}</s> <span class="pdt cut">컷오프${ds?` (${ds})`:''}</span></td><td class="n"><s>${z?z.made:'-'}</s></td><td class="n"><s>${z?z.sold:'-'}</s></td><td class="n"><s>${z?(z.lr??0)+'%':'-'}</s></td></tr>`}).join('');
+  $('#prodList').innerHTML=`<div class="tw"><table class="pdtb"><thead><tr><th>상품</th><th class="n">하루 생산</th><th class="n">하루 판매</th><th class="n">로스율</th></tr></thead><tbody>${rows}${goneRows?`<tr class="gsep"><td colspan="4">✂️ 이미 컷오프된 상품 (최근 1주 넘게 판매 없음)</td></tr>`+goneRows:''}</tbody></table></div>`+
+    '<p class="s" style="margin-top:8px">하루 생산 = (판매+폐기·기부)÷판매나 로스가 있던 날 · 로스율 = 폐기·기부÷생산(간식·기타 제외) · 신규 = 판매 시작 2주 이내 · 컷오프 추천/감산 추천 = 추천 상위 10개 · 빨간 줄 = 이미 컷오프(날짜부터 판매 없음) · 품절? = 기타까지 합쳐도 거의 안 남는 상품</p>'}
 /* 점유비 탭 */
 const SHUI={per:'ytd'};
 function shTable(L,tot,ptot,lab,top){const r1=v=>Math.round(v*10)/10;const rows=L.filter(x=>x.amt>0||x.prev_amt>0).sort((a,b)=>b.amt-a.amt).slice(0,top||99);const mx=Math.max(...rows.map(x=>x.amt/tot*100),1);
