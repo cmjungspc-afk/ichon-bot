@@ -596,6 +596,15 @@ table.pdtb tr.gone td{color:#a08868;background:#faf5ec}
 table.pdtb tr.gone s{text-decoration:line-through;text-decoration-color:#d4503a;text-decoration-thickness:2px}
 table.pdtb tr.gsep td{font-family:"Jua",sans-serif;color:#c0392b;background:#fdecea;padding:6px 8px}
 html.dark table.pdtb tr.gone td{background:#2a231c}html.dark table.pdtb tr.gsep td{background:#3a2620}
+
+/* 컷오프된 상품: 줄은 긋되 글씨는 잘 보이게 */
+table.pdtb tr.gone td{color:#3a281c!important;background:#fbf3ef}
+table.pdtb tr.gone s{text-decoration-thickness:1.5px;text-decoration-color:rgba(212,80,58,.85)}
+table.pdtb tr.gone td.pn s{font-weight:700}
+html.dark table.pdtb tr.gone td{color:#f3e9da!important}
+.relb{margin-top:14px}.relb h4{font-family:"Jua",sans-serif;font-size:18px;margin:0 0 4px;color:#2b6cb0}
+table.pdtb tr.gsep.rl td{color:#2b6cb0;background:#e7f1fb}
+html.dark table.pdtb tr.gsep.rl td{background:#1f2c3a;color:#9cc7f0}
 .lock{position:fixed;inset:0;z-index:9999;background:#f3ead9;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#fffaf1;border:3px solid #5b4636;border-radius:22px 18px 24px 17px;box-shadow:3px 4px 0 #5b4636;padding:26px 22px;max-width:340px;width:100%;text-align:center;font-family:"Jua",sans-serif;color:#5b4636}
 .lockm{font-size:44px}.lockc h2{margin:4px 0 8px;font-size:26px}.lockc>*{max-width:100%}.lockc p{width:100%;font-family:"Noto Sans KR",sans-serif;font-size:14px;color:#7a6450;margin:0 0 14px}
@@ -1095,6 +1104,24 @@ function monthKpis(){try{
     const od=r1(op.ratio_cur-op.ratio_prev);h+=row('kop','점포이익','coin',esc(won(op.cur)),`${m}월 점포이익 · 이익률 ${f1(op.ratio_cur)}%`,B(sg(od)+'%p',od>=0),`이익률 전년 대비 (전년 ${f1(op.ratio_prev)}%)`,B(esc(dWon(op.diff)),op.diff>=0),`전년 같은 달 증감액 (${sg(op.yoy)}%)`)}
   else{const pc=progCostData();if(pc){const dp=r1(pc.rate-pc.prate);h+=row('kc','원가','cost',pc.rate+'%',`${m}월 진행 원가율`,B(sg(dp)+'%p',dp<=0),`원가율 전년 대비 (전년 ${pc.prate}%)`,'<b>-</b>','인건비·소모품·점포이익은 월 마감 후 나와요')}}
   return h?`<div class="kpis mk">${h}</div>`:''}catch(e){return ''}}
+/* ---------- 재출시 추천: ① 빠졌지만 팔리던 상품 ② 작년 이맘때 잘 팔렸는데 지금 없는 상품 ---------- */
+function relaunchCalc(Ls){const end=P_END,cut=shiftD(end,-13),ly0=shiftD(end,1-364),ly1=shiftD(end,28-364);const f=Ls?{Ls}:{};
+  const m=new Map(),g=(k,p)=>{let o=m.get(k);if(!o){o={name:p[3],L:p[0],ls:null,q:0,d:new Set(),lq:0,lyq:0,lyd:new Set(),lylq:0};m.set(k,o)}return o};
+  const rows=dsRows({date_from:'2025-01-01',date_to:end,filter:f}).filter(x=>!isMTO(x.p));
+  for(const x of rows){if(x.q<=0)continue;const o=g(norm(x.p[3]),x.p);if(!o.ls||x.day>o.ls)o.ls=x.day}
+  for(const x of rows){const o=m.get(norm(x.p[3]));if(!o)continue;if(o.ls&&x.day>shiftD(o.ls,-27)&&x.day<=o.ls){o.q+=x.q;if(x.q>0)o.d.add(x.day)}if(x.day>=ly0&&x.day<=ly1){o.lyq+=x.q;if(x.q>0)o.lyd.add(x.day)}}
+  const ti=LEFT.map(t=>LS.types.indexOf(t));
+  for(const r of LS.r){const day=LS.days[r[0]],p=LS.p[r[1]];if(Ls&&!Ls.includes(p[2]))continue;const o=m.get(norm(p[1]));if(!o||!o.ls)continue;let lq=0;for(let i=6;i<r.length;i+=3)if(ti.includes(r[i]))lq+=r[i+1];
+    if(day>shiftD(o.ls,-27)&&day<=o.ls)o.lq+=lq;if(day>=ly0&&day<=ly1)o.lylq+=lq}
+  const gone=[...m.values()].filter(o=>o.ls&&o.ls<cut);
+  const a=gone.filter(o=>!isSeason(o.name)&&o.ls>='2026-01-01'&&o.q>=40&&o.d.size)/* 시즌 상품은 ②(작년 같은 시기)에서만 */.map(o=>({...o,pd:+(o.q/o.d.size).toFixed(1),lr:+(o.lq/(o.q+o.lq||1)*100).toFixed(1),why:'빠지기 전 4주 판매 좋았음'})).filter(o=>o.pd>=4&&o.lr<=15).sort((x,y)=>y.pd-x.pd).slice(0,8);
+  const an=new Set(a.map(o=>o.name));
+  const b=gone.filter(o=>!an.has(o.name)&&o.lyq>=60&&o.lyd.size).map(o=>({...o,pd:+(o.lyq/o.lyd.size).toFixed(1),lr:+(o.lylq/(o.lyq+o.lylq||1)*100).toFixed(1),why:`작년 ${+ly0.slice(5,7)}/${+ly0.slice(8)}~${+ly1.slice(5,7)}/${+ly1.slice(8)} 잘 팔림`})).filter(o=>o.lr<=20).sort((x,y)=>y.lyq-x.lyq).slice(0,8);
+  return{a,b}}
+function relaunchHtml(Ls){const {a,b}=relaunchCalc(Ls);if(!a.length&&!b.length)return '';
+  const row=o=>`<tr><td class="pn">🔁 ${esc(o.name)}${isSeason(o.name)?' <span class="pdt dn2">시즌</span>':''}<br><span class="s">${esc(o.why)}</span></td><td class="n">${o.pd}</td><td class="n">${o.lr}%</td><td class="n">${o.ls?`${+o.ls.slice(5,7)}/${+o.ls.slice(8)}${o.ls<'2026-01-01'?' (25년)':''}`:'-'}</td></tr>`;
+  return `<div class="relb"><h4>🔁 재출시 추천</h4><p class="s">지금은 안 나오지만(최근 2주 판매 없음) 성적이 좋았던 상품이에요. 하루 판매·로스율은 ${a.length?'빠지기 직전 4주':''}${a.length&&b.length?' / ':''}${b.length?'작년 같은 시기 4주':''} 기준.</p>
+   <div class="tw"><table class="pdtb"><thead><tr><th>상품</th><th class="n">하루 판매</th><th class="n">로스율</th><th class="n">마지막 판매</th></tr></thead><tbody>${a.length?`<tr class="gsep rl"><td colspan="4">① 빠졌지만 잘 팔리던 상품</td></tr>`+a.map(row).join(''):''}${b.length?`<tr class="gsep rl"><td colspan="4">② 작년 이맘때 잘 팔렸는데 지금 없는 상품</td></tr>`+b.map(row).join(''):''}</tbody></table></div></div>`}
 /* ---------- 생산 탭: 파트별 상품 한 줄씩 (전체/평일/주말) ---------- */
 const PRODV={mode:'all'};
 function renderProd(){if(!DS||!LS)return;
@@ -1114,7 +1141,7 @@ function renderProd(){if(!DS||!LS)return;
   const goneRows=[...gm.values()].sort((a,b)=>(b.last_sale||'').localeCompare(a.last_sale||'')).map(g=>{const d=g.last_sale?shiftD(g.last_sale,1):null;const ds=d?`${+d.slice(5,7)}/${+d.slice(8)}부`:'';const z=g.z&&g.z.days?g.z:null;
     return `<tr class="gone"><td class="pn"><span class="pi">✂</span><s>${esc(g.name)}</s> <span class="pdt cut">컷오프${ds?` (${ds})`:''}</span></td><td class="n"><s>${z?z.made:'-'}</s></td><td class="n"><s>${z?z.sold:'-'}</s></td><td class="n"><s>${z?(z.lr??0)+'%':'-'}</s></td></tr>`}).join('');
   $('#prodList').innerHTML=`<div class="tw"><table class="pdtb"><thead><tr><th>상품</th><th class="n">하루 생산</th><th class="n">하루 판매</th><th class="n">로스율</th></tr></thead><tbody>${rows}${goneRows?`<tr class="gsep"><td colspan="4">✂️ 이미 컷오프된 상품 (최근 1주 넘게 판매 없음)</td></tr>`+goneRows:''}</tbody></table></div>`+
-    '<p class="s" style="margin-top:8px">하루 생산 = (판매+폐기·기부)÷판매나 로스가 있던 날 · 로스율 = 폐기·기부÷생산(간식·기타 제외) · 신규 = 판매 시작 2주 이내 · 컷오프 추천/감산 추천 = 추천 상위 10개 · 빨간 줄 = 이미 컷오프(날짜부터 판매 없음) · 품절? = 기타까지 합쳐도 거의 안 남는 상품</p>'}
+    relaunchHtml(Ls)+'<p class="s" style="margin-top:8px">하루 생산 = (판매+폐기·기부)÷판매나 로스가 있던 날 · 로스율 = 폐기·기부÷생산(간식·기타 제외) · 신규 = 판매 시작 2주 이내 · 컷오프 추천/감산 추천 = 추천 상위 10개 · 빨간 줄 = 이미 컷오프(날짜부터 판매 없음) · 품절? = 기타까지 합쳐도 거의 안 남는 상품</p>'}
 /* 점유비 탭 */
 const SHUI={per:'ytd'};
 function shTable(L,tot,ptot,lab,top){const r1=v=>Math.round(v*10)/10;const rows=L.filter(x=>x.amt>0||x.prev_amt>0).sort((a,b)=>b.amt-a.amt).slice(0,top||99);const mx=Math.max(...rows.map(x=>x.amt/tot*100),1);
