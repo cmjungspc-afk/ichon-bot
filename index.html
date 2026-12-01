@@ -553,6 +553,24 @@ html.dark .sndbar button.pill,html.dark .sndbar button.pill.on{background:#352c2
 .kpis.mk .krow{flex-wrap:wrap}
 .kpis.mk .kpi{flex:1 1 30%}
 .kpis.mk .kpi span{white-space:normal}
+
+/* 생산 탭 */
+.pdh{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:flex-start;margin-bottom:6px}.pdbtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pdok{font-family:"Jua",sans-serif;color:#2b8a3e}
+.pdr{border:2px solid #e3d6bf;border-radius:14px;padding:8px 10px;margin:0 0 8px;background:#fffdf7}
+.pdr.bad{border-color:#e6a49a;background:#fff6f4}.pdr.mid{border-color:#efcf95}.pdr.good{border-color:#b9d6a6}.pdr.chg{box-shadow:inset 4px 0 0 #6f9650}
+.pdn b{font-size:15px}.pdn .nb{margin-left:2px}
+.pdt{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:99px;color:#fff;margin-left:4px;vertical-align:middle}.pdt.cut{background:#c0392b}.pdt.dn2{background:#e09a2f}.pdt.upt{background:#2b8a3e}
+.pds{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;margin:4px 0;color:#5b4636}.pds b{font-size:15px}
+.pdr.bad .lr{color:#c0392b}.pdr.good .lr{color:#2b8a3e}
+.pdi{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.pdi label{display:flex;align-items:center;gap:5px;font-family:"Jua",sans-serif}
+.pdi input{font:inherit;font-size:15px;border:2px solid #cbb79a;border-radius:10px;padding:5px 8px;background:#fff;color:#3a281c}
+.pdi input[type=number]{width:72px;text-align:right}.pdi .pdm{flex:1 1 140px;min-width:0}
+.pdi input:disabled{background:#f5efe4;color:#3a281c;-webkit-text-fill-color:#3a281c;opacity:1}
+.pdc{font-family:"Jua",sans-serif;font-size:14px;padding:2px 8px;border-radius:99px;background:#eef6e6}.pdc.dn{color:#c0392b;background:#fdecea}.pdc.up{color:#2b8a3e}
+.pdgone{margin-top:10px;padding:8px 10px;border:2px dashed #cbb79a;border-radius:12px;font-size:13px;color:#5b4636}
+html.dark .pdr{background:#2e261f;border-color:#5a4a3a}html.dark .pdi input{background:#1f1914;color:#f3e9da;border-color:#6b5a48}html.dark .pdi input:disabled{background:#2a231c;-webkit-text-fill-color:#f3e9da}
 .lock{position:fixed;inset:0;z-index:9999;background:#f3ead9;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#fffaf1;border:3px solid #5b4636;border-radius:22px 18px 24px 17px;box-shadow:3px 4px 0 #5b4636;padding:26px 22px;max-width:340px;width:100%;text-align:center;font-family:"Jua",sans-serif;color:#5b4636}
 .lockm{font-size:44px}.lockc h2{margin:4px 0 8px;font-size:26px}.lockc>*{max-width:100%}.lockc p{width:100%;font-family:"Noto Sans KR",sans-serif;font-size:14px;color:#7a6450;margin:0 0 14px}
@@ -596,6 +614,7 @@ html.dark .sndbar button.pill,html.dark .sndbar button.pill.on{background:#352c2
     <button type="button" class="tab" data-v="bot">파트별 질문하기</button>
     <button type="button" class="tab" data-v="share">점유비</button>
     <button type="button" class="tab" data-v="sales">매출</button>
+    <button type="button" class="tab" data-v="prod">생산</button>
     <button type="button" class="tab" data-v="loss">로스</button>
     <button type="button" class="tab" data-v="pl">손익</button>
     <button type="button" class="tab" data-v="sheet">월 마감표</button>
@@ -636,6 +655,12 @@ html.dark .sndbar button.pill,html.dark .sndbar button.pill.on{background:#352c2
   </div>
 </section>
 
+<section class="view" id="v-prod" hidden>
+  <div class="seg part" id="prodPart" role="group" aria-label="파트"></div>
+  <div class="cards">
+    <div class="card wide"><div id="prodHead"></div><div id="prodList"></div></div>
+  </div>
+</section>
 <section class="view" id="v-loss" hidden>
   <div class="seg part" id="lossPart" role="group" aria-label="파트"></div>
   <div class="seg" id="lossPer" role="group" aria-label="로스 기간"></div>
@@ -667,6 +692,7 @@ html.dark .sndbar button.pill,html.dark .sndbar button.pill.on{background:#352c2
   <p class="s">제상품원가 = 본사·식유통·직사입 실금액 + 출하마진. 빨간 글씨는 비용 증가·이익 감소(불리)예요. 월목표·재고·BEP는 원본에 없어 빠져 있어요.</p>
 </section>
 <p class="foot">데이터: 다차원분석(상품×시간대, 25년 연간 비교) · 일자별 매출 25년 1월~26년 11월 · 판매로스 25년 1월~26년 11월 · 손익 25년 1월~26년 11월 (11월은 점장 월 마감표 기준) · 11/30까지 마감 반영</p>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -988,7 +1014,7 @@ function initPLSheet(){
 }
 const ICON={pie:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" fill="#cfe6f2"/><path d="M12 12V3.5A8.5 8.5 0 0 1 20.5 12z" fill="#f6c56b"/><path d="M12 12l-6 6" /></svg>',box:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4v9l-8 4-8-4z" fill="#cfe6f2"/><path d="M4 8l8 4 8-4M12 12v9"/><path d="M8 6l8 4" stroke="#e0664f"/></svg>',cost:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z" fill="#f6c56b"/><circle cx="7.5" cy="8" r="1.4" fill="#5b4636"/><path d="M10 16l5-5"/></svg>',labor:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6" fill="#f9d7c0"/><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5z" fill="#b8d98f"/><path d="M8.5 5.5c1-2 6-2 7 0" stroke="#fff" stroke-width="2.4"/></svg>',all:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v10H4z" fill="#fffaf1"/><path d="M3 10l2-5h14l2 5z" fill="#f2a0b4"/><path d="M10 20v-5h4v5"/></svg>',bread:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12c0-4 4-6 8-6s8 2 8 6c0 1-.8 1.6-1.6 1.6V19H5.6v-5.4C4.8 13.6 4 13 4 12z" fill="#f2c27b"/><path d="M9 9.5l1 2M13.5 9l1 2"/></svg>',sand:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18L12 5l9 13z" fill="#f6dc9a"/><path d="M5.5 15.5h13" stroke="#7fb24a" stroke-width="2.4"/><path d="M6.8 13.3h10.4" stroke="#e8806a" stroke-width="1.8"/></svg>',drink:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9h12l-1.4 11H7.4z" fill="#fff"/><path d="M5 9h14"/><path d="M12 9l2-5h3"/><path d="M7.2 13h9.6" stroke="#c98f45" stroke-width="3"/></svg>',cake:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16v-7H4z" fill="#f9c5d1"/><path d="M4 15.5c2 1.6 4-1.6 6 0s4-1.6 6 0 3-1 4 0"/><path d="M12 13V9.5"/><path d="M12 9.5c-1.2-1.2 0-3.5 0-3.5s1.2 2.3 0 3.5z" fill="#f6c56b"/></svg>',hall:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="9.5" rx="1" fill="#b8d98f"/><rect x="3" y="7.5" width="18" height="3.5" rx="1" fill="#e8806a"/><path d="M12 7.5V20M12 7.5c-2-4-6-3-4 0M12 7.5c2-4 6-3 4 0"/></svg>',bot:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v10H9l-4 3v-3H4z" fill="#fff3d6"/><circle cx="9" cy="11" r="1" fill="#5b4636"/><circle cx="15" cy="11" r="1" fill="#5b4636"/></svg>',sales:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V6M16 20v-8" stroke-width="3.2" stroke="#6f9650"/><path d="M3 20h18"/><path d="M4 8l6-4 6 5 5-4" stroke="#e8806a"/></svg>',loss:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.2 12H7.2z" fill="#fde3e8"/><path d="M4.5 8h15M9 8V5h6v3M10 11.5v5M14 11.5v5"/></svg>',pl:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2" fill="#dceef6"/><rect x="7.5" y="5.5" width="9" height="4" rx="1" fill="#fff"/><path d="M8.5 13h1M12 13h1M15.5 13h0M8.5 16.5h1M12 16.5h1M15.5 16.5h0"/></svg>',sheet:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2" fill="#fff"/><path d="M9 3h6v3H9z" fill="#f6c56b"/><path d="M8 10h8M8 13.5h8M8 17h5"/></svg>',coin:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" fill="#f6c56b"/><path d="M9.5 9.5l1.3 5 1.2-3.6 1.2 3.6 1.3-5M9 12h6"/></svg>',up:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 3 7-8" stroke="#3f7d2c" stroke-width="2.4"/><path d="M15 7h5v5" stroke="#3f7d2c" stroke-width="2.4"/></svg>'};
 function decorate(){try{
-  const TI={prog:'sheet',bot:'bot',share:'pie',sales:'sales',loss:'loss',pl:'pl',sheet:'sheet'};
+  const TI={prog:'sheet',bot:'bot',share:'pie',prod:'bread',sales:'sales',loss:'loss',pl:'pl',sheet:'sheet'};
   for(const b of document.querySelectorAll('.tab'))if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin',ICON[TI[b.dataset.v]]);
   document.querySelectorAll('.kpi').forEach(k=>{if(!k.querySelector('svg'))k.insertAdjacentHTML('afterbegin',ICON[k.dataset.ic||'coin'])});
   {const d1=S_END,m=+d1.slice(5,7),dd=+d1.slice(8),last=new Date(+d1.slice(0,4),m,0).getDate();const rp=new Set((PG&&PG.weekly||[]).filter(x=>x.report_date.slice(0,7)===d1.slice(0,7)).map(x=>+x.report_date.slice(8)));const nx=reportSchedule(+d1.slice(0,4),m).find(x=>x.day>dd&&!rp.has(x.day));$('#ctaSub').textContent=`${m}/1~${m}/${dd} 데이터 · `+(nx?`다음 보고 ${m}/${nx.day}${nx.end?' 월말':'(수)'} D-${nx.day-dd}`:`${m}월 마감 보고 반영 완료`);}
@@ -1044,6 +1070,43 @@ function monthKpis(){try{
     const od=r1(op.ratio_cur-op.ratio_prev);h+=row('kop','점포이익','coin',esc(won(op.cur)),`${m}월 점포이익 · 이익률 ${f1(op.ratio_cur)}%`,B(sg(od)+'%p',od>=0),`이익률 전년 대비 (전년 ${f1(op.ratio_prev)}%)`,B(esc(dWon(op.diff)),op.diff>=0),`전년 같은 달 증감액 (${sg(op.yoy)}%)`)}
   else{const pc=progCostData();if(pc){const dp=r1(pc.rate-pc.prate);h+=row('kc','원가','cost',pc.rate+'%',`${m}월 진행 원가율`,B(sg(dp)+'%p',dp<=0),`원가율 전년 대비 (전년 ${pc.prate}%)`,'<b>-</b>','인건비·소모품·점포이익은 월 마감 후 나와요')}}
   return h?`<div class="kpis mk">${h}</div>`:''}catch(e){return ''}}
+/* ---------- 생산 탭: 파트별 상품 리스트 + 점장 변경 수량(주방 공유) ---------- */
+const PLAN={items:{},by:'',at:0,live:false,admin:false,onlyChg:false};let planDB=null,planAuth=null;
+function planInit(){if(planDB||!window.firebase)return;try{try{firebase.initializeApp({apiKey:"AIzaSyDQc581uTIftCreCMgXrG46-7CX1_kGFKs",authDomain:"ichon-schedule.firebaseapp.com",projectId:"ichon-schedule",storageBucket:"ichon-schedule.firebasestorage.app",messagingSenderId:"156976976207",appId:"1:156976976207:web:ea6c92532387681f5b353a"})}catch(e){}
+  planDB=firebase.firestore();planAuth=firebase.auth();
+  planAuth.onAuthStateChanged(u=>{PLAN.admin=!!(u&&u.email==='admin@ichon-schedule.app');if($('#v-prod')&&!$('#v-prod').hidden)renderProd()});
+  planDB.doc('botplan/prod').onSnapshot(d=>{const x=d.exists?d.data():{};PLAN.items=x.items||{};PLAN.at=x.at||0;PLAN.live=true;if($('#v-prod')&&!$('#v-prod').hidden)renderProd()},()=>{PLAN.live=false})}catch(e){planDB=null}}
+function planLocal(){try{return JSON.parse(localStorage.getItem('ib_plan')||'{}')}catch(e){return{}}}
+async function planSave(key,q,m){const v={q:q===''||q==null?null:+q,m:(m||'').slice(0,60),t:Date.now()};
+  if(planDB&&PLAN.admin){await planDB.doc('botplan/prod').set({items:{[key]:v},at:Date.now()},{merge:true});return true}
+  if(!planDB){const L=planLocal();L[key]=v;try{localStorage.setItem('ib_plan',JSON.stringify(L))}catch(e){}PLAN.items=L;return true}return false}
+async function planLogin(){const pw=prompt('주방 공유용 수량을 고치려면 관리자 비밀번호를 넣어 주세요.\n(스케쥴표 수정 잠금 비밀번호와 같아요)');if(!pw)return;
+  try{await planAuth.signInWithEmailAndPassword('admin@ichon-schedule.app','ichon-'+pw.trim())}catch(e){alert(e&&e.code==='auth/network-request-failed'?'인터넷 연결을 확인해 주세요':'비밀번호가 맞지 않아요')}}
+function renderProd(){if(!DS||!LS)return;planInit();if(!planDB)PLAN.items=planLocal();
+  partBar($('#prodPart'),renderProd);const [pk,pl,Ls]=partOf(PART);
+  if(Ls&&Ls.every(l=>NOPROD_L.includes(l))){$('#prodHead').innerHTML=`<p><b>${esc(pl)}</b>는 주문 후 만들거나 완제품이라 생산 수량 관리 대상이 아니에요.</p>`;$('#prodList').innerHTML='';return}
+  const r=prodLists(Ls),cutM=new Map(r.cut.slice(0,10).map(x=>[x.name,x.action]));const rng=`${r.range[0].slice(5).replace('-','/')}~${r.range[1].slice(5).replace('-','/')}`;
+  const it=r.items.filter(x=>!x.stopped&&!isSeason(x.name)&&(x.sold>0||x.left>0)).sort((a,b)=>(b.left_rate??-1)-(a.left_rate??-1)||b.left_amt-a.left_amt);
+  const canEdit=planDB?PLAN.admin:true,nChg=it.filter(x=>PLAN.items[norm(x.name)]&&PLAN.items[norm(x.name)].q!=null).length;
+  $('#prodHead').innerHTML=`<div class="pdh"><div><b style="font-size:18px">${esc(Ls?pl:'전체 매장')} 생산 현황</b><br><span class="s">최근 4주(${rng}) 하루 평균 · 로스율 높은 순 · 시즌 상품 제외</span></div>
+    <div class="pdbtns">${planDB?(PLAN.admin?'<span class="pdok">✏️ 수정 중 (관리자)</span> <button type="button" class="sb mini" id="pdOut">수정 끝내기</button>':'<button type="button" class="sb mini" id="pdIn">✏️ 변경 수량 입력 (관리자)</button>'):'<span class="s">이 화면에서 적은 수량은 이 기기에만 저장돼요. 주방 공유는 직원용 사이트에서 돼요.</span>'}
+    <button type="button" class="sb mini${PLAN.onlyChg?' on':''}" id="pdOnly" aria-pressed="${PLAN.onlyChg}">📋 변경 있는 것만 (${nChg})</button></div></div>
+    ${planDB?`<p class="s">${PLAN.live?'🟢 주방과 실시간 공유 중':'연결 중…'}${PLAN.at?` · 마지막 변경 ${new Date(PLAN.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}`:''}</p>`:''}`;
+  const rows=(PLAN.onlyChg?it.filter(x=>{const p=PLAN.items[norm(x.name)];return p&&(p.q!=null||p.m)}):it).map(x=>{const k=norm(x.name),p=PLAN.items[k]||{},a=cutM.get(x.name);
+    const lr=x.left_rate??0,cls=lr>=30?'bad':lr>=15?'mid':lr<=3?'good':'';
+    const tags=(x.is_new?`<span class="nb">신규 ${esc(x.first_sale.slice(5).replace('-','/'))}~</span>`:'')+(a?`<span class="pdt ${a==='감산'?'dn2':'cut'}">${a} 추천</span>`:'')+((x.remain_rate??100)<=3&&x.sold>=20?'<span class="pdt upt">품절 의심</span>':'');
+    const chg=p.q!=null?(p.q-x.per_day_made):null;
+    return `<div class="pdr ${cls}${p.q!=null?' chg':''}"><div class="pdn"><b>${esc(x.name)}</b> ${tags}</div>
+      <div class="pds"><span>생산 <b>${x.per_day_made}</b>개</span><span>판매 <b>${x.per_day_sold}</b>개</span><span>로스율 <b class="lr">${lr}%</b></span>${x.etc?`<span class="s">기타(재생산) ${x.etc}개</span>`:''}</div>
+      <div class="pdi"><label>변경 수량<input type="number" inputmode="numeric" min="0" step="1" data-k="${esc(k)}" data-f="q" value="${p.q??''}" placeholder="${Math.round(x.per_day_made)}" ${canEdit?'':'disabled'}></label>
+      <input type="text" class="pdm" data-k="${esc(k)}" data-f="m" value="${esc(p.m||'')}" placeholder="메모 (예: 주말만 +2)" maxlength="60" ${canEdit?'':'disabled'}>
+      ${chg!=null?`<span class="pdc ${chg<0?'dn':'up'}">${chg>0?'+':''}${Math.round(chg*10)/10}개</span>`:''}</div></div>`}).join('');
+  const gone=r.gone.filter(x=>!isSeason(x.name)).slice(0,15);
+  $('#prodList').innerHTML=(rows||'<p>변경 수량을 적은 상품이 없어요.</p>')+(gone.length?`<div class="pdgone"><b>✂️ 최근 1주 이상 판매 없음 → 이미 컷오프된 상품</b> <span class="s">(추천·리스트에서 뺐어요)</span><br>${gone.map(x=>`${esc(x.name)} <span class="s">(마지막 판매 ${x.last_sale?x.last_sale.slice(5).replace('-','/'):'-'})</span>`).join(' · ')}</div>`:'')+
+    '<p class="s" style="margin-top:8px">생산 = (판매+폐기·기부)÷판매나 로스가 있던 날 · 로스율 = 폐기·기부÷생산(간식·기타 제외) · 신규 = 판매 시작 2주 이내 · 변경 수량 = 점장이 정한 하루 생산 수량(오른쪽은 지금보다 몇 개 늘리고 줄이는지)</p>';
+  const L=$('#prodList');if(!L._b){L._b=1;let tm={};L.addEventListener('input',e=>{const i=e.target.closest('[data-k]');if(!i)return;const k=i.dataset.k;clearTimeout(tm[k]);tm[k]=setTimeout(async()=>{const row=i.closest('.pdr');const q=row.querySelector('[data-f="q"]').value,m=row.querySelector('[data-f="m"]').value;const ok=await planSave(k,q,m);if(!planDB)renderProd();if(!ok)alert('저장하려면 관리자 로그인이 필요해요')},700)})}
+  const H=$('#prodHead');if(!H._b){H._b=1;H.addEventListener('click',e=>{if(e.target.closest('#pdIn'))planLogin();else if(e.target.closest('#pdOut')){planAuth&&planAuth.signOut()}else if(e.target.closest('#pdOnly')){PLAN.onlyChg=!PLAN.onlyChg;renderProd()}})}
+}
 /* 점유비 탭 */
 const SHUI={per:'ytd'};
 function shTable(L,tot,ptot,lab,top){const r1=v=>Math.round(v*10)/10;const rows=L.filter(x=>x.amt>0||x.prev_amt>0).sort((a,b)=>b.amt-a.amt).slice(0,top||99);const mx=Math.max(...rows.map(x=>x.amt/tot*100),1);
@@ -1145,10 +1208,10 @@ function drawQuick(){const sel=!!QP,P=partOf(QP);
   seg($('#qPart'),PARTS.filter(x=>x[0]).map(x=>[x[0],x[1],ICON[PICON[x[0]]]]),QP,v=>{QP=QP===v?'':v;drawQuick()})}
 
 
-function showView(v){if(v==='closed'){{const c=$('#ctaProg');if(c&&c.classList){c.classList.remove('on');c.setAttribute('aria-expanded','false');const t=c.querySelector('.tgi');if(t)t.innerHTML='<b>열기</b>▼'}}for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-pressed','false');for(const x of document.querySelectorAll('.view'))x.hidden=true;return}if(!['prog','bot','share','sales','loss','pl','sheet'].includes(v))v='prog';
+function showView(v){if(v==='closed'){{const c=$('#ctaProg');if(c&&c.classList){c.classList.remove('on');c.setAttribute('aria-expanded','false');const t=c.querySelector('.tgi');if(t)t.innerHTML='<b>열기</b>▼'}}for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-pressed','false');for(const x of document.querySelectorAll('.view'))x.hidden=true;return}if(!['prog','bot','share','prod','sales','loss','pl','sheet'].includes(v))v='prog';
   for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-pressed',b.dataset.v===v);{const c=$('#ctaProg');if(c&&c.classList){c.classList.toggle('on',v==='prog');c.setAttribute('aria-expanded',v==='prog');const t=c.querySelector('.tgi');if(t)t.innerHTML=v==='prog'?'<b>닫기</b>▲':'<b>열기</b>▼'}}
   for(const x of document.querySelectorAll('.view'))x.hidden=x.id!=='v-'+v;
-  if(D){if(v==='prog'){$('#progBox').innerHTML=monthKpis()+progReport();try{decorate()}catch(e){}}if(v==='sales')renderSales();if(v==='loss')renderLoss();if(v==='pl')renderPL();if(v==='sheet')renderPLSheet();if(v==='share')renderShare()}}
+  if(D){if(v==='prog'){$('#progBox').innerHTML=monthKpis()+progReport();try{decorate()}catch(e){}}if(v==='sales')renderSales();if(v==='loss')renderLoss();if(v==='pl')renderPL();if(v==='sheet')renderPLSheet();if(v==='share')renderShare();if(v==='prod')renderProd()}}
 /* ---------- 생산 조정(늘릴/줄일) 엔진 ---------- */
 const LEFT=['폐기·기부'];
 /* 주문 후 만드는 상품(미리 만들지 않음) → 생산 조정 대상에서 제외 */
@@ -1160,7 +1223,7 @@ function prodCalc({Ls=null,weeks=4,end=P_END}={}){
   const d1=end,d0=shiftD(end,-7*weeks+1),q1=shiftD(d0,-1),q0=shiftD(d0,-7*weeks),y0=shiftD(d0,-364),y1=shiftD(d1,-364);
   const f=Ls?{Ls}:{};const m=new Map();
   const g=k=>{let x=m.get(k);if(!x){x={name:null,M:'',L:'',sq:0,sa:0,pq:0,yq:0,lq:0,la:0,dq:0,days:new Set(),ad:new Set(),wd:Array.from({length:7},()=>({s:0,l:0}))};m.set(k,x)}return x};
-  for(const x of dsRows({date_from:q0,date_to:d1,filter:f})){if(isMTO(x.p))continue;const k=norm(x.p[3]);const o=g(k);o.name=o.name||x.p[3];o.M=x.p[1];o.L=x.p[0];
+  for(const x of dsRows({date_from:q0,date_to:d1,filter:f})){if(isMTO(x.p))continue;const k=norm(x.p[3]);const o=g(k);o.name=o.name||x.p[3];o.M=x.p[1];o.L=x.p[0];if(x.q>0&&(!o.ls||x.day>o.ls))o.ls=x.day;
     if(x.day>=d0){o.sq+=x.q;o.sa+=x.amt;o.days.add(x.day);o.ad.add(x.day);if(x.q>0&&(!o.fc||x.day<o.fc))o.fc=x.day;o.wd[new Date(x.day+'T00:00:00').getDay()].s+=x.q}else o.pq+=x.q}
   for(const x of dsRows({date_from:y0,date_to:y1,filter:f})){if(isMTO(x.p))continue;const o=m.get(norm(x.p[3]));if(o)o.yq+=x.q}
   const ti=LEFT.map(t=>LS.types.indexOf(t)),di=LS.types.indexOf('폐기·기부'),ei=LS.types.indexOf('기타');
@@ -1168,11 +1231,12 @@ function prodCalc({Ls=null,weeks=4,end=P_END}={}){
     const o=m.get(norm(p[1]));if(!o)continue;let lq=0,la=0,dq=0,eq=0;for(let i=6;i<r.length;i+=3){if(r[i]===ei)eq+=r[i+1];if(ti.includes(r[i])){lq+=r[i+1];la+=r[i+2];if(r[i]===di)dq+=r[i+1]}}
     o.eq=(o.eq||0)+eq;o.lq+=lq;o.la+=la;o.dq+=dq;if(lq)o.ad.add(day);o.wd[new Date(day+'T00:00:00').getDay()].l+=lq}
   const FS=firstSale(),newSince=shiftD(d0,-28);
-  const items=[...m.values()].filter(o=>o.sq>0||o.lq>0).map(o=>{const made=o.sq+o.lq;const fd=FS.get(norm(o.name))||null;const ap=fd&&fd>=newSince?fd:(o.pq===0&&o.sq>0?o.fc:null);const nw=!!ap&&ap>=shiftD(end,-13);return{name:o.name,first_sale:ap||fd,is_new:nw,L:o.L,M:o.M,etc:o.eq||0,remain_rate:(o.sq+o.lq+(o.eq||0))?+((o.lq+(o.eq||0))/(o.sq+o.lq+(o.eq||0))*100).toFixed(1):null,sold:o.sq,sales_amt:o.sa,left:o.lq,left_amt:o.la,disposed:o.dq,
+  const items=[...m.values()].filter(o=>o.sq>0||o.lq>0).map(o=>{const made=o.sq+o.lq;const fd=FS.get(norm(o.name))||null;const ap=fd&&fd>=newSince?fd:(o.pq===0&&o.sq>0?o.fc:null);const nw=!!ap&&ap>=shiftD(end,-13);return{name:o.name,first_sale:ap||fd,is_new:nw,last_sale:o.ls||null,stopped:!o.ls||o.ls<=shiftD(end,-7),L:o.L,M:o.M,etc:o.eq||0,remain_rate:(o.sq+o.lq+(o.eq||0))?+((o.lq+(o.eq||0))/(o.sq+o.lq+(o.eq||0))*100).toFixed(1):null,sold:o.sq,sales_amt:o.sa,left:o.lq,left_amt:o.la,disposed:o.dq,
     left_rate:made?+(o.lq/made*100).toFixed(1):null,prev4w_sold:o.pq,trend:o.pq?+((o.sq-o.pq)/o.pq*100).toFixed(1):null,yoy_sold:o.yq,yoy:o.yq?+((o.sq-o.yq)/o.yq*100).toFixed(1):null,
     active_days:o.ad.size,per_day_made:o.ad.size?+((o.sq+o.lq)/o.ad.size).toFixed(1):0,disposed_rate:(o.sq+o.lq)?+(o.dq/(o.sq+o.lq)*100).toFixed(1):null,days:o.days.size,per_day_sold:o.days.size?+(o.sq/o.days.size).toFixed(1):0,per_day_left:o.days.size?+(o.lq/o.days.size).toFixed(1):0,wd:o.wd}});
-  return{range:[d0,d1],prev:[q0,q1],yoy:[y0,y1],items}}
-function prodLists(Ls){const r=prodCalc({Ls});const it=r.items;
+  const gone=[...m.values()].filter(o=>o.pq>=10&&(!o.ls||o.ls<=shiftD(end,-7))).map(o=>({name:o.name,L:o.L,M:o.M,last_sale:o.ls||null,prev4w_sold:o.pq,sold:o.sq})).sort((a,b)=>b.prev4w_sold-a.prev4w_sold);
+  return{range:[d0,d1],prev:[q0,q1],yoy:[y0,y1],items,gone}}
+function prodLists(Ls){const r=prodCalc({Ls});const it=r.items.filter(x=>!x.stopped);/* 최근 1주 판매 없음 = 이미 컷오프된 상품은 추천에서 뺌 */
   const down=it.filter(x=>x.left>=5&&x.left_rate>=15).sort((a,b)=>b.left_amt-a.left_amt);
   /* 증산: 폐기·기부뿐 아니라 '기타'(남아서 재생산)까지 합쳐도 거의 안 남는 상품만 */
   const up=it.filter(x=>x.sold>=20&&(x.remain_rate??100)<=3&&((x.trend??0)>=10||(x.yoy??0)>=10)).sort((a,b)=>(b.trend??b.yoy??0)-(a.trend??a.yoy??0));
