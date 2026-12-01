@@ -620,6 +620,8 @@ html.dark .ckt{background:#3a2430;border-color:#6b4050}
 #prodCake[hidden],.seg[hidden]{display:none!important}
 
 .pdt.h24{background:#8a7a66!important}
+
+.sku{display:inline-block;font-size:14px;padding:2px 10px;border-radius:99px;background:#5b4636;color:#fff;vertical-align:3px;margin-left:4px}
 .lock{position:fixed;inset:0;z-index:9999;background:#f3ead9;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#fffaf1;border:3px solid #5b4636;border-radius:22px 18px 24px 17px;box-shadow:3px 4px 0 #5b4636;padding:26px 22px;max-width:340px;width:100%;text-align:center;font-family:"Jua",sans-serif;color:#5b4636}
 .lockm{font-size:44px}.lockc h2{margin:4px 0 8px;font-size:26px}.lockc>*{max-width:100%}.lockc p{width:100%;font-family:"Noto Sans KR",sans-serif;font-size:14px;color:#7a6450;margin:0 0 14px}
@@ -1151,7 +1153,7 @@ function renderProd(){if(!DS||!LS)return;
     const ex=M==='쇼트케익'?T.sales_daily({group:'product',date_from:d0,date_to:d1,filter:{L:'케이크',M:'제과기타'},limit:300}).items.filter(x=>/_쇼트|\(쇼트/.test(x.key)):[];
     const it=[...R.items,...ex].filter(x=>x.q>0||x.prev_q>0).sort((a,b)=>b.q-a.q);
     const t={...R.total};for(const x of ex){t.q+=x.q;t.amt+=x.amt;t.prev_q+=x.prev_q||0;t.prev_amt+=x.prev_amt||0}t.yoy=t.prev_amt?+((t.amt-t.prev_amt)/t.prev_amt*100).toFixed(1):0;
-    $('#prodHead').innerHTML=`<p style="margin:0 0 6px"><b style="font-size:18px">${PRODV.cake==='whole'?'🎂':'🍰'} ${M} 판매 현황</b><br><span class="s">${d0.slice(5).replace('-','/')}~${d1.slice(5).replace('-','/')} · ${it.length}개 상품 · 판매 수량 많은 순 · 전년 같은 기간 대비</span></p>
+    $('#prodHead').innerHTML=`<p style="margin:0 0 6px"><b style="font-size:18px">${PRODV.cake==='whole'?'🎂':'🍰'} ${M} 판매 현황 <span class="sku">SKU ${it.filter(x=>x.q>0).length}개</span></b><br><span class="s">${d0.slice(5).replace('-','/')}~${d1.slice(5).replace('-','/')} · 판매 수량 많은 순 (취소선 = 올해 판매 없음) · 전년 같은 기간 대비</span></p>
       <div class="ckt"><span>판매 <b>${t.q.toLocaleString()}개</b> (하루 ${(t.q/nd).toFixed(1)}개)</span><span>매출 <b>${esc(won(t.amt))}</b></span><span>전년 대비 <b class="${t.yoy>=0?'up':'dn'}">${t.yoy>=0?'+':''}${t.yoy}%</b> (전년 ${t.prev_q.toLocaleString()}개)</span></div>`;
     $('#prodList').innerHTML=`<div class="tw"><table class="pdtb"><thead><tr><th>상품</th><th class="n">판매</th><th class="n">하루</th><th class="n">매출</th><th class="n">전년 수량</th><th class="n">전년 대비</th></tr></thead><tbody>`+
       it.map((x,i)=>`<tr${x.q===0?' class="gone"':''}><td class="pn"><span class="pi">${i+1}</span>${x.q===0?`<s>${esc(x.key)}</s>`:esc(x.key)}</td><td class="n"><b>${x.q.toLocaleString()}</b></td><td class="n">${(x.q/nd).toFixed(1)}</td><td class="n">${esc(won(x.amt))}</td><td class="n">${(x.prev_q||0).toLocaleString()}</td><td class="n">${x.prev_amt?`<span class="${x.yoy>=0?'up':'dn'}">${x.yoy>=0?'+':''}${x.yoy}%</span>`:'<span class="up">신규</span>'}</td></tr>`).join('')+'</tbody></table></div><p class="s" style="margin-top:8px">홀케익·쇼트케익은 케익 담당이 따로 관리해서 생산·로스 추천에서는 뺐어요. 전년 대비는 매출 기준.</p>';return}
@@ -1162,7 +1164,7 @@ function renderProd(){if(!DS||!LS)return;
   const md=PRODV.mode,V=x=>md==='wk'?x.wk:md==='we'?x.we:{made:x.per_day_made,sold:x.per_day_sold,lr:x.left_rate,days:x.active_days};
   const it=r.items.filter(x=>!x.stopped&&!isSeason(x.name)&&V(x).days>0&&(x.sold>0||x.left>0)).sort((a,b)=>(V(b).lr??-1)-(V(a).lr??-1)||b.left_amt-a.left_amt);
   const ml=md==='wk'?'평일(월~금)':md==='we'?'주말(토·일)':'전체';
-  $('#prodHead').innerHTML=`<p style="margin:0 0 6px"><b style="font-size:18px">${esc(Ls?pl:'전체 매장')} 생산 현황 · ${ml}</b><br><span class="s">최근 4주(${rng}) ${ml} 하루 평균 · 로스율 높은 순 · ${it.length}개 · 시즌 상품 제외</span></p>`;
+  $('#prodHead').innerHTML=`<p style="margin:0 0 6px"><b style="font-size:18px">${esc(Ls?pl:'전체 매장')} 생산 현황 · ${ml} <span class="sku">SKU ${it.length}개</span></b><br><span class="s">최근 4주(${rng}) ${ml} 하루 평균 · 로스율 높은 순 · 시즌 상품 제외</span></p>`;
   const tag=x=>{const a=cutM.get(x.name);return (x.is_new?` <span class="nb">신규 ${esc(x.first_sale.slice(5).replace('-','/'))}~</span>`:'')+(a?` <span class="pdt ${a==='감산'?'dn2':'cut'}">${a} 추천</span>`:'')+(upS.has(x.name)?' <span class="pdt upt">증산 추천</span>':'')+(is24h(x)?' <span class="pdt h24">24시간 빵</span>':'')};
   const rows=it.map((x,i)=>{const z=V(x),lr=z.lr??0,c=lr>=30?'bad':lr>=15?'mid':lr<=3?'good':'';return `<tr class="${c}"><td class="pn"><span class="pi">${i+1}</span>${esc(x.name)}${tag(x)}</td><td class="n">${z.made}</td><td class="n">${z.sold}</td><td class="n lr"><b>${lr}%</b></td></tr>`}).join('');
   /* 이미 컷오프된 상품(최근 1주 이상 판매 없음): 표 아래쪽에 빨간 가로줄 + 컷오프 (날짜부) */
