@@ -571,6 +571,15 @@ html.dark .sndbar button.pill,html.dark .sndbar button.pill.on{background:#352c2
 .pdc{font-family:"Jua",sans-serif;font-size:14px;padding:2px 8px;border-radius:99px;background:#eef6e6}.pdc.dn{color:#c0392b;background:#fdecea}.pdc.up{color:#2b8a3e}
 .pdgone{margin-top:10px;padding:8px 10px;border:2px dashed #cbb79a;border-radius:12px;font-size:13px;color:#5b4636}
 html.dark .pdr{background:#2e261f;border-color:#5a4a3a}html.dark .pdi input{background:#1f1914;color:#f3e9da;border-color:#6b5a48}html.dark .pdi input:disabled{background:#2a231c;-webkit-text-fill-color:#f3e9da}
+
+.pdw{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:13.5px;padding:5px 0;border-top:1px dashed #e3d6bf}
+.pdw .pwl{font-family:"Jua",sans-serif;min-width:34px;padding:1px 7px;border-radius:99px;background:#f3ead9;text-align:center}
+.pdw b{font-size:15px}.pdw .lr.bad{color:#c0392b}.pdw .lr.good{color:#2b8a3e}.pdw .lr.mid{color:#c27a12}
+.pwi{display:flex;align-items:center;gap:4px;font-family:"Jua",sans-serif;margin-left:auto}
+.pwi input{width:64px;font:inherit;font-size:15px;text-align:right;border:2px solid #cbb79a;border-radius:10px;padding:4px 7px;background:#fff;color:#3a281c}
+.pwi input:disabled{background:#f5efe4;-webkit-text-fill-color:#3a281c;opacity:1}
+.pdsort{display:inline-flex;gap:4px;align-items:center;font-size:13px}
+html.dark .pdw .pwl{background:#3a2f25}html.dark .pwi input{background:#1f1914;color:#f3e9da;border-color:#6b5a48}
 .lock{position:fixed;inset:0;z-index:9999;background:#f3ead9;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#fffaf1;border:3px solid #5b4636;border-radius:22px 18px 24px 17px;box-shadow:3px 4px 0 #5b4636;padding:26px 22px;max-width:340px;width:100%;text-align:center;font-family:"Jua",sans-serif;color:#5b4636}
 .lockm{font-size:44px}.lockc h2{margin:4px 0 8px;font-size:26px}.lockc>*{max-width:100%}.lockc p{width:100%;font-family:"Noto Sans KR",sans-serif;font-size:14px;color:#7a6450;margin:0 0 14px}
@@ -1071,13 +1080,13 @@ function monthKpis(){try{
   else{const pc=progCostData();if(pc){const dp=r1(pc.rate-pc.prate);h+=row('kc','원가','cost',pc.rate+'%',`${m}월 진행 원가율`,B(sg(dp)+'%p',dp<=0),`원가율 전년 대비 (전년 ${pc.prate}%)`,'<b>-</b>','인건비·소모품·점포이익은 월 마감 후 나와요')}}
   return h?`<div class="kpis mk">${h}</div>`:''}catch(e){return ''}}
 /* ---------- 생산 탭: 파트별 상품 리스트 + 점장 변경 수량(주방 공유) ---------- */
-const PLAN={items:{},by:'',at:0,live:false,admin:false,onlyChg:false};let planDB=null,planAuth=null;
+const PLAN={items:{},by:'',at:0,live:false,admin:false,onlyChg:false,sort:'all'};let planDB=null,planAuth=null;
 function planInit(){if(planDB||!window.firebase)return;try{try{firebase.initializeApp({apiKey:"AIzaSyDQc581uTIftCreCMgXrG46-7CX1_kGFKs",authDomain:"ichon-schedule.firebaseapp.com",projectId:"ichon-schedule",storageBucket:"ichon-schedule.firebasestorage.app",messagingSenderId:"156976976207",appId:"1:156976976207:web:ea6c92532387681f5b353a"})}catch(e){}
   planDB=firebase.firestore();planAuth=firebase.auth();
   planAuth.onAuthStateChanged(u=>{PLAN.admin=!!(u&&u.email==='admin@ichon-schedule.app');if($('#v-prod')&&!$('#v-prod').hidden)renderProd()});
   planDB.doc('botplan/prod').onSnapshot(d=>{const x=d.exists?d.data():{};PLAN.items=x.items||{};PLAN.at=x.at||0;PLAN.live=true;if($('#v-prod')&&!$('#v-prod').hidden)renderProd()},()=>{PLAN.live=false})}catch(e){planDB=null}}
 function planLocal(){try{return JSON.parse(localStorage.getItem('ib_plan')||'{}')}catch(e){return{}}}
-async function planSave(key,q,m){const v={q:q===''||q==null?null:+q,m:(m||'').slice(0,60),t:Date.now()};
+async function planSave(key,q,m,qe){const n=v=>v===''||v==null?null:+v;const v={q:n(q),qe:n(qe),m:(m||'').slice(0,60),t:Date.now()};
   if(planDB&&PLAN.admin){await planDB.doc('botplan/prod').set({items:{[key]:v},at:Date.now()},{merge:true});return true}
   if(!planDB){const L=planLocal();L[key]=v;try{localStorage.setItem('ib_plan',JSON.stringify(L))}catch(e){}PLAN.items=L;return true}return false}
 async function planLogin(){const pw=prompt('주방 공유용 수량을 고치려면 관리자 비밀번호를 넣어 주세요.\n(스케쥴표 수정 잠금 비밀번호와 같아요)');if(!pw)return;
@@ -1086,26 +1095,27 @@ function renderProd(){if(!DS||!LS)return;planInit();if(!planDB)PLAN.items=planLo
   partBar($('#prodPart'),renderProd);const [pk,pl,Ls]=partOf(PART);
   if(Ls&&Ls.every(l=>NOPROD_L.includes(l))){$('#prodHead').innerHTML=`<p><b>${esc(pl)}</b>는 주문 후 만들거나 완제품이라 생산 수량 관리 대상이 아니에요.</p>`;$('#prodList').innerHTML='';return}
   const r=prodLists(Ls),cutM=new Map(r.cut.slice(0,10).map(x=>[x.name,x.action]));const rng=`${r.range[0].slice(5).replace('-','/')}~${r.range[1].slice(5).replace('-','/')}`;
-  const it=r.items.filter(x=>!x.stopped&&!isSeason(x.name)&&(x.sold>0||x.left>0)).sort((a,b)=>(b.left_rate??-1)-(a.left_rate??-1)||b.left_amt-a.left_amt);
-  const canEdit=planDB?PLAN.admin:true,nChg=it.filter(x=>PLAN.items[norm(x.name)]&&PLAN.items[norm(x.name)].q!=null).length;
-  $('#prodHead').innerHTML=`<div class="pdh"><div><b style="font-size:18px">${esc(Ls?pl:'전체 매장')} 생산 현황</b><br><span class="s">최근 4주(${rng}) 하루 평균 · 로스율 높은 순 · 시즌 상품 제외</span></div>
+  const lrOf=x=>PLAN.sort==='wk'?x.wk.lr:PLAN.sort==='we'?x.we.lr:x.left_rate;
+  const it=r.items.filter(x=>!x.stopped&&!isSeason(x.name)&&(x.sold>0||x.left>0)).sort((a,b)=>(lrOf(b)??-1)-(lrOf(a)??-1)||b.left_amt-a.left_amt);
+  const canEdit=planDB?PLAN.admin:true,hasChg=p=>p&&(p.q!=null||p.qe!=null||p.m),nChg=it.filter(x=>hasChg(PLAN.items[norm(x.name)])).length;
+  $('#prodHead').innerHTML=`<div class="pdh"><div><b style="font-size:18px">${esc(Ls?pl:'전체 매장')} 생산 현황</b><br><span class="s">최근 4주(${rng}) 하루 평균 · ${PLAN.sort==='wk'?'평일':PLAN.sort==='we'?'주말':'전체'} 로스율 높은 순 · 시즌 상품 제외</span></div>
     <div class="pdbtns">${planDB?(PLAN.admin?'<span class="pdok">✏️ 수정 중 (관리자)</span> <button type="button" class="sb mini" id="pdOut">수정 끝내기</button>':'<button type="button" class="sb mini" id="pdIn">✏️ 변경 수량 입력 (관리자)</button>'):'<span class="s">이 화면에서 적은 수량은 이 기기에만 저장돼요. 주방 공유는 직원용 사이트에서 돼요.</span>'}
-    <button type="button" class="sb mini${PLAN.onlyChg?' on':''}" id="pdOnly" aria-pressed="${PLAN.onlyChg}">📋 변경 있는 것만 (${nChg})</button></div></div>
+    <span class="pdsort">정렬 ${[['all','전체'],['wk','평일'],['we','주말']].map(([k,l])=>`<button type="button" class="sb mini" data-ps="${k}" aria-pressed="${PLAN.sort===k}">${l}</button>`).join('')}</span><button type="button" class="sb mini${PLAN.onlyChg?' on':''}" id="pdOnly" aria-pressed="${PLAN.onlyChg}">📋 변경 있는 것만 (${nChg})</button></div></div>
     ${planDB?`<p class="s">${PLAN.live?'🟢 주방과 실시간 공유 중':'연결 중…'}${PLAN.at?` · 마지막 변경 ${new Date(PLAN.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}`:''}</p>`:''}`;
-  const rows=(PLAN.onlyChg?it.filter(x=>{const p=PLAN.items[norm(x.name)];return p&&(p.q!=null||p.m)}):it).map(x=>{const k=norm(x.name),p=PLAN.items[k]||{},a=cutM.get(x.name);
+  const rows=(PLAN.onlyChg?it.filter(x=>hasChg(PLAN.items[norm(x.name)])):it).map(x=>{const k=norm(x.name),p=PLAN.items[k]||{},a=cutM.get(x.name);
     const lr=x.left_rate??0,cls=lr>=30?'bad':lr>=15?'mid':lr<=3?'good':'';
     const tags=(x.is_new?`<span class="nb">신규 ${esc(x.first_sale.slice(5).replace('-','/'))}~</span>`:'')+(a?`<span class="pdt ${a==='감산'?'dn2':'cut'}">${a} 추천</span>`:'')+((x.remain_rate??100)<=3&&x.sold>=20?'<span class="pdt upt">품절 의심</span>':'');
-    const chg=p.q!=null?(p.q-x.per_day_made):null;
-    return `<div class="pdr ${cls}${p.q!=null?' chg':''}"><div class="pdn"><b>${esc(x.name)}</b> ${tags}</div>
-      <div class="pds"><span>생산 <b>${x.per_day_made}</b>개</span><span>판매 <b>${x.per_day_sold}</b>개</span><span>로스율 <b class="lr">${lr}%</b></span>${x.etc?`<span class="s">기타(재생산) ${x.etc}개</span>`:''}</div>
-      <div class="pdi"><label>변경 수량<input type="number" inputmode="numeric" min="0" step="1" data-k="${esc(k)}" data-f="q" value="${p.q??''}" placeholder="${Math.round(x.per_day_made)}" ${canEdit?'':'disabled'}></label>
-      <input type="text" class="pdm" data-k="${esc(k)}" data-f="m" value="${esc(p.m||'')}" placeholder="메모 (예: 주말만 +2)" maxlength="60" ${canEdit?'':'disabled'}>
-      ${chg!=null?`<span class="pdc ${chg<0?'dn':'up'}">${chg>0?'+':''}${Math.round(chg*10)/10}개</span>`:''}</div></div>`}).join('');
+    const dv=(q,base)=>q==null?'':`<span class="pdc ${q-base<0?'dn':'up'}">${q-base>0?'+':''}${Math.round((q-base)*10)/10}</span>`;
+    const line=(lab,z,f,q)=>{const lrc=z.lr==null?'':z.lr>=30?'bad':z.lr>=15?'mid':z.lr<=3?'good':'';return `<div class="pdw"><span class="pwl">${lab}</span><span>생산 <b>${z.made}</b></span><span>판매 <b>${z.sold}</b></span><span>로스율 <b class="lr ${lrc}">${z.lr??'-'}%</b></span><label class="pwi">변경<input type="number" inputmode="numeric" min="0" step="1" data-k="${esc(k)}" data-f="${f}" value="${q??''}" placeholder="${Math.round(z.made)}" ${canEdit?'':'disabled'}></label>${dv(q,z.made)}</div>`};
+    return `<div class="pdr ${cls}${p.q!=null||p.qe!=null?' chg':''}"><div class="pdn"><b>${esc(x.name)}</b> ${tags}</div>
+      <div class="pds"><span>4주 전체 · 하루 생산 <b>${x.per_day_made}</b>개 · 판매 <b>${x.per_day_sold}</b>개 · 로스율 <b class="lr">${lr}%</b></span>${x.etc?`<span class="s">기타(재생산) ${x.etc}개</span>`:''}</div>
+      ${line('평일',x.wk,'q',p.q)}${line('주말',x.we,'qe',p.qe)}
+      <div class="pdi"><input type="text" class="pdm" data-k="${esc(k)}" data-f="m" value="${esc(p.m||'')}" placeholder="메모 (예: 토요일만 +2)" maxlength="60" ${canEdit?'':'disabled'}></div></div>`}).join('');
   const gone=r.gone.filter(x=>!isSeason(x.name)).slice(0,15);
   $('#prodList').innerHTML=(rows||'<p>변경 수량을 적은 상품이 없어요.</p>')+(gone.length?`<div class="pdgone"><b>✂️ 최근 1주 이상 판매 없음 → 이미 컷오프된 상품</b> <span class="s">(추천·리스트에서 뺐어요)</span><br>${gone.map(x=>`${esc(x.name)} <span class="s">(마지막 판매 ${x.last_sale?x.last_sale.slice(5).replace('-','/'):'-'})</span>`).join(' · ')}</div>`:'')+
-    '<p class="s" style="margin-top:8px">생산 = (판매+폐기·기부)÷판매나 로스가 있던 날 · 로스율 = 폐기·기부÷생산(간식·기타 제외) · 신규 = 판매 시작 2주 이내 · 변경 수량 = 점장이 정한 하루 생산 수량(오른쪽은 지금보다 몇 개 늘리고 줄이는지)</p>';
-  const L=$('#prodList');if(!L._b){L._b=1;let tm={};L.addEventListener('input',e=>{const i=e.target.closest('[data-k]');if(!i)return;const k=i.dataset.k;clearTimeout(tm[k]);tm[k]=setTimeout(async()=>{const row=i.closest('.pdr');const q=row.querySelector('[data-f="q"]').value,m=row.querySelector('[data-f="m"]').value;const ok=await planSave(k,q,m);if(!planDB)renderProd();if(!ok)alert('저장하려면 관리자 로그인이 필요해요')},700)})}
-  const H=$('#prodHead');if(!H._b){H._b=1;H.addEventListener('click',e=>{if(e.target.closest('#pdIn'))planLogin();else if(e.target.closest('#pdOut')){planAuth&&planAuth.signOut()}else if(e.target.closest('#pdOnly')){PLAN.onlyChg=!PLAN.onlyChg;renderProd()}})}
+    '<p class="s" style="margin-top:8px">생산 = (판매+폐기·기부)÷판매나 로스가 있던 날 · 로스율 = 폐기·기부÷생산(간식·기타 제외) · 신규 = 판매 시작 2주 이내 · 평일 = 월~금, 주말 = 토·일 하루 평균 · 변경 = 점장이 정한 하루 생산 수량(옆 숫자는 지금 평균보다 몇 개 늘리고 줄이는지)</p>';
+  const L=$('#prodList');if(!L._b){L._b=1;let tm={};L.addEventListener('input',e=>{const i=e.target.closest('[data-k]');if(!i)return;const k=i.dataset.k;clearTimeout(tm[k]);tm[k]=setTimeout(async()=>{const row=i.closest('.pdr');const q=row.querySelector('[data-f="q"]').value,qe=row.querySelector('[data-f="qe"]').value,m=row.querySelector('[data-f="m"]').value;const ok=await planSave(k,q,m,qe);if(!planDB)renderProd();if(!ok)alert('저장하려면 관리자 로그인이 필요해요')},700)})}
+  const H=$('#prodHead');if(!H._b){H._b=1;H.addEventListener('click',e=>{if(e.target.closest('#pdIn'))planLogin();else if(e.target.closest('#pdOut')){planAuth&&planAuth.signOut()}else if(e.target.closest('#pdOnly')){PLAN.onlyChg=!PLAN.onlyChg;renderProd()}else{const b=e.target.closest('[data-ps]');if(b){PLAN.sort=b.dataset.ps;renderProd()}}})}
 }
 /* 점유비 탭 */
 const SHUI={per:'ytd'};
@@ -1231,7 +1241,8 @@ function prodCalc({Ls=null,weeks=4,end=P_END}={}){
     const o=m.get(norm(p[1]));if(!o)continue;let lq=0,la=0,dq=0,eq=0;for(let i=6;i<r.length;i+=3){if(r[i]===ei)eq+=r[i+1];if(ti.includes(r[i])){lq+=r[i+1];la+=r[i+2];if(r[i]===di)dq+=r[i+1]}}
     o.eq=(o.eq||0)+eq;o.lq+=lq;o.la+=la;o.dq+=dq;if(lq)o.ad.add(day);o.wd[new Date(day+'T00:00:00').getDay()].l+=lq}
   const FS=firstSale(),newSince=shiftD(d0,-28);
-  const items=[...m.values()].filter(o=>o.sq>0||o.lq>0).map(o=>{const made=o.sq+o.lq;const fd=FS.get(norm(o.name))||null;const ap=fd&&fd>=newSince?fd:(o.pq===0&&o.sq>0?o.fc:null);const nw=!!ap&&ap>=shiftD(end,-13);return{name:o.name,first_sale:ap||fd,is_new:nw,last_sale:o.ls||null,stopped:!o.ls||o.ls<=shiftD(end,-7),L:o.L,M:o.M,etc:o.eq||0,remain_rate:(o.sq+o.lq+(o.eq||0))?+((o.lq+(o.eq||0))/(o.sq+o.lq+(o.eq||0))*100).toFixed(1):null,sold:o.sq,sales_amt:o.sa,left:o.lq,left_amt:o.la,disposed:o.dq,
+  const items=[...m.values()].filter(o=>o.sq>0||o.lq>0).map(o=>{const made=o.sq+o.lq;const fd=FS.get(norm(o.name))||null;const ap=fd&&fd>=newSince?fd:(o.pq===0&&o.sq>0?o.fc:null);const nw=!!ap&&ap>=shiftD(end,-13);const sp=(want)=>{let n=0;for(const d of o.ad){const w=new Date(d+'T00:00:00').getDay();if((w===0||w===6)===want)n++}let sv=0,lv=0;o.wd.forEach((z,w)=>{if((w===0||w===6)===want){sv+=z.s;lv+=z.l}});return{days:n,made:n?+((sv+lv)/n).toFixed(1):0,sold:n?+(sv/n).toFixed(1):0,lr:(sv+lv)?+(lv/(sv+lv)*100).toFixed(1):null}};
+    return{name:o.name,first_sale:ap||fd,is_new:nw,last_sale:o.ls||null,wk:sp(false),we:sp(true),stopped:!o.ls||o.ls<=shiftD(end,-7),L:o.L,M:o.M,etc:o.eq||0,remain_rate:(o.sq+o.lq+(o.eq||0))?+((o.lq+(o.eq||0))/(o.sq+o.lq+(o.eq||0))*100).toFixed(1):null,sold:o.sq,sales_amt:o.sa,left:o.lq,left_amt:o.la,disposed:o.dq,
     left_rate:made?+(o.lq/made*100).toFixed(1):null,prev4w_sold:o.pq,trend:o.pq?+((o.sq-o.pq)/o.pq*100).toFixed(1):null,yoy_sold:o.yq,yoy:o.yq?+((o.sq-o.yq)/o.yq*100).toFixed(1):null,
     active_days:o.ad.size,per_day_made:o.ad.size?+((o.sq+o.lq)/o.ad.size).toFixed(1):0,disposed_rate:(o.sq+o.lq)?+(o.dq/(o.sq+o.lq)*100).toFixed(1):null,days:o.days.size,per_day_sold:o.days.size?+(o.sq/o.days.size).toFixed(1):0,per_day_left:o.days.size?+(o.lq/o.days.size).toFixed(1):0,wd:o.wd}});
   const gone=[...m.values()].filter(o=>o.pq>=10&&(!o.ls||o.ls<=shiftD(end,-7))).map(o=>({name:o.name,L:o.L,M:o.M,last_sale:o.ls||null,prev4w_sold:o.pq,sold:o.sq})).sort((a,b)=>b.prev4w_sold-a.prev4w_sold);
