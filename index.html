@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="tech">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=5,user-scalable=yes">
 <title>이촌봇</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#c98f45"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="이촌봇">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0b0d10"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="이촌봇">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 점장 옆에 붙어 있는 차분한 매장 데이터 비서. 짧고 정확하게.
    IDEA: 매장 카운터의 POS 영수증 — 질문하면 영수증처럼 숫자가 찍혀 나온다.
@@ -726,18 +726,457 @@ html.dark .dpbtn{background:#3a2e22;color:#f3e6d3;border-color:#a8743a}html.dark
 #dpList .dpf{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;margin:4px 0;border-radius:10px;background:#f1f8e0;border:1.5px solid #a9bf8a;font-size:13.5px}
 #dpList .dpf span{color:var(--sub);white-space:nowrap}
 html.dark .dpdrop,html.dark #dpTxt{background:#2a221a;color:#f3e6d3}html.dark #dpList .dpf{background:#26351f}
-.lock{position:fixed;inset:0;z-index:9999;background:#f3ead9;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
-.lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#fffaf1;border:3px solid #5b4636;border-radius:22px 18px 24px 17px;box-shadow:3px 4px 0 #5b4636;padding:26px 22px;max-width:340px;width:100%;text-align:center;font-family:"Jua",sans-serif;color:#5b4636}
-.lockm{font-size:44px}.lockc h2{margin:4px 0 8px;font-size:26px}.lockc>*{max-width:100%}.lockc p{width:100%;font-family:"Noto Sans KR",sans-serif;font-size:14px;color:#7a6450;margin:0 0 14px}
-.lockc input{flex:none!important;display:block;min-height:50px;height:50px;font-family:"Noto Sans KR",sans-serif!important;letter-spacing:2px;color:#5b4636!important;-webkit-text-fill-color:#5b4636;caret-color:#5b4636;width:100%;box-sizing:border-box;font-size:18px;padding:11px 14px;border:2.5px solid #5b4636;border-radius:14px;margin-bottom:10px;background:#fff}
-.lockc button{flex:none!important;display:block;width:100%;font:inherit;font-size:19px;padding:10px;border:2.5px solid #5b4636;border-radius:14px;background:#f6c56b;color:#5b4636;box-shadow:2px 3px 0 #5b4636;cursor:pointer}
-.lockmsg{color:#d0453a!important;margin-top:10px!important;min-height:1em}
-.newdata{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:9000;font:inherit;font-family:"Jua",sans-serif;font-size:15px;padding:9px 16px;border:2.5px solid #5b4636;border-radius:16px;background:#fff3b8;color:#5b4636;box-shadow:2px 3px 0 #5b4636;cursor:pointer}.newdata[hidden]{display:none}
+
+/* --- 자동 변환 --- */
+html.tech header{color:var(--sub)!important}
+html.tech .tag{color:var(--sub)!important}
+html.tech .kpi span{color:var(--sub)!important}
+html.tech .warn{color:var(--sub)!important;border-top-color:var(--line)!important}
+html.tech .pill.ai{color:var(--ink)!important;border-color:var(--line)!important}
+html.tech .m.u{color:var(--sub)!important}
+html.tech button.send{color:var(--sub)!important}
+html.tech .pls tr.r-s td{background:var(--surf2)!important}
+html.tech .pls tr.r-c td{background:var(--surf2)!important}
+html.tech .pls tr.r-b td{background:var(--surf2)!important}
+html.tech .pls tr.r-g td{background:var(--surf2)!important}
+html.tech .pls tr.r-o td{background:var(--surf2)!important}
+html.tech .ki tr.r-s td{background:var(--surf2)!important}
+html.tech .tab[aria-pressed=true]{color:var(--sub)!important}
+html.tech .seg.part .sb[aria-pressed=true]{color:var(--sub)!important}
+html.tech .sb[aria-pressed=true]{color:var(--ink)!important;border-color:var(--line)!important}
+html.tech .cutcard{background:var(--surf2)!important}
+html.tech .nb{background:var(--surf2)!important;color:var(--ink)!important}
+html.tech .rpt{background:var(--surf2)!important}
+html.tech .tw tr:nth-child(even) td{background:var(--surf2)!important}
+html.tech .tw tr.hl td{background:var(--surf2)!important}
+html.tech .b25{background:var(--surf2)!important}
+html.tech body{background:var(--surf2)!important}
+html.tech header .top{background:var(--surf2)!important}
+html.tech header h1{color:var(--warn)!important}
+html.tech .kpi{background:var(--surf2)!important}
+html.tech .tabs{background:var(--surf2)!important}
+html.tech .tab{background:var(--surf2)!important}
+html.tech .tab[aria-pressed=true]{background:var(--surf2)!important}
+html.tech .sb,html.tech .chip{background:var(--surf2)!important}
+html.tech .sb:hover,html.tech .chip:hover{background:var(--surf2)!important}
+html.tech .sb[aria-pressed=true]{background:var(--surf2)!important}
+html.tech .seg.part{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .seg.part .sb[aria-pressed=true]{color:var(--sub)!important}
+html.tech .card,html.tech .panel,html.tech .chat,html.tech aside.panel{background:var(--surf2)!important}
+html.tech .pill{background:var(--surf2)!important}
+html.tech .pill.ai{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .m.u{color:var(--sub)!important;border-color:var(--line)!important}
+html.tech .m.b{background:var(--surf2)!important}
+html.tech input{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech button.send{background:var(--surf2)!important}
+html.tech .tw th,html.tech .pls th,html.tech .ki th{background:var(--surf2)!important;border-bottom-color:var(--line)!important}
+html.tech .tw td{border-bottom-color:var(--line)!important}
+html.tech .tw tr:nth-child(even) td{background:var(--surf2)!important}
+html.tech .pls th,html.tech .pls td,html.tech .ki th,html.tech .ki td{border-color:var(--line)!important}
+html.tech .br .t{background:var(--surf2)!important}
+html.tech .rpt{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .rk{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .cutcard{background:var(--surf2)!important}
+html.tech .up{color:var(--good)!important}
+html.tech .dn,html.tech .red,html.tech .neg{color:var(--bad)!important}
+html.tech .b25{background:var(--surf2)!important}
+html.tech .cutl li{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .cutl .cr{color:var(--sub)!important;border-color:var(--line)!important}
+html.tech .ug{color:var(--sub)!important}
+html.tech .askhint{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .askhint span{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .hello{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .kpi .ic{background:var(--surf2)!important}
+html.tech .kpi:nth-child(1){background:var(--surf2)!important}
+html.tech .kpi:nth-child(2){background:var(--surf2)!important}
+html.tech .kpi:nth-child(3){background:var(--surf2)!important}
+html.tech .kpi:nth-child(4){background:var(--surf2)!important}
+html.tech .card h3,html.tech aside h2{background:var(--surf2)!important}
+html.tech #v-sales .card{background:var(--surf2)!important}
+html.tech #v-loss .card{background:var(--surf2)!important}
+html.tech #v-pl .card{background:var(--surf2)!important}
+html.tech .cutcard h3{background:var(--surf2)!important}
+html.tech .br .t i{background:var(--surf2)!important}
+html.tech #v-loss .br .t i{background:var(--surf2)!important}
+html.tech .typing i{background:var(--surf2)!important}
+html.tech .stamp{background:var(--surf2)!important}
+html.tech .stamp.up{color:var(--good)!important}
+html.tech .stamp.dn{color:var(--bad)!important}
+html.tech .cutl li:first-child{border-color:var(--line)!important;background:var(--surf2)!important}
+html.tech .snow i{background:var(--surf2)!important}
+html.tech .tab.hot{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .tab.hot::after{color:var(--sub)!important;border-color:var(--line)!important}
+html.tech .tab.hot[aria-pressed=true]{background:var(--surf2)!important}
+html.tech .cta{border-color:var(--line)!important;color:var(--sub)!important}
+html.tech .ck{border-color:var(--line)!important;background:var(--surf2)!important}
+html.tech .ck.done{background:var(--surf2)!important;border-color:var(--line)!important;color:var(--good)!important}
+html.tech .ck.now{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .dday{color:var(--bad)!important}
+html.tech .pbox.bad{background:var(--surf2)!important}
+html.tech .pbox.good{background:var(--surf2)!important}
+html.tech .ph span{color:var(--sub)!important}
+html.tech .empty{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .empty b{color:var(--bad)!important}
+html.tech .psum{background:var(--surf2)!important}
+html.tech .psk div{background:var(--surf2)!important}
+html.tech .psum li.dn::marker{color:var(--bad)!important}
+html.tech .psum li.up::marker{color:var(--good)!important}
+html.tech .cta.on{background:var(--surf2)!important;color:var(--ink)!important}
+html.tech .pgroup{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .pgroup b.pg1,html.tech .pgroup b.pg2{color:var(--good)!important}
+html.tech .pseg .sb[aria-pressed=true]{color:var(--sub)!important}
+html.tech .pinner{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .pconn{color:var(--sub)!important}
+html.tech .pconn .ic{background:var(--surf2)!important}
+html.tech .sb.big{background:var(--surf2)!important}
+html.tech .pcost,html.tech .pfc{background:var(--surf2)!important}
+html.tech .pcost{background:var(--surf2)!important}
+html.tech .rdate{background:var(--surf2)!important}
+html.tech .rk.bad{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .rk.goodk{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .tw tr.tot td{background:var(--surf2)!important}
+html.tech .nt{color:var(--warn)!important;background:var(--surf2)!important}
+html.tech .ck.miss{background:var(--surf2)!important;color:var(--warn)!important}
+html.tech .psh .vd{color:var(--sub)!important}
+html.tech .vd.mid{background:var(--surf2)!important}
+html.tech .pli{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .pli em{color:var(--sub)!important}
+html.tech .ck.past{background:var(--surf2)!important;color:var(--warn)!important}
+html.tech .qrow{border-top-color:var(--line)!important}
+html.tech .qn{background:var(--surf2)!important}
+html.tech .dpick input{border-color:var(--line)!important;background:var(--surf2)!important}
+html.tech .qq .sb{background:var(--surf2)!important}
+html.tech .qq .sb[aria-pressed=true]{color:var(--sub)!important}
+html.tech .ans{border-color:var(--line)!important;background:var(--surf2)!important}
+html.tech .crumb{color:var(--good)!important;background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .fu{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .fu p{color:var(--good)!important}
+html.tech .fu .sb{background:var(--surf2)!important}
+html.tech .fu .sb.why{background:var(--surf2)!important}
+html.tech .why-lead{background:var(--surf2)!important;border-left-color:var(--line)!important}
+html.tech .instb{border-color:var(--line)!important;background:var(--surf2)!important;color:var(--ink)!important}
+html.tech .instb:hover{background:var(--surf2)!important}
+html.tech .insthelp{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .insthelp>b{color:var(--ink)!important}
+html.tech .stampf{background:var(--surf2)!important}
+html.tech .stampf.up{color:var(--good)!important}
+html.tech .stampf.dn{color:var(--bad)!important}
+html.tech .stampf.mid{color:var(--warn)!important}
+html.tech .stampf.flat{color:var(--ink)!important}
+html.tech .sndbar button{border-color:var(--line)!important;background:var(--surf2)!important}
+html.tech .sndbar button.on{background:var(--surf2)!important}
+html.tech .sndbar .tip{color:var(--sub)!important}
+html.tech .snow i{background:var(--surf2)!important}
+html.tech .snow i.fl{color:var(--sub)!important}
+html.tech .kpi.k2:nth-child(1){background:var(--surf2)!important}
+html.tech .kpi.k2.kl2{background:var(--surf2)!important}
+html.tech .krow.ks{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .krow.kl{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .krow.ks .kpi{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .krow.kl .kpi{background:var(--surf2)!important}
+html.tech .kpi b.up{color:var(--good)!important}
+html.tech .kpi b.dn{color:var(--bad)!important}
+html.tech .krow.ks .krl{color:var(--cool)!important}
+html.tech .krow.kc{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .krow.kc .kpi{background:var(--surf2)!important}
+html.tech .krow.kc .krl{color:var(--warn)!important}
+html.tech .krow.kb{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .krow.kb .kpi{background:var(--surf2)!important}
+html.tech .krow.kb .krl{color:var(--cool)!important}
+html.tech .krow.ksm{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .krow.ksm .kpi{background:var(--surf2)!important}
+html.tech .krow.ksm .krl{color:var(--good)!important}
+html.tech .sndbar .zt{color:var(--ink)!important}
+html.tech .krow.kop{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .krow.kop{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .krow.kop .kpi{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .krow.kop .krl{color:var(--good)!important}
+html.tech .six .krow .kpi .ic{background:var(--surf2)!important}
+html.tech .rk em .up,html.tech .rk em .dn,html.tech .rk em b.up,html.tech .rk em b.dn{color:var(--sub)!important;border-color:var(--line)!important}
+html.tech .rk em .up b,html.tech .rk em .dn b{color:var(--sub)!important}
+html.tech .pls tr.pclick:hover td{background:var(--surf2)!important}
+html.tech .dlt{color:var(--sub)!important}
+html.tech .kpitog{color:var(--ink)!important;background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .pig{border-color:var(--line)!important}
+html.tech .pigl{color:var(--ink)!important}
+html.tech .shh{color:var(--ink)!important}
+html.tech .shbar{background:var(--surf2)!important}
+html.tech .shbar i{background:var(--surf2)!important}
+html.tech .togb{border-color:var(--line)!important;color:var(--sub)!important}
+html.tech .togb .ctas{color:var(--good)!important}
+html.tech .togb .tgi{background:var(--surf2)!important;color:var(--good)!important;border-color:var(--line)!important}
+html.tech .togb[aria-expanded="true"] .tgi{background:var(--surf2)!important}
+html.tech #instBtn{background:var(--surf2)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html.tech #instBtn::before{background:var(--surf2)!important}
+html.tech #instBtn .iic{background:var(--surf2)!important}
+html.tech #instBtn .ia{color:var(--sub)!important}
+html.tech #instBtn:disabled .it b{color:var(--ink)!important}
+html.tech .plgrp .sb.grp{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .plgrp .sb.grp i{color:var(--good)!important}
+html.tech .plgrp .sb.grp[aria-pressed="true"]{color:var(--sub)!important}
+html.tech .plgrp .sb.grp[aria-pressed="true"] i{color:var(--sub)!important}
+html.tech .plsub{border-color:var(--line)!important}
+html.tech .sndbar button{color:var(--ink)!important;background:var(--surf2)!important}
+html.tech .sndbar button.pill em{background:var(--surf2)!important;color:var(--sub)!important}
+html.tech .sndbar button.pill.on{background:var(--surf2)!important}
+html.tech .card::before,html.tech header .top::before{background:var(--surf2)!important}
+html.tech .sndbar button.pill,html.tech .sndbar button.pill.on,html.tech .sndbar button.pill.off{background:var(--surf2)!important}
+html.tech .pdok{color:var(--good)!important}
+html.tech .pdr{border-color:var(--line)!important;background:var(--surf2)!important}
+html.tech .pdr.bad{border-color:var(--line)!important;background:var(--surf2)!important}
+html.tech .pdr.mid{border-color:var(--line)!important}
+html.tech .pdr.good{border-color:var(--line)!important}
+html.tech .pdt{color:var(--sub)!important}
+html.tech .pdt.dn2{background:var(--surf2)!important}
+html.tech .pds{color:var(--ink)!important}
+html.tech .pdr.bad .lr{color:var(--bad)!important}
+html.tech .pdr.good .lr{color:var(--good)!important}
+html.tech .pdi input{border-color:var(--line)!important;background:var(--surf2)!important;color:var(--ink)!important}
+html.tech .pdi input:disabled{background:var(--surf2)!important;color:var(--ink)!important}
+html.tech .pdc{background:var(--surf2)!important}
+html.tech .pdc.dn{color:var(--bad)!important;background:var(--surf2)!important}
+html.tech .pdc.up{color:var(--good)!important}
+html.tech .pdgone{border-color:var(--line)!important;color:var(--ink)!important}
+html.tech .pdw{border-top-color:var(--line)!important}
+html.tech .pdw .pwl{background:var(--surf2)!important}
+html.tech .pdw .lr.bad{color:var(--bad)!important}
+html.tech .pdw .lr.good{color:var(--good)!important}
+html.tech .pdw .lr.mid{color:var(--warn)!important}
+html.tech .pwi input{border-color:var(--line)!important;background:var(--surf2)!important;color:var(--ink)!important}
+html.tech .pwi input:disabled{background:var(--surf2)!important}
+html.tech .pmode .sb[aria-pressed="true"]{color:var(--sub)!important;border-color:var(--line)!important}
+html.tech table.pdtb .pi{color:var(--sub)!important}
+html.tech table.pdtb tr.bad td.lr{color:var(--bad)!important}
+html.tech table.pdtb tr.mid td.lr{color:var(--warn)!important}
+html.tech table.pdtb tr.good td.lr{color:var(--good)!important}
+html.tech table.pdtb tr.bad{background:var(--surf2)!important}
+html.tech table.pdtb tr.gone td{color:var(--sub)!important;background:var(--surf2)!important}
+html.tech table.pdtb tr.gsep td{color:var(--bad)!important;background:var(--surf2)!important}
+html.tech table.pdtb tr.gone td{color:var(--ink)!important;background:var(--surf2)!important}
+html.tech .relb h4{color:var(--cool)!important}
+html.tech table.pdtb tr.gsep.rl td{color:var(--cool)!important;background:var(--surf2)!important}
+html.tech .upcard{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .upcard h3{color:var(--cool)!important;background:var(--surf2)!important}
+html.tech .upl li{border-color:var(--line)!important}
+html.tech .upl li:first-child{border-color:var(--line)!important;background:var(--surf2)!important}
+html.tech .ckseg .sb[aria-pressed="true"]{border-color:var(--line)!important}
+html.tech .ckt{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .sku{color:var(--sub)!important}
+html.tech .upd{background:var(--surf2)!important;border-color:var(--line)!important;color:var(--good)!important}
+html.tech .dnwrap{border-color:var(--line)!important;background:var(--surf2)!important}
+html.tech .lgw{border-color:var(--line)!important;background:var(--surf2)!important}
+html.tech .pbanner{border-color:var(--line)!important;background:var(--surf2)!important;color:var(--ink)!important}
+html.tech .pbanner em{color:var(--ink)!important}
+html.tech .pbanner.p-all{background:var(--surf2)!important}
+html.tech .pbanner.p-bread{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .pbanner.p-sand{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .pbanner.p-drink{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .pbanner.p-cake{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .pbanner.p-hall{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech #lossType,html.tech #shSel,html.tech #kxSub-labor,html.tech .plcore{border-color:var(--line)!important;background:var(--surf2)!important}
+html.tech #lossType::before{color:var(--warn)!important}
+html.tech #kxSub-labor::before{color:var(--warn)!important}
+html.tech #shSel::before{color:var(--warn)!important}
+html.tech .plcore .pigl{color:var(--warn)!important}
+html.tech #lossType .sb,html.tech #shSel .sb,html.tech #kxSub-labor .sb,html.tech .plcore .sb{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech #lossType .sb[aria-pressed="true"],html.tech #shSel .sb[aria-pressed="true"],html.tech #kxSub-labor .sb[aria-pressed="true"],html.tech .plcore .sb[aria-pressed="true"]{background:var(--surf2)!important;color:var(--sub)!important}
+html.tech .plgrp .pigl{color:var(--good)!important}
+html.tech .dark #lossType,html.tech .dark #shSel,html.tech .dark .plcore{border-color:var(--line)!important}
+html.tech .dark #lossType .sb,html.tech .dark #shSel .sb,html.tech .dark .plcore .sb{color:var(--warn)!important;border-color:var(--line)!important}
+html.tech .dark #lossType .sb[aria-pressed="true"],html.tech .dark #shSel .sb[aria-pressed="true"],html.tech .dark .plcore .sb[aria-pressed="true"]{background:var(--surf2)!important;color:var(--sub)!important}
+html.tech .tzbar button{border-color:var(--line)!important;background:var(--surf2)!important}
+html.tech .dark .tzbar button{color:var(--warn)!important;border-color:var(--line)!important}
+html.tech .six .krow .kpi span,html.tech .kpis.mk .kpi span,html.tech #kpis .kpi span{color:var(--ink)!important}
+html.tech .krow.kmf{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech .krow.kmf .kpi{background:var(--surf2)!important}
+html.tech .krow.kmf .krl{color:var(--warn)!important}
+html.tech .kmfl{background:var(--surf2)!important;border-color:var(--line)!important;color:var(--ink)!important}
+html.tech .kmfl .kmt{color:var(--sub)!important}
+html.tech .kmfl b{color:var(--ink)!important}
+html.tech .kmfl em.up{color:var(--good)!important}
+html.tech .kmfl em.dn{color:var(--bad)!important}
+html.tech .dpbtn{border-color:var(--line)!important;background:var(--surf2)!important}
+html.tech .dpbtn[aria-expanded="true"]{background:var(--surf2)!important;color:var(--sub)!important}
+html.tech .dpbtn[aria-expanded="true"] span{color:var(--sub)!important}
+html.tech .dpbody{border-color:var(--line)!important;background:var(--surf2)!important}
+html.tech .dpbody h4{color:var(--warn)!important}
+html.tech .dpbody li em{color:var(--good)!important}
+html.tech .dpdrop{border-color:var(--line)!important;background:var(--surf2)!important}
+html.tech .dpdrop b{color:var(--warn)!important}
+html.tech .dpdrop.over{background:var(--surf2)!important;border-color:var(--line)!important}
+html.tech #dpTxt{border-color:var(--line)!important;background:var(--surf2)!important}
+html.tech .dpmsg{color:var(--good)!important}
+html.tech .dpmsg.err{color:var(--bad)!important}
+html.tech #dpList .dpf{background:var(--surf2)!important;border-color:var(--line)!important}
+
+/* ===== 관제실 테마 (tech) ===== */
+html.tech{color-scheme:dark;--bg:#0b0d10;--surf:#111418;--surf2:#15191e;--surf3:#1b2027;--line:#262c34;--line2:#39414b;
+ --ink:#ecebe6;--sub:#8c949e;--acc:#c8ff2e;--acc2:#2fd2ff;--good:#3cf0a8;--bad:#ff5b4a;--warn:#ffc83d;--cool:#2fd2ff;--vio:#b48cff;
+ --card:var(--surf);--g:var(--acc);--brown:var(--ink);--up:var(--good);--coral:var(--bad);--lime:var(--acc)}
+html.tech *{box-shadow:none!important;text-shadow:none!important;animation:none!important}
+html.tech,html.tech body{background:var(--bg)!important;color:var(--ink)!important}
+html.tech body{font:15.5px/1.55 "IBM Plex Sans KR","Noto Sans KR",system-ui,sans-serif!important;
+ background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px)!important;background-size:32px 32px!important;background-attachment:fixed!important}
+html.tech *:not(svg):not(path):not(circle){font-family:"IBM Plex Sans KR","Noto Sans KR",system-ui,sans-serif!important}
+html.tech h1,html.tech h2,html.tech h3,html.tech h4,html.tech .tab,html.tech .sb,html.tech .krl,html.tech .it-t,html.tech .sixt,html.tech .ctat{font-weight:600!important;letter-spacing:-.2px}
+html.tech .kpi b,html.tech .rk b,html.tech td.n,html.tech .n,html.tech .mono,html.tech .lgs text,html.tech .psk b,html.tech .tzbar b,html.tech .sku,html.tech em,html.tech .kmfl{font-family:"IBM Plex Mono","IBM Plex Sans KR",monospace!important;font-variant-numeric:tabular-nums}
+html.tech .kpi b,html.tech .rk b{font-weight:500!important;letter-spacing:-.5px}
+html.tech .snow,html.tech .doodle,html.tech .card::before,html.tech header .top::before,html.tech .card::after,html.tech #bSnow,html.tech #bDark{display:none!important}
+html.tech .stampf,html.tech .kpi:hover,html.tech .tab,html.tech .sb{transform:none!important}
+html.tech ::selection{background:var(--acc);color:#0b0d10}
+html.tech a{color:var(--acc2)}
+
+/* 머리 */
+html.tech header{background:transparent!important;color:var(--ink)!important}
+html.tech header .top{background:var(--surf)!important;border:1px solid var(--line)!important;border-radius:4px!important;padding:18px 18px 16px!important;position:relative}
+html.tech header .top,html.tech .card,html.tech .six,html.tech .dpbody{background-image:
+ linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc))!important;
+ background-size:10px 1.5px,1.5px 10px,10px 1.5px,1.5px 10px!important;background-position:0 0,0 0,100% 100%,100% 100%!important;background-repeat:no-repeat!important}
+html.tech .mascot{width:44px!important;height:44px!important;color:var(--ink)}
+html.tech .mascot svg,html.tech .iic svg{width:100%;height:100%}
+html.tech h1{font-size:clamp(28px,4.6vw,40px)!important;color:var(--ink)!important;-webkit-text-fill-color:currentColor!important;background:none!important;letter-spacing:-1px!important;display:flex;align-items:center;gap:12px}
+html.tech .tag{color:var(--sub)!important;font-size:14px!important}
+html.tech .tag .mono{color:var(--acc);font-size:11.5px;letter-spacing:1.5px;margin-right:8px;border:1px solid var(--line2);padding:1px 6px;border-radius:2px}
+html.tech .upd,html.tech .hello{background:transparent!important;border:1px solid var(--line2)!important;border-radius:2px!important;color:var(--ink)!important;font-size:13px!important;padding:3px 10px!important;display:inline-flex!important;align-items:center;gap:7px}
+html.tech .upd .dot{width:7px;height:7px;background:var(--acc);border-radius:50%;display:inline-block}
+html.tech .warn{color:var(--sub)!important;font-size:12.5px!important}
+html.tech .foot{color:var(--sub)!important;font-size:12px!important}
+
+/* 접고 여는 큰 버튼 (누계 요약) */
+html.tech .togb{background:var(--surf2)!important;border:1px solid var(--line2)!important;border-left:3px solid var(--acc)!important;border-radius:3px!important;color:var(--ink)!important}
+html.tech .togb .ctat{color:var(--ink)!important;font-size:17px!important}
+html.tech .togb .ctas{color:var(--sub)!important}
+html.tech .togb .tgi{background:transparent!important;border:1px solid var(--line2)!important;border-radius:2px!important;color:var(--acc)!important;font-style:normal}
+html.tech .togb .tgi b{color:var(--ink)!important}
+html.tech .togb.on,html.tech .togb[aria-expanded="true"]{background:var(--surf3)!important}
+html.tech .togb.on .tgi,html.tech .togb[aria-expanded="true"] .tgi{background:var(--acc)!important;border-color:var(--acc)!important;color:#0b0d10!important}
+html.tech .togb.on .tgi b,html.tech .togb[aria-expanded="true"] .tgi b{color:#0b0d10!important}
+
+/* 메뉴 */
+html.tech .tab{background:var(--surf)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:3px!important;font-size:15px!important;min-height:48px!important;justify-content:flex-start!important;gap:10px}
+html.tech .tab .ic{width:18px;height:18px;color:var(--sub)}
+html.tech .tab:hover{border-color:var(--line2)!important}
+html.tech .tab[aria-pressed=true]{background:var(--surf3)!important;border-color:var(--acc)!important;color:var(--ink)!important;box-shadow:inset 3px 0 0 var(--acc)!important}
+html.tech .tab[aria-pressed=true] .ic{color:var(--acc)}
+html.tech .ic{color:var(--sub)}
+html.tech .ic *{fill:none!important;stroke:currentColor!important}
+
+/* 고르는 버튼 */
+html.tech .sb{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line2)!important;border-radius:2px!important;font-size:14px!important}
+html.tech .sb:hover{border-color:var(--sub)!important}
+html.tech .sb[aria-pressed=true],html.tech .seg.part .sb[aria-pressed=true]{background:var(--acc)!important;color:#0b0d10!important;border-color:var(--acc)!important}
+html.tech .sb[aria-pressed=true] .ic{color:#0b0d10}
+html.tech .seg.part,html.tech #lossType,html.tech #shSel,html.tech #kxSub-labor,html.tech .plcore,html.tech .plsub,html.tech .plgrp{background:transparent!important;border:1px solid var(--line)!important;border-radius:3px!important;padding:8px 10px!important}
+html.tech .seg.part::before,html.tech #lossType::before,html.tech #shSel::before,html.tech #kxSub-labor::before,html.tech .pigl{color:var(--sub)!important;font-size:11px!important;letter-spacing:1.5px;font-family:"IBM Plex Mono",monospace!important}
+html.tech .plgrp .sb.grp{background:transparent!important;border-style:dashed!important;color:var(--ink)!important}
+html.tech .plgrp .sb.grp[aria-pressed="true"]{background:var(--surf3)!important;border-style:solid!important;border-color:var(--acc)!important;color:var(--acc)!important}
+html.tech .plgrp .sb.grp i{color:var(--sub)!important}
+html.tech .plsub{border-color:var(--acc)!important;border-style:solid!important}
+
+/* 카드 */
+html.tech .card,html.tech .six,html.tech .cutcard{background-color:var(--surf)!important;border:1px solid var(--line)!important;border-radius:3px!important}
+html.tech .card h3,html.tech h3{color:var(--ink)!important;font-size:15px!important;letter-spacing:.2px;text-transform:none}
+html.tech .card h3::before{content:"";display:inline-block;width:6px;height:6px;background:var(--acc);margin-right:8px;vertical-align:2px}
+html.tech .s,html.tech p.s{color:var(--sub)!important}
+html.tech .pbanner{background:var(--surf2)!important;border:1px solid var(--line)!important;border-left:3px solid var(--acc2)!important;border-radius:3px!important;color:var(--ink)!important}
+html.tech .pbanner *{color:var(--ink)!important}
+html.tech .upcard{border-left:3px solid var(--acc2)!important}
+html.tech .cutcard:not(.upcard){border-left:3px solid var(--bad)!important}
+
+/* 핵심 숫자 줄 */
+html.tech .krow{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:8px 0!important}
+html.tech .krow .krl{color:var(--ink)!important;text-align:left!important;font-size:13px!important}
+html.tech .krow.ks .krl{border-left:3px solid var(--acc2)}html.tech .krow.kl .krl{border-left:3px solid var(--bad)}html.tech .krow.kc .krl{border-left:3px solid var(--warn)}
+html.tech .krow.kb .krl{border-left:3px solid var(--vio)}html.tech .krow.ksm .krl{border-left:3px solid var(--good)}html.tech .krow.kop .krl{border-left:3px solid var(--acc)}
+html.tech .krow .krl{padding-left:7px!important}
+html.tech .kpi,html.tech .krow .kpi{background:var(--surf2)!important;border:1px solid var(--line)!important;border-radius:2px!important;color:var(--ink)!important}
+html.tech .kpi b{color:var(--ink)!important}
+html.tech .kpi span{color:var(--sub)!important}
+html.tech .kpi b.up,html.tech b.up,html.tech .up,html.tech em.up{color:var(--good)!important}
+html.tech .kpi b.dn,html.tech b.dn,html.tech .dn,html.tech .red,html.tech .neg,html.tech em.dn{color:var(--bad)!important}
+html.tech .kmfl{background:transparent!important;border:1px dashed var(--line2)!important;border-radius:2px!important;color:var(--sub)!important}
+html.tech .kmfl .kmt{background:transparent!important;border:1px solid var(--line2);color:var(--sub)!important;font-family:"IBM Plex Mono",monospace!important;letter-spacing:1px}
+html.tech .kmfl b{color:var(--ink)!important}
+html.tech .stampf{background:transparent!important;border:1px solid currentColor!important;border-radius:2px!important;font-size:11px!important;padding:1px 6px!important;letter-spacing:1px;font-family:"IBM Plex Mono","IBM Plex Sans KR",monospace!important;font-weight:500!important}
+html.tech .stampf.up{color:var(--good)!important}html.tech .stampf.dn{color:var(--bad)!important}html.tech .stampf.mid{color:var(--warn)!important}html.tech .stampf.flat{color:var(--sub)!important}
+html.tech .six .krow .stampf{transform:none!important;left:7px!important;bottom:6px!important}
+html.tech .rk{background:var(--surf2)!important;border:1px solid var(--line)!important;border-radius:2px!important}
+html.tech .rk span,html.tech .rk em{color:var(--sub)!important}html.tech .rk b{color:var(--ink)!important}
+
+/* 표 */
+html.tech table{border-collapse:collapse}
+html.tech th,html.tech .tw th,html.tech .pls th{background:var(--surf2)!important;color:var(--sub)!important;border-bottom:1px solid var(--line2)!important;font-weight:500!important;font-size:12px!important;letter-spacing:.4px}
+html.tech td,html.tech .tw td,html.tech .pls td{background:transparent!important;border-bottom:1px solid var(--line)!important;color:var(--ink)}
+html.tech tr:nth-child(even) td{background:rgba(255,255,255,.015)!important}
+html.tech tr.hl td,html.tech tr.tot td{background:rgba(200,255,46,.06)!important}
+html.tech .gone td,html.tech .gone s{color:var(--sub)!important}
+
+/* 막대·그래프 */
+html.tech .br .t{background:var(--surf3)!important;border-radius:0!important}
+html.tech .br .t i{background:var(--acc2)!important;border-radius:0!important}
+html.tech .lgw{background:var(--surf2)!important;border:1px solid var(--line)!important;border-radius:2px!important}
+html.tech .lgs .lgg{stroke:var(--line)!important}
+html.tech .lgs .lgt,html.tech .lgs .lgx{fill:var(--sub)!important}
+html.tech .lgs .lgc{stroke:var(--acc)!important;stroke-width:2!important}
+html.tech .lgs .lgp{stroke:#5c6670!important}
+html.tech .lgs circle{fill:var(--bg)!important;stroke:var(--acc)!important;stroke-width:1.5!important}
+html.tech .lgs text[fill="#2b8a3e"]{fill:var(--good)!important}html.tech .lgs text[fill="#c0392b"]{fill:var(--bad)!important}
+html.tech svg text{fill:var(--sub)}
+html.tech .donut path,html.tech svg.dn path{stroke:var(--surf)!important}
+
+/* 태그·배지 */
+html.tech .ug,html.tech .pdt,html.tech .nb,html.tech .sku{border-radius:2px!important;font-family:"IBM Plex Mono","IBM Plex Sans KR",monospace!important;font-size:11px!important;letter-spacing:.3px}
+html.tech .cutl .cr,html.tech .cr{background:transparent!important;border:1px solid var(--line2)!important;color:var(--acc)!important;border-radius:2px!important;font-family:"IBM Plex Mono",monospace!important}
+
+/* 입력·채팅 */
+html.tech input,html.tech textarea,html.tech select{background:var(--surf2)!important;color:var(--ink)!important;border:1px solid var(--line2)!important;border-radius:2px!important}
+html.tech .m{background:var(--surf2)!important;border:1px solid var(--line)!important;border-radius:3px!important;color:var(--ink)!important}
+html.tech .m.b::before{display:none!important}
+html.tech .m.u{background:var(--surf3)!important;border-color:var(--line2)!important}
+
+/* 데이터 넣기 */
+html.tech .dpbtn{background:var(--surf)!important;border:1px solid var(--line2)!important;border-radius:3px!important;color:var(--ink)!important;font-size:16px!important}
+html.tech .dpbtn[aria-expanded="true"]{border-color:var(--acc)!important;color:var(--acc)!important}
+html.tech .dpbtn span{color:var(--sub)!important}
+html.tech .dpbody{background-color:var(--surf)!important;border:1px solid var(--line)!important;border-radius:3px!important}
+html.tech .dpbody h4{color:var(--acc)!important;font-size:13px!important;letter-spacing:1px}
+html.tech .dpbody li em{color:var(--acc2)!important}
+html.tech .dpdrop{background:var(--surf2)!important;border:1px dashed var(--line2)!important;border-radius:3px!important}
+html.tech .dpdrop.over{border-color:var(--acc)!important;background:rgba(200,255,46,.05)!important}
+html.tech .dpdrop b{color:var(--ink)!important}
+html.tech #dpList .dpf{background:var(--surf2)!important;border:1px solid var(--line)!important;border-radius:2px!important}
+
+/* 확대·축소 / 소리 */
+html.tech .sndbar button,html.tech .zb,html.tech .pill{background:var(--surf)!important;border:1px solid var(--line2)!important;color:var(--ink)!important;border-radius:3px!important}
+html.tech .sndbar button svg{stroke:currentColor}
+html.tech .pill .pl-l{display:none}
+html.tech .pill em{background:transparent!important;border:1px solid var(--line2);color:var(--sub)!important;border-radius:2px!important;font-style:normal}
+html.tech .pill.on em{color:#0b0d10!important;background:var(--acc)!important;border-color:var(--acc)}
+html.tech .sndbar .zt{color:var(--ink)!important}
+html.tech .tzbar button{background:var(--surf)!important;border:1px solid var(--line2)!important;border-radius:2px!important;color:var(--ink)!important}
+html.tech .instb{background:var(--acc)!important;color:#0b0d10!important;border:0!important;border-radius:3px!important}
+html.tech .instb::before{display:none!important}
+html.tech .iic{color:#0b0d10}
+
+html.tech .b26,html.tech .legend .b26{background:var(--acc)!important;fill:var(--acc)!important}html.tech .b25{background:#4a535d!important;fill:#4a535d!important}
+html.tech .legend i[style*="#6f9650"]{background:var(--acc)!important}html.tech .legend i[style*="#e3d5bd"]{background:#4a535d!important}
+html.tech .ug[style*="#8a7a66"]{background:#3a4148!important}
+.lock{position:fixed;inset:0;z-index:9999;background:#0b0d10;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:32px 32px;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
+.lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#111418;border:1px solid #262c34;border-radius:3px;padding:28px 22px;max-width:340px;width:100%;text-align:left;font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;color:#ecebe6;
+ background-image:linear-gradient(#c8ff2e,#c8ff2e),linear-gradient(#c8ff2e,#c8ff2e),linear-gradient(#c8ff2e,#c8ff2e),linear-gradient(#c8ff2e,#c8ff2e);background-size:12px 1.5px,1.5px 12px,12px 1.5px,1.5px 12px;background-position:0 0,0 0,100% 100%,100% 100%;background-repeat:no-repeat}
+.lockm{width:44px;height:44px;color:#ecebe6;margin-bottom:10px}.lockm svg{width:100%;height:100%}
+.lockk{font-family:"IBM Plex Mono",monospace!important;font-size:11px!important;letter-spacing:1.5px;color:#c8ff2e!important;margin:0 0 2px!important}
+.lockc h2{margin:0 0 8px;font-size:26px;font-weight:600;letter-spacing:-.5px}.lockc>*{max-width:100%}.lockc p{width:100%;font-size:14px;color:#8c949e;margin:0 0 16px}
+.lockc input{flex:none!important;display:block;min-height:50px;height:50px;font-family:"IBM Plex Mono",monospace!important;letter-spacing:3px;color:#ecebe6!important;-webkit-text-fill-color:#ecebe6;caret-color:#c8ff2e;width:100%;box-sizing:border-box;font-size:18px;padding:11px 14px;border:1px solid #39414b;border-radius:2px;margin-bottom:10px;background:#15191e}
+.lockc input:focus{outline:none;border-color:#c8ff2e}
+.lockc button{flex:none!important;display:block;width:100%;font:inherit;font-size:16px;font-weight:600;padding:12px;border:0;border-radius:2px;background:#c8ff2e;color:#0b0d10;cursor:pointer;letter-spacing:.5px}
+.lockmsg{color:#ff5b4a!important;margin-top:10px!important;min-height:1em}
+.newdata{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:9000;font:inherit;font-size:14px;padding:9px 16px;border:1px solid #c8ff2e;border-radius:2px;background:#111418;color:#c8ff2e;cursor:pointer}.newdata[hidden]{display:none}
 </style>
 </head>
-<body><div id="lock" class="lock" hidden><form id="lockF" class="lockc"><div class="lockm">🥐</div><h2>이촌봇</h2><p>직원용 비밀번호를 넣어 주세요.<br>한 번 넣으면 이 기기에서는 다시 안 물어봐요.</p>
+<body><div id="lock" class="lock" hidden><form id="lockF" class="lockc"><div class="lockm" id="lockMark"><svg viewBox="0 0 48 48" class="logo" aria-hidden="true"><path d="M6 14V6h8M34 6h8v8M42 34v8h-8M14 42H6v-8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 31V24c0-5 5-8.5 11-8.5S35 19 35 24v7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19 22l2 4M24 20.5l2 4.5M29 22l1.5 3.5" stroke="var(--acc)" stroke-width="2"/><path d="M13 35h22" stroke="var(--acc)" stroke-width="2"/></svg></div><p class="lockk">PC ICHON · STORE OPS</p><h2>이촌봇</h2><p>직원용 비밀번호를 넣어 주세요.<br>한 번 넣으면 이 기기에서는 다시 안 물어봐요.</p>
 <input id="lockPw" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" placeholder="비밀번호 (영어 소문자)"><button type="submit">열기</button><p class="lockmsg" id="lockMsg"></p></form></div>
-<button type="button" id="newData" class="newdata" hidden>🔔 새 데이터가 올라왔어요 · 눌러서 새로고침</button>
+<button type="button" id="newData" class="newdata" hidden>새 데이터가 올라왔어요 · 눌러서 새로고침</button>
 <div class="snow" aria-hidden="true"><i class="fl" style="left:7%;animation-duration:11s;animation-delay:-0s;font-size:10px">❄</i><i style="left:37%;animation-duration:15s;animation-delay:-3s;width:7px;height:7px"></i><i style="left:74%;animation-duration:13s;animation-delay:-6s;width:9px;height:9px"></i><i class="fl" style="left:94%;animation-duration:16s;animation-delay:-12s;font-size:22px">❄</i><i style="left:48%;animation-duration:9s;animation-delay:-1s;width:7px;height:7px"></i><i style="left:85%;animation-duration:16s;animation-delay:-4s;width:9px;height:9px"></i><i class="fl" style="left:81%;animation-duration:11s;animation-delay:-11s;font-size:18px">❄</i><i style="left:59%;animation-duration:12s;animation-delay:-10s;width:7px;height:7px"></i><i style="left:96%;animation-duration:10s;animation-delay:-2s;width:9px;height:9px"></i><i class="fl" style="left:68%;animation-duration:16s;animation-delay:-10s;font-size:14px">❄</i><i style="left:70%;animation-duration:15s;animation-delay:-8s;width:7px;height:7px"></i><i style="left:7%;animation-duration:13s;animation-delay:-0s;width:9px;height:9px"></i><i class="fl" style="left:55%;animation-duration:11s;animation-delay:-9s;font-size:10px">❄</i><i style="left:81%;animation-duration:9s;animation-delay:-6s;width:7px;height:7px"></i><i style="left:18%;animation-duration:16s;animation-delay:-9s;width:9px;height:9px"></i><i class="fl" style="left:42%;animation-duration:16s;animation-delay:-8s;font-size:22px">❄</i><i style="left:92%;animation-duration:12s;animation-delay:-4s;width:7px;height:7px"></i><i style="left:29%;animation-duration:10s;animation-delay:-7s;width:9px;height:9px"></i><i class="fl" style="left:29%;animation-duration:11s;animation-delay:-7s;font-size:18px">❄</i><i style="left:3%;animation-duration:15s;animation-delay:-2s;width:7px;height:7px"></i><i style="left:40%;animation-duration:13s;animation-delay:-5s;width:9px;height:9px"></i><i class="fl" style="left:16%;animation-duration:16s;animation-delay:-6s;font-size:14px">❄</i><i style="left:14%;animation-duration:9s;animation-delay:-0s;width:7px;height:7px"></i><i style="left:51%;animation-duration:16s;animation-delay:-3s;width:9px;height:9px"></i><i class="fl" style="left:3%;animation-duration:11s;animation-delay:-5s;font-size:10px">❄</i><i style="left:25%;animation-duration:12s;animation-delay:-9s;width:7px;height:7px"></i><i style="left:62%;animation-duration:10s;animation-delay:-1s;width:9px;height:9px"></i><i class="fl" style="left:90%;animation-duration:16s;animation-delay:-4s;font-size:22px">❄</i><i style="left:36%;animation-duration:15s;animation-delay:-7s;width:7px;height:7px"></i><i style="left:73%;animation-duration:13s;animation-delay:-10s;width:9px;height:9px"></i></div>
 <header>
   <div class="top">
@@ -752,11 +1191,11 @@ html.dark .dpdrop,html.dark #dpTxt{background:#2a221a;color:#f3e6d3}html.dark #d
   <path d="M118 40h20" stroke="#f2a0b4" stroke-width="4"/>
 </svg>
     <div>
-      <h1><span class="mascot"><svg viewBox="0 0 64 64"><path d="M20 16c-6-2-9 6-4 9h32c5-3 2-11-4-9-1-6-11-8-12-2-3-3-11-2-12 2z" fill="#fff" stroke="#5b4636" stroke-width="2.6"/><ellipse cx="32" cy="40" rx="25" ry="19" fill="#f2c27b" stroke="#5b4636" stroke-width="3"/><path d="M12 33c6-12 34-12 40 0" fill="#e9a55b" stroke="#5b4636" stroke-width="2.6"/><circle cx="24" cy="41" r="3" fill="#5b4636"/><circle cx="40" cy="41" r="3" fill="#5b4636"/><circle cx="25" cy="40" r="1" fill="#fff"/><circle cx="41" cy="40" r="1" fill="#fff"/><path d="M28 46c2 3 6 3 8 0" stroke="#5b4636" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="17" cy="46" rx="4" ry="2.6" fill="#f2a0b4"/><ellipse cx="47" cy="46" rx="4" ry="2.6" fill="#f2a0b4"/><path d="M23 27l2 3M32 25v3.5M41 27l-2 3" stroke="#fff3d6" stroke-width="2.4" stroke-linecap="round"/></svg></span>이촌봇</h1>
-      <p class="tag">PC이촌점 매출·로스·손익을 한 곳에서</p>
-      <p class="upd">🔄 매주 수요일 업데이트</p>
+      <h1><span class="mascot"><svg viewBox="0 0 48 48" class="logo" aria-hidden="true"><path d="M6 14V6h8M34 6h8v8M42 34v8h-8M14 42H6v-8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 31V24c0-5 5-8.5 11-8.5S35 19 35 24v7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19 22l2 4M24 20.5l2 4.5M29 22l1.5 3.5" stroke="var(--acc)" stroke-width="2"/><path d="M13 35h22" stroke="var(--acc)" stroke-width="2"/></svg></span>이촌봇</h1>
+      <p class="tag"><span class="mono">PC ICHON · STORE OPS</span> 매출·로스·손익을 한 곳에서</p>
+      <p class="upd"><span class="dot"></span>매주 수요일 업데이트</p>
       <span class="hello" id="hello"></span>
-      <button type="button" class="instb" id="instBtn" hidden><span class="iic"><svg viewBox="0 0 64 64"><path d="M20 16c-6-2-9 6-4 9h32c5-3 2-11-4-9-1-6-11-8-12-2-3-3-11-2-12 2z" fill="#fff" stroke="#5b4636" stroke-width="2.6"/><ellipse cx="32" cy="40" rx="25" ry="19" fill="#f2c27b" stroke="#5b4636" stroke-width="3"/><path d="M12 33c6-12 34-12 40 0" fill="#e9a55b" stroke="#5b4636" stroke-width="2.6"/><circle cx="24" cy="41" r="3" fill="#5b4636"/><circle cx="40" cy="41" r="3" fill="#5b4636"/><circle cx="25" cy="40" r="1" fill="#fff"/><circle cx="41" cy="40" r="1" fill="#fff"/><path d="M28 46c2 3 6 3 8 0" stroke="#5b4636" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="17" cy="46" rx="4" ry="2.6" fill="#f2a0b4"/><ellipse cx="47" cy="46" rx="4" ry="2.6" fill="#f2a0b4"/><path d="M23 27l2 3M32 25v3.5M41 27l-2 3" stroke="#fff3d6" stroke-width="2.4" stroke-linecap="round"/></svg></span><span class="it"><b>앱으로 설치하기</b></span><span class="ia">›</span></button>
+      <button type="button" class="instb" id="instBtn" hidden><span class="iic"><svg viewBox="0 0 48 48" class="logo" aria-hidden="true"><path d="M6 14V6h8M34 6h8v8M42 34v8h-8M14 42H6v-8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 31V24c0-5 5-8.5 11-8.5S35 19 35 24v7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19 22l2 4M24 20.5l2 4.5M29 22l1.5 3.5" stroke="var(--acc)" stroke-width="2"/><path d="M13 35h22" stroke="var(--acc)" stroke-width="2"/></svg></span><span class="it"><b>앱으로 설치하기</b></span><span class="ia">›</span></button>
       <div class="insthelp" id="instHelp" hidden><b>앱으로 설치하는 방법</b><p id="instInapp" hidden style="background:#fff3b8;border-radius:10px;padding:8px 10px"><b>⚠️ 카카오톡·네이버 앱 안에서는 설치가 안 돼요.</b><br>화면 오른쪽 아래(또는 위) <b>⋮ 메뉴 → 다른 브라우저로 열기</b>(아이폰은 <b>Safari로 열기</b>)를 누른 뒤, 거기서 다시 [앱으로 설치하기]를 눌러 주세요.</p><p><b>갤럭시(크롬·삼성 인터넷)</b> · 주소창 옆 메뉴(⋮ 또는 ≡) → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b></p><p><b>아이폰(사파리)</b> · 아래쪽 공유 버튼(□↑) → <b>홈 화면에 추가</b></p><p><b>PC(크롬·엣지)</b> · 주소창 오른쪽 설치 아이콘(⊕) → 설치</p><button type="button" class="sb mini" id="instClose">닫기</button></div>
       <button type="button" class="cta togb" id="ctaProg" aria-expanded="false"><span class="tgtx"><span class="ctat">이번달 진행 누계 요약</span><span class="ctas" id="ctaSub"></span></span><i class="tgi"><b>열기</b>▼</i></button>
       <div id="mkBox" style="margin-top:10px" hidden></div>
@@ -875,10 +1314,10 @@ html.dark .dpdrop,html.dark #dpTxt{background:#2a221a;color:#f3e6d3}html.dark #d
 </section>
 <p class="foot">데이터: 다차원분석(상품×시간대, 25년 연간 비교) · 일자별 매출 25년 1월~26년 11월 · 판매로스 25년 1월~26년 11월 · 손익 25년 1월~26년 11월 (11월은 점장 월 마감표 기준) · 11/30까지 마감 반영</p>
 <div class="dpin">
-  <button type="button" class="dpbtn" id="dpBtn" aria-expanded="false">📥 데이터 넣기 <span>매주 수요일 · 점장용</span><i>▼</i></button>
+  <button type="button" class="dpbtn" id="dpBtn" aria-expanded="false">데이터 넣기 <span>매주 수요일 · 점장용</span><i>▼</i></button>
   <div class="dpbody" id="dpBody" hidden>
     <div class="dpup" id="dpUp">
-      <label class="dpdrop" id="dpDrop" for="dpFile"><b>📂 파일을 여기로 끌어다 놓기</b><span>또는 눌러서 고르기 (엑셀·CSV 여러 개 한 번에 가능)</span></label>
+      <label class="dpdrop" id="dpDrop" for="dpFile"><b>파일을 여기로 끌어다 놓기</b><span>또는 눌러서 고르기 (엑셀·CSV 여러 개 한 번에 가능)</span></label>
       <input type="file" id="dpFile" multiple hidden>
       <textarea id="dpTxt" rows="3" placeholder="월 마감 예상 시트 노란 칸 숫자는 여기에 붙여넣기"></textarea>
       <button type="button" class="sb mini" id="dpTxtBtn">붙여넣은 숫자 올리기</button>
@@ -1035,7 +1474,7 @@ function localLoss(q,xf={},xlab='',rng=null){
 }
 
 /* ---------- 도장 ---------- */
-const STAMP=(st,sm)=>{const m={good:['up','개선!'],bad:['dn','악화!'],mid:['mid','점검!'],flat:['flat','유지']}[st]||['flat','유지'];return `<span class="stampf ${m[0]}${sm?' sm':''}">${m[1]}</span>`};
+const STAMP=(st,sm)=>{const m={good:['up','▲ 개선'],bad:['dn','▼ 악화'],mid:['mid','● 점검'],flat:['flat','— 유지']}[st]||['flat','유지'];return `<span class="stampf ${m[0]}${sm?' sm':''}">${m[1]}</span>`};
 const stUp=(v,th=1)=>v==null?'flat':v>=th?'good':v<=-th?'bad':'flat';/* 클수록 좋은 값 */
 const stDn=(v,th=0.1)=>v==null?'flat':v<=-th?'good':v>=th?'bad':'flat';/* 작을수록 좋은 값 */
 /* ---------- 일자별 매출 엔진 (26년 + 25년 비교) ---------- */
@@ -1221,7 +1660,7 @@ function initPLSheet(){
   if(!PL)return;const ys=[...new Set(PL.months.map(m=>m.slice(0,4)))].reverse();SH.y=ys[0];SH.sel=PL.months[PL.months.length-1];
   const draw=()=>seg($('#shYear'),ys.map(y=>[y,`${y.slice(2)}년`]),SH.y,v=>{SH.y=v;draw();renderPLSheet()});draw();renderPLSheet();
 }
-const ICON={pie:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" fill="#cfe6f2"/><path d="M12 12V3.5A8.5 8.5 0 0 1 20.5 12z" fill="#f6c56b"/><path d="M12 12l-6 6" /></svg>',box:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4v9l-8 4-8-4z" fill="#cfe6f2"/><path d="M4 8l8 4 8-4M12 12v9"/><path d="M8 6l8 4" stroke="#e0664f"/></svg>',cost:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z" fill="#f6c56b"/><circle cx="7.5" cy="8" r="1.4" fill="#5b4636"/><path d="M10 16l5-5"/></svg>',labor:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6" fill="#f9d7c0"/><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5z" fill="#b8d98f"/><path d="M8.5 5.5c1-2 6-2 7 0" stroke="#fff" stroke-width="2.4"/></svg>',all:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v10H4z" fill="#fffaf1"/><path d="M3 10l2-5h14l2 5z" fill="#f2a0b4"/><path d="M10 20v-5h4v5"/></svg>',bread:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12c0-4 4-6 8-6s8 2 8 6c0 1-.8 1.6-1.6 1.6V19H5.6v-5.4C4.8 13.6 4 13 4 12z" fill="#f2c27b"/><path d="M9 9.5l1 2M13.5 9l1 2"/></svg>',sand:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18L12 5l9 13z" fill="#f6dc9a"/><path d="M5.5 15.5h13" stroke="#7fb24a" stroke-width="2.4"/><path d="M6.8 13.3h10.4" stroke="#e8806a" stroke-width="1.8"/></svg>',drink:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9h12l-1.4 11H7.4z" fill="#fff"/><path d="M5 9h14"/><path d="M12 9l2-5h3"/><path d="M7.2 13h9.6" stroke="#c98f45" stroke-width="3"/></svg>',cake:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16v-7H4z" fill="#f9c5d1"/><path d="M4 15.5c2 1.6 4-1.6 6 0s4-1.6 6 0 3-1 4 0"/><path d="M12 13V9.5"/><path d="M12 9.5c-1.2-1.2 0-3.5 0-3.5s1.2 2.3 0 3.5z" fill="#f6c56b"/></svg>',hall:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="9.5" rx="1" fill="#b8d98f"/><rect x="3" y="7.5" width="18" height="3.5" rx="1" fill="#e8806a"/><path d="M12 7.5V20M12 7.5c-2-4-6-3-4 0M12 7.5c2-4 6-3 4 0"/></svg>',bot:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v10H9l-4 3v-3H4z" fill="#fff3d6"/><circle cx="9" cy="11" r="1" fill="#5b4636"/><circle cx="15" cy="11" r="1" fill="#5b4636"/></svg>',sales:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V6M16 20v-8" stroke-width="3.2" stroke="#6f9650"/><path d="M3 20h18"/><path d="M4 8l6-4 6 5 5-4" stroke="#e8806a"/></svg>',loss:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.2 12H7.2z" fill="#fde3e8"/><path d="M4.5 8h15M9 8V5h6v3M10 11.5v5M14 11.5v5"/></svg>',pl:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2" fill="#dceef6"/><rect x="7.5" y="5.5" width="9" height="4" rx="1" fill="#fff"/><path d="M8.5 13h1M12 13h1M15.5 13h0M8.5 16.5h1M12 16.5h1M15.5 16.5h0"/></svg>',sheet:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2" fill="#fff"/><path d="M9 3h6v3H9z" fill="#f6c56b"/><path d="M8 10h8M8 13.5h8M8 17h5"/></svg>',coin:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" fill="#f6c56b"/><path d="M9.5 9.5l1.3 5 1.2-3.6 1.2 3.6 1.3-5M9 12h6"/></svg>',up:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 3 7-8" stroke="#3f7d2c" stroke-width="2.4"/><path d="M15 7h5v5" stroke="#3f7d2c" stroke-width="2.4"/></svg>'};
+const ICON={pie:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="12" r="8"/><path d="M12 4v8h8"/><path d="M12 12l-5.2 5.6"/></svg>',box:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 7.5 12 3.5l8 4v9l-8 4-8-4z"/><path d="M4 7.5l8 4 8-4M12 11.5v9"/></svg>',cost:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 12.5 11 5h8v8l-7.5 7.5z"/><circle cx="15.5" cy="8.5" r="1.2"/><path d="M8 13l3 3"/></svg>',labor:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1.5C5 15.5 8 14 12 14s7 1.5 7 4.5V20"/></svg>',all:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 9.5h17M5 9.5V20h14V9.5M4 9.5 6 4h12l2 5.5"/><path d="M10 20v-5h4v5"/></svg>',bread:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 18V11c0-3 3.6-5 8-5s8 2 8 5v7z"/><path d="M8.5 10.5l1.5 3M12 9.5l1.5 3.5M15.5 10.5l1 2.5"/></svg>',sand:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 18 12 5l8.5 13z"/><path d="M6.5 14h11"/></svg>',drink:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M6 7h12l-1.5 13h-9z"/><path d="M5 7h14M13 7l2-4h3"/></svg>',cake:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 20h16V12H4z"/><path d="M4 15.5c2.7 1.5 5.3 1.5 8 0s5.3-1.5 8 0"/><path d="M12 12V8M12 5.5v.5"/></svg>',hall:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 10h16v10H4zM3 7h18v3H3z"/><path d="M12 7v13"/><path d="M12 7c-2-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3-2-5 1"/></svg>',bot:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 5h17v11h-9l-4 3.5V16h-4z"/><path d="M7.5 9l2.5 1.8L7.5 12.6M12 12.6h4"/></svg>',sales:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 20h16"/><path d="M6.5 20v-6M11 20V9M15.5 20v-8M20 20V5"/></svg>',loss:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4.5 6.5h15M9.5 6.5V4h5v2.5M6.5 6.5l1 13.5h9l1-13.5"/><path d="M10.5 10v6.5M13.5 10v6.5"/></svg>',pl:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 3.5h14v17H5z"/><path d="M8 7.5h8M8 12h3M9.5 10.5v3M13 12h3M8 16.5h3M13 16.5h3"/></svg>',sheet:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14.5 3.5V8H19M9 12h7M9 15h7M9 18h4"/></svg>',coin:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="12" r="8"/><path d="M8.5 8.5l1.7 7 1.8-5.5 1.8 5.5 1.7-7M8 12h8"/></svg>',up:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 17.5l5.5-5.5 4 3.5 7-7.5"/><path d="M15 8h5v5"/></svg>'};
 function decorate(){try{
   const TI={prog:'sheet',bot:'bot',share:'pie',prod:'bread',sales:'sales',loss:'loss',pl:'pl',sheet:'sheet',cost:'cost',labor:'labor',supply:'box',profit:'coin'};
   for(const b of document.querySelectorAll('.tab'))if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin',ICON[TI[b.dataset.v]]||'');
@@ -1307,28 +1746,28 @@ function relaunchCalc(Ls){const end=P_END,cut=shiftD(end,-13),ly0=shiftD(end,1-3
   const b=gone.filter(o=>!an.has(o.name)&&o.lyq>=60&&o.lyd.size).map(o=>({...o,pd:+(o.lyq/o.lyd.size).toFixed(1),lr:+(o.lylq/(o.lyq+o.lylq||1)*100).toFixed(1),why:`작년 ${+ly0.slice(5,7)}/${+ly0.slice(8)}~${+ly1.slice(5,7)}/${+ly1.slice(8)} 잘 팔림`})).filter(o=>o.lr<=20).sort((x,y)=>y.lyq-x.lyq).slice(0,8);
   return{a,b}}
 function relaunchHtml(Ls){const {a,b}=relaunchCalc(Ls);if(!a.length&&!b.length)return '';
-  const row=o=>`<tr><td class="pn">🔁 ${esc(o.name)}${isSeason(o.name)?' <span class="pdt dn2">시즌</span>':''}<br><span class="s">${esc(o.why)}</span></td><td class="n">${o.pd}</td><td class="n">${o.lr}%</td><td class="n">${o.ls?`${+o.ls.slice(5,7)}/${+o.ls.slice(8)}${o.ls<'2026-01-01'?' (25년)':''}`:'-'}</td></tr>`;
-  return `<div class="relb"><h4>🔁 재출시 추천</h4><p class="s">지금은 안 나오지만(최근 2주 판매 없음) 성적이 좋았던 상품이에요. 크리스마스 같은 시즌·이벤트 상품은 뺐어요. 하루 판매·로스율은 ${a.length?'빠지기 직전 4주':''}${a.length&&b.length?' / ':''}${b.length?'작년 같은 시기 4주':''} 기준.</p>
+  const row=o=>`<tr><td class="pn">${esc(o.name)}${isSeason(o.name)?' <span class="pdt dn2">시즌</span>':''}<br><span class="s">${esc(o.why)}</span></td><td class="n">${o.pd}</td><td class="n">${o.lr}%</td><td class="n">${o.ls?`${+o.ls.slice(5,7)}/${+o.ls.slice(8)}${o.ls<'2026-01-01'?' (25년)':''}`:'-'}</td></tr>`;
+  return `<div class="relb"><h4>재출시 추천</h4><p class="s">지금은 안 나오지만(최근 2주 판매 없음) 성적이 좋았던 상품이에요. 크리스마스 같은 시즌·이벤트 상품은 뺐어요. 하루 판매·로스율은 ${a.length?'빠지기 직전 4주':''}${a.length&&b.length?' / ':''}${b.length?'작년 같은 시기 4주':''} 기준.</p>
    <div class="tw"><table class="pdtb"><thead><tr><th>상품</th><th class="n">하루 판매</th><th class="n">로스율</th><th class="n">마지막 판매</th></tr></thead><tbody>${a.length?`<tr class="gsep rl"><td colspan="4">① 빠졌지만 잘 팔리던 상품</td></tr>`+a.map(row).join(''):''}${b.length?`<tr class="gsep rl"><td colspan="4">② 작년 이맘때 잘 팔렸는데 지금 없는 상품</td></tr>`+b.map(row).join(''):''}</tbody></table></div></div>`}
 /* ---------- 생산 탭: 파트별 상품 한 줄씩 (전체/평일/주말) ---------- */
 const PRODV={mode:'all',cake:'prod',cper:'4w'};
 function renderProd(){if(!DS||!LS)return;
   partBar($('#prodPart'),renderProd);const [pk,pl,Ls]=partOf(PART);
-  const isCake=PART==='cake',ck=$('#prodCake');if(ck){ck.hidden=!isCake;if(isCake)seg(ck,[['prod','🍪 제과 생산'],['whole','🎂 홀케익 판매'],['short','🍰 쇼트케익 판매']],PRODV.cake,v=>{PRODV.cake=v;renderProd()})}
+  const isCake=PART==='cake',ck=$('#prodCake');if(ck){ck.hidden=!isCake;if(isCake)seg(ck,[['prod','제과 생산'],['whole','홀케익 판매'],['short','쇼트케익 판매']],PRODV.cake,v=>{PRODV.cake=v;renderProd()})}
   if(isCake&&PRODV.cake!=='prod'){const M=PRODV.cake==='whole'?'홀케익':'쇼트케익';$('#prodMode').hidden=false;
-    seg($('#prodMode'),[['4w','📅 최근 4주'],['m11','11월'],['ytd','1~11월']],PRODV.cper,v=>{PRODV.cper=v;renderProd()});
+    seg($('#prodMode'),[['4w','최근 4주'],['m11','11월'],['ytd','1~11월']],PRODV.cper,v=>{PRODV.cper=v;renderProd()});
     const [d0,d1]=PRODV.cper==='m11'?['2026-11-01','2026-11-30']:PRODV.cper==='ytd'?['2026-01-01','2026-11-30']:[shiftD(P_END,-27),P_END];
     const R=T.sales_daily({group:'product',date_from:d0,date_to:d1,filter:{L:'케이크',M},limit:300}),nd=Math.round((new Date(d1)-new Date(d0))/864e5)+1;
     /* 제과기타로 잡힌 _쇼트 / (쇼트) 상품도 쇼트케익에 같이 넣음 */
     const ex=M==='쇼트케익'?T.sales_daily({group:'product',date_from:d0,date_to:d1,filter:{L:'케이크',M:'제과기타'},limit:300}).items.filter(x=>/_쇼트|\(쇼트/.test(x.key)):[];
     const it=[...R.items,...ex].filter(x=>x.q>0||x.prev_q>0).sort((a,b)=>b.q-a.q);
     const t={...R.total};for(const x of ex){t.q+=x.q;t.amt+=x.amt;t.prev_q+=x.prev_q||0;t.prev_amt+=x.prev_amt||0}t.yoy=t.prev_amt?+((t.amt-t.prev_amt)/t.prev_amt*100).toFixed(1):0;
-    $('#prodHead').innerHTML=`<p style="margin:0 0 6px"><b style="font-size:18px">${PRODV.cake==='whole'?'🎂':'🍰'} ${M} 판매 현황 <span class="sku">SKU ${it.filter(x=>x.q>0).length}개</span></b><br><span class="s">${d0.slice(5).replace('-','/')}~${d1.slice(5).replace('-','/')} · 판매 수량 많은 순 (취소선 = 올해 판매 없음) · 전년 같은 기간 대비</span></p>
+    $('#prodHead').innerHTML=`<p style="margin:0 0 6px"><b style="font-size:18px">${M} 판매 현황 <span class="sku">SKU ${it.filter(x=>x.q>0).length}개</span></b><br><span class="s">${d0.slice(5).replace('-','/')}~${d1.slice(5).replace('-','/')} · 판매 수량 많은 순 (취소선 = 올해 판매 없음) · 전년 같은 기간 대비</span></p>
       <div class="ckt"><span>판매 <b>${t.q.toLocaleString()}개</b> (하루 ${(t.q/nd).toFixed(1)}개)</span><span>매출 <b>${esc(won(t.amt))}</b></span><span>전년 대비 <b class="${t.yoy>=0?'up':'dn'}">${t.yoy>=0?'+':''}${t.yoy}%</b> (전년 ${t.prev_q.toLocaleString()}개)</span></div>`;
     $('#prodList').innerHTML=`<div class="tw"><table class="pdtb"><thead><tr><th>상품</th><th class="n">판매</th><th class="n">하루</th><th class="n">매출</th><th class="n">전년 수량</th><th class="n">전년 대비</th></tr></thead><tbody>`+
       it.map((x,i)=>`<tr${x.q===0?' class="gone"':''}><td class="pn"><span class="pi">${i+1}</span>${x.q===0?`<s>${esc(x.key)}</s>`:esc(x.key)}</td><td class="n"><b>${x.q.toLocaleString()}</b></td><td class="n">${(x.q/nd).toFixed(1)}</td><td class="n">${esc(won(x.amt))}</td><td class="n">${(x.prev_q||0).toLocaleString()}</td><td class="n">${x.prev_amt?`<span class="${x.yoy>=0?'up':'dn'}">${x.yoy>=0?'+':''}${x.yoy}%</span>`:'<span class="up">신규</span>'}</td></tr>`).join('')+'</tbody></table></div><p class="s" style="margin-top:8px">홀케익·쇼트케익은 케익 담당이 따로 관리해서 생산·로스 추천에서는 뺐어요. 전년 대비는 매출 기준.</p>';return}
   $('#prodMode').hidden=false;
-  seg($('#prodMode'),[['all','📅 전체'],['wk','💼 평일 (월~금)'],['we','🎉 주말 (토·일)']],PRODV.mode,v=>{PRODV.mode=v;renderProd()});
+  seg($('#prodMode'),[['all','전체'],['wk','평일 (월~금)'],['we','주말 (토·일)']],PRODV.mode,v=>{PRODV.mode=v;renderProd()});
   if(Ls&&Ls.every(l=>NOPROD_L.includes(l))){$('#prodHead').innerHTML=`<p><b>${esc(pl)}</b>는 주문 후 만들거나 완제품이라 생산 수량 관리 대상이 아니에요.</p>`;$('#prodList').innerHTML='';return}
   const r=prodLists(Ls),cutM=new Map(r.cut.slice(0,10).map(x=>[x.name,x.action])),upS=new Set([...r.up,...r.soldout].slice(0,10).map(x=>x.name));const rng=`${r.range[0].slice(5).replace('-','/')}~${r.range[1].slice(5).replace('-','/')}`;
   const md=PRODV.mode,V=x=>md==='wk'?x.wk:md==='we'?x.we:{made:x.per_day_made,sold:x.per_day_sold,lr:x.left_rate,days:x.active_days};
@@ -1341,11 +1780,11 @@ function renderProd(){if(!DS||!LS)return;
   const gm=new Map();for(const x of r.items.filter(x=>x.stopped&&!isSeason(x.name)))gm.set(norm(x.name),{name:x.name,last_sale:x.last_sale,z:V(x)});
   for(const x of r.gone.filter(x=>!isSeason(x.name)))if(!gm.has(norm(x.name)))gm.set(norm(x.name),{name:x.name,last_sale:x.last_sale,z:null});
   const goneRows=[...gm.values()].sort((a,b)=>(b.last_sale||'').localeCompare(a.last_sale||'')).map(g=>{const d=g.last_sale?shiftD(g.last_sale,1):null;const ds=d?`${+d.slice(5,7)}/${+d.slice(8)}부`:'';const z=g.z&&g.z.days?g.z:null;
-    return `<tr class="gone"><td class="pn"><span class="pi">✂</span><s>${esc(g.name)}</s> <span class="pdt cut">컷오프${ds?` (${ds})`:''}</span></td><td class="n"><s>${z?z.made:'-'}</s></td><td class="n"><s>${z?z.sold:'-'}</s></td><td class="n"><s>${z?(z.lr??0)+'%':'-'}</s></td></tr>`}).join('');
+    return `<tr class="gone"><td class="pn"><s>${esc(g.name)}</s> <span class="pdt cut">컷오프${ds?` (${ds})`:''}</span></td><td class="n"><s>${z?z.made:'-'}</s></td><td class="n"><s>${z?z.sold:'-'}</s></td><td class="n"><s>${z?(z.lr??0)+'%':'-'}</s></td></tr>`}).join('');
   $('#prodList').innerHTML=`<div class="tw"><table class="pdtb"><thead><tr><th>상품</th><th class="n">하루 생산</th><th class="n">하루 판매</th><th class="n">로스율</th></tr></thead><tbody>${rows}${goneRows?`<tr class="gsep"><td colspan="4">✂️ 이미 컷오프된 상품 (최근 1주 넘게 판매 없음)</td></tr>`+goneRows:''}</tbody></table></div>`+
     relaunchHtml(Ls)+'<p class="s" style="margin-top:8px">하루 생산 = (판매+폐기·기부)÷판매나 로스가 있던 날 · 로스율 = 폐기·기부÷생산(간식·기타 제외) · 신규 = 판매 시작 2주 이내 · 컷오프 추천/감산 추천 = 추천 상위 10개 · 빨간 줄 = 이미 컷오프(날짜부터 판매 없음) · 증산 추천 = 기타까지 합쳐도 거의 안 남는데 잘 팔리는 상품(상위 10개) · 24시간 빵(건)·식빵·모닝롤·건포도롤·올리브치아바타·단팥빵·연유크림샌드빵·슈크림빵·소보루·메밀빵·찰떡빵·치즈브레드)은 평소엔 다음 날 조절하니까, 남은 비율 30% 이상이거나 거의 품절(1% 이하)일 때만 추천에 넣어요</p>'}
 /* ---------- 원형(도넛) 그래프 ---------- */
-const DPAL=['#e0664f','#6f9650','#2b6cb0','#e09a2f','#d26a8a','#8a6ad0','#3aa98a','#b5542f','#5b8fd0','#a0a04a','#8a7a66','#c0c0c0'];
+const DPAL=['#c8ff2e','#2fd2ff','#ff6b3d','#b48cff','#ffd23f','#3cf0a8','#ff4f8b','#7d93ff','#9fb0c0','#e8e4dc','#5c6670','#3a4148'];
 function donut(items,{size=210,title='',center=''}={}){const tot=items.reduce((a,x)=>a+Math.max(0,x.v),0);if(!tot)return '';
   const R=size/2,r=R*.46,cx=R,cy=R;let a0=-Math.PI/2,paths='',labs='';
   items.forEach((x,i)=>{const f=Math.max(0,x.v)/tot;if(f<=0)return;const a1=a0+f*Math.PI*2,lg=f>.5?1:0,c=x.c||DPAL[i%DPAL.length];
@@ -1593,13 +2032,13 @@ function cutHtml(list,limit=CUT.top){const top=list.slice(0,limit);
   const lv=u=>u>=15?['높음','#d4503a']:u>=8?['중간','#e09a2f']:['낮음','#8a9a5b'];
   const tag=x=>x.action==='감산'?'<span class="ug" style="background:#e09a2f">감산 추천</span>':'<span class="ug" style="background:#c0392b">컷오프 추천</span>';
   return `<p style="font-size:14px">${CUT.minRate}% 이상 남는 상품 중 <b>위급한 순서 ${top.length}개</b>예요. 위급도 = 남은 비율 × 남은 금액.<br><b style="color:#c0392b">컷오프 추천</b> = 판매도 적고 많이 남는 상품 · <b style="color:#e09a2f">감산 추천</b> = 판매 상위권(파트 안 상위 20%, 최소 10위까지)이라 없애기보다 수량을 줄일 상품.</p><ol class="cutl">`+
-  top.map((x,i)=>{const [l,c]=lv(x.urgency);return `<li><span class="cr">${i+1}</span><div><b>${esc(x.name)}</b>${newBadge(x)} ${tag(x)} <span class="ug" style="background:${c}">위급 ${l}</span>${is24h(x)?' <span class="ug" style="background:#8a7a66">24시간 빵 · 남은 비율 30% 넘음</span>':''}<br><span class="cs">하루 ${x.per_day_made}개 만들어 <b>${(x.active_days?(x.sold/x.active_days):0).toFixed(1)}개</b> 팔림 · 파트 판매 ${x.sold_rank||'-'}위 · 남은 비율 <b class="dn">${x.left_rate}%</b> · 4주 남은 금액 <b>${esc(won(x.left_amt))}</b> · 판매 추세 ${trendH(x.trend)}</span>${x.action==='감산'?`<br><span class="cs">👉 하루 약 <b>${Math.max(1,Math.round(x.per_day_left||0))}개</b> 줄여 보세요 (남는 만큼)</span>`:''}${relNote(x)}</div></li>`}).join('')+'</ol>'+
+  top.map((x,i)=>{const [l,c]=lv(x.urgency);return `<li><span class="cr">${i+1}</span><div><b>${esc(x.name)}</b>${newBadge(x)} ${tag(x)} <span class="ug" style="background:${c}">위급 ${l}</span>${is24h(x)?' <span class="ug" style="background:#8a7a66">24시간 빵 · 남은 비율 30% 넘음</span>':''}<br><span class="cs">하루 ${x.per_day_made}개 만들어 <b>${(x.active_days?(x.sold/x.active_days):0).toFixed(1)}개</b> 팔림 · 파트 판매 ${x.sold_rank||'-'}위 · 남은 비율 <b class="dn">${x.left_rate}%</b> · 4주 남은 금액 <b>${esc(won(x.left_amt))}</b> · 판매 추세 ${trendH(x.trend)}</span>${x.action==='감산'?`<br><span class="cs">→ 하루 약 <b>${Math.max(1,Math.round(x.per_day_left||0))}개</b> 줄여 보세요 (남는 만큼)</span>`:''}${relNote(x)}</div></li>`}).join('')+'</ol>'+
   (list.length>limit?`<p style="font-size:13px;margin:4px 0 2px"><b>다음 후보</b> · ${list.slice(limit,limit+5).map((x,k)=>`${limit+k+1}. ${esc(x.name)}${x.is_new?' <span class="nb">신규</span>':''} <span style="color:${x.action==='감산'?'#e09a2f':'#c0392b'}">${x.action}</span> (남은 ${x.left_rate}%)`).join(' · ')}</p>`:'')+(list.length>limit+5?`<details style="font-size:13px;color:var(--sub)"><summary>그 밖의 후보 ${list.length-limit-5}개 더 보기</summary>${list.slice(limit+5,limit+15).map(x=>esc(x.name)+(x.is_new?' [신규]':'')+` (${x.action} · 남은 ${x.left_rate}%, ${won(x.left_amt)})`).join(', ')}</details>`:'')+
   '<p style="font-size:12px;color:var(--sub);margin-top:6px">하루 생산 = (판매+남음)÷판매·로스가 있던 날 수(추정). 남음 = 폐기·기부(간식·기타 재베이킹 제외). 신상품도 실적이 안 좋으면 넣고 <b>신규</b>·출시일을 같이 적어요.</p>'}
 function upHtml(r,limit=CUT.top){const all=[...r.up.map(x=>({...x,why:'up'})),...r.soldout.map(x=>({...x,why:'so'}))];if(!all.length)return '<p>지금은 증산할 상품이 없어요. (기타까지 합쳐 거의 안 남으면서 판매가 늘거나, 4주 동안 하나도 안 남은 인기 상품이 없어요)</p>';
   const top=all.slice(0,limit),plus=x=>Math.max(1,Math.round((x.per_day_sold||0)*.1));
   return `<p style="font-size:14px">폐기·기부에 <b>기타(남아서 재생산)</b>까지 합쳐도 거의 안 남는 상품이에요. <b>판매가 늘고 있는 상품</b>과 <b>4주 동안 하나도 안 남은 인기 상품</b>을 모았어요. 마감 전에 품절됐을 수 있어요.</p><ol class="cutl upl">`+
-  top.map((x,i)=>`<li><span class="cr">${i+1}</span><div><b>${esc(x.name)}</b>${newBadge(x)} <span class="ug" style="background:#2b6cb0">증산 추천</span>${is24h(x)?' <span class="ug" style="background:#8a7a66">24시간 빵 · 거의 품절</span>':''} ${x.why==='so'?'<span class="ug" style="background:#5b8fd0">4주 남은 0개</span>':''}<br><span class="cs">하루 ${x.per_day_made}개 만들어 <b>${x.per_day_sold}개</b> 팔림 · 파트 판매 ${x.sold_rank||'-'}위 · 남은 비율(기타 포함) <b class="up">${x.remain_rate??0}%</b> · 판매 추세 ${trendH(x.trend)}${x.yoy!=null?` · 전년 대비 ${trendH(x.yoy)}`:''}</span><br><span class="cs">👉 하루 약 <b>${plus(x)}개</b> 늘려 보세요 (하루 판매의 10%)</span>${relNote(x)}</div></li>`).join('')+'</ol>'+
+  top.map((x,i)=>`<li><span class="cr">${i+1}</span><div><b>${esc(x.name)}</b>${newBadge(x)} <span class="ug" style="background:#2b6cb0">증산 추천</span>${is24h(x)?' <span class="ug" style="background:#8a7a66">24시간 빵 · 거의 품절</span>':''} ${x.why==='so'?'<span class="ug" style="background:#5b8fd0">4주 남은 0개</span>':''}<br><span class="cs">하루 ${x.per_day_made}개 만들어 <b>${x.per_day_sold}개</b> 팔림 · 파트 판매 ${x.sold_rank||'-'}위 · 남은 비율(기타 포함) <b class="up">${x.remain_rate??0}%</b> · 판매 추세 ${trendH(x.trend)}${x.yoy!=null?` · 전년 대비 ${trendH(x.yoy)}`:''}</span><br><span class="cs">→ 하루 약 <b>${plus(x)}개</b> 늘려 보세요 (하루 판매의 10%)</span>${relNote(x)}</div></li>`).join('')+'</ol>'+
   (all.length>limit?`<p style="font-size:13px;margin:4px 0 2px"><b>다음 후보</b> · ${all.slice(limit,limit+5).map((x,k)=>`${limit+k+1}. ${esc(x.name)}${x.is_new?' <span class="nb">신규</span>':''} (하루 ${x.per_day_sold}개)`).join(' · ')}</p>`:'')}
 function seasonNote(list){return list.length?`<details style="font-size:13px;color:var(--sub);margin-top:6px"><summary>시즌 상품이라 뺀 ${list.length}개 보기</summary>${list.map(x=>esc(x.name)+` (남은 ${x.left_rate}%)`).join(', ')}</details>`:''}
 function localProd(kind,Ls,pl){
@@ -1708,7 +2147,7 @@ function progReport(asOf=S_END){
   const d0=`${y}-${mm}-01`,d1=asOf,head=`${m}월 진행 점검`;
   const sch=reportSchedule(y,m);const rep=new Set((PG&&PG.month===`${y}-${mm}`?PG.weekly:[]).map(x=>+x.report_date.slice(8)));
   const nxt=sch.find(x=>x.day>d&&!rep.has(x.day));
-  const chips='<div class="chk"><span class="cklab">보고 일정</span>'+sch.map(x=>{const st=rep.has(x.day)?'done':x.day<=d?'past':'';return `<span class="ck ${st}${nxt===x?' now':''}">${rep.has(x.day)?'✔ ':''}${m}/${x.day}(${x.end?'월말':'수'})</span>`}).join('')+(nxt?`<span class="dday">다음 보고 ${m}/${nxt.day}${nxt.end?' 월말':'(수)'} · D-${nxt.day-d}</span>`:'<span class="dday">이번 달 보고 끝!</span>')+'</div><p class="s" style="margin:-4px 0 8px">매주 수요일 보고 · 월말이 낀 주는 수요일 보고 없이 월말에 한 번 보고</p>';
+  const chips='<div class="chk"><span class="cklab">보고 일정</span>'+sch.map(x=>{const st=rep.has(x.day)?'done':x.day<=d?'past':'';return `<span class="ck ${st}${nxt===x?' now':''}">${rep.has(x.day)?'✓ ':''}${m}/${x.day}(${x.end?'월말':'수'})</span>`}).join('')+(nxt?`<span class="dday">다음 보고 ${m}/${nxt.day}${nxt.end?' 월말':'(수)'} · D-${nxt.day-d}</span>`:'<span class="dday">이번 달 보고 끝!</span>')+'</div><p class="s" style="margin:-4px 0 8px">매주 수요일 보고 · 월말이 낀 주는 수요일 보고 없이 월말에 한 번 보고</p>';
   if(d<3)return `<div class="prog"><p class="pt">${esc(head)}</p>${chips}<div class="empty">${ICON.coin}<b>아직 데이터가 없어요!</b><span>월초라 ${m}월 데이터가 ${d}일치뿐이에요. 첫 수요일 보고 때 다시 눌러주세요.</span></div></div>`;
   const S=T.sales_daily({group:'L',date_from:d0,date_to:d1}),t=S.total;
   const lyFull=T.sales_daily({group:'month',date_from:`${y-1}-${mm}-01`,date_to:`${y-1}-${mm}-${last}`}).total.amt;// 전년 그달 전체
@@ -1852,7 +2291,7 @@ function qbRun(k){const P=partOf(QB.part),Ls=P[2],pl=Ls?P[1]:'',xf=Ls?{Ls}:{};co
    case 's_lost':{const it=ss({group:'product',limit:600}).items.filter(x=>!x.amt&&x.prev_amt>0).sort((a,b)=>b.prev_amt-a.prev_amt).slice(0,12);h=it.length?prodTable(it,[['상품',x=>esc(x.key)],['전년 매출',x=>esc(won(x.prev_amt)),1],['전년 수량',x=>(x.prev_q||0).toLocaleString()+'개',1]])+note('전년 같은 기간엔 팔렸는데 올해 같은 기간엔 판매가 없는 상품 (시즌 상품 포함)'):'<p>해당 상품이 없어요.</p>';break}
    case 's_price':{const it=ss({group:'product',limit:400}).items.filter(x=>x.q>=10).map(x=>({...x,pr:Math.round(x.amt/x.q),ppr:x.prev_q?Math.round(x.prev_amt/x.prev_q):null})).sort((a,b)=>b.amt-a.amt).slice(0,15);h=prodTable(it,[['상품',x=>esc(x.key)],['1개당',x=>x.pr.toLocaleString()+'원',1],['전년 1개당',x=>x.ppr?x.ppr.toLocaleString()+'원':'-',1],['판매',x=>x.q.toLocaleString()+'개',1]])+note('매출 많은 상품 15개 · 1개당 = 매출÷판매 개수(할인 포함, 부가세 제외)');break}
    case 's_best':case 't_best':{if(d0&&d0===d1){h='<p>기간을 하루보다 길게 골라 주세요.</p>';break}const dd=ss({group:'day'}).items.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt);const row=x=>`<tr><td>${x.key.slice(5).replace('-','/')} (${wdOf(x.key)})</td><td class="n">${esc(won(x.amt))}</td><td class="n">${yoyH(x.amt,x.prev_amt)}</td></tr>`;
-     h=`<h4 class="shh">👍 매출 좋은 날 TOP 5</h4><div class="tw"><table><tr><th>날짜</th><th class="n">매출</th><th class="n">전년 같은 요일 대비</th></tr>${dd.slice(0,5).map(row).join('')}</table></div><h4 class="shh">👎 매출 안 좋은 날 TOP 5</h4><div class="tw"><table><tr><th>날짜</th><th class="n">매출</th><th class="n">전년 같은 요일 대비</th></tr>${dd.slice(-5).reverse().map(row).join('')}</table></div>`;break}
+     h=`<h4 class="shh">매출 좋은 날 TOP 5</h4><div class="tw"><table><tr><th>날짜</th><th class="n">매출</th><th class="n">전년 같은 요일 대비</th></tr>${dd.slice(0,5).map(row).join('')}</table></div><h4 class="shh"> 매출 안 좋은 날 TOP 5</h4><div class="tw"><table><tr><th>날짜</th><th class="n">매출</th><th class="n">전년 같은 요일 대비</th></tr>${dd.slice(-5).reverse().map(row).join('')}</table></div>`;break}
    case 'l_month':{const mo=lq({group:'month'}).items;h=prodTable(mo,[['월',x=>(+x.key.slice(5))+'월'],['로스',x=>esc(won(x.loss_amt)),1],['로스율',x=>`<b>${x.loss_rate_vs_sales??'-'}%</b>`,1],['전년 로스율',x=>(x.prev_loss_rate_vs_sales??'-')+'%',1],['전년 대비',x=>lyH(x.loss_amt,x.prev_loss_amt),1]])+note('로스율 = 로스÷매출 · 간식·기타 제외');break}
    case 'l_inc':case 'l_dec':{const it=lq({group:'product',limit:600}).items.map(x=>({...x,dl:x.loss_amt-(x.prev_loss_amt||0)})).filter(x=>k==='l_inc'?x.dl>0:x.dl<0&&x.loss_amt>0).sort((a,b)=>k==='l_inc'?b.dl-a.dl:a.dl-b.dl).slice(0,10);
      h=it.length?prodTable(it,[['상품',x=>esc(x.key)],['로스',x=>esc(won(x.loss_amt)),1],['전년 로스',x=>esc(won(x.prev_loss_amt||0)),1],['증감',x=>`<b class="${x.dl>0?'dn':'up'}">${esc(dWon(x.dl))}</b>`,1]])+note('로스 금액 '+(k==='l_inc'?'증가':'감소')+' 순 · 간식·기타 제외'):'<p>해당 상품이 없어요.</p>';break}
@@ -2003,14 +2442,12 @@ initBuilder();
 /* ---------- 다크 모드 · 캐롤 · 눈 ---------- */
 (function(){
   const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v==='1'}catch(e){return d}},ss=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
-  let dark=ls('ib_dark',false),snow=true,music=ls('ib_sound',true),sfx=music;
-  const IC={music:'<svg viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13" fill="none"/><circle cx="6.5" cy="18" r="2.6" fill="#e0664f"/><circle cx="17.5" cy="16" r="2.6" fill="#e0664f"/></svg>',
-   dark:'<svg viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="#f6dc9a"/><path d="M17 3v3M15.5 4.5h3"/></svg>',
-   snow:'<svg viewBox="0 0 24 24" fill="none" stroke="#5b8fb3" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>'};
+  let dark=false,snow=false,music=ls('ib_sound',true),sfx=music;
+  const IC={music:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M15.5 9c1 .8 1.5 1.8 1.5 3s-.5 2.2-1.5 3M18 6.5c1.8 1.5 2.7 3.3 2.7 5.5S19.8 16 18 17.5"/></svg>',dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg>',snow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>'};
   const bar=document.createElement('div');bar.className='sndbar';
-  bar.innerHTML=`<div class="zrow"><button type="button" id="bZin" class="zb" aria-label="확대">＋</button><button type="button" id="bZout" class="zb" aria-label="축소">－</button></div><div class="prow"><button type="button" id="bMusic" class="pill">🔊 소리 <em></em></button><button type="button" id="bDark" class="pill">🌙 다크 <em></em></button></div>`;
+  bar.innerHTML=`<div class="zrow"><button type="button" id="bZin" class="zb" aria-label="확대">＋</button><button type="button" id="bZout" class="zb" aria-label="축소">－</button></div><div class="prow"><button type="button" id="bMusic" class="pill"><span class="pl-l">SOUND</span> 소리 <em></em></button><button type="button" id="bDark" class="pill">다크 <em></em></button></div>`;
   document.body.appendChild(bar);
-  const apply=()=>{document.documentElement.classList.toggle('dark',dark);document.documentElement.classList.toggle('nosnow',!snow);
+  const apply=()=>{document.documentElement.classList.remove('dark');document.documentElement.classList.add('tech');document.documentElement.classList.toggle('nosnow',!snow);
     const set=(id,on)=>{const b=document.getElementById(id);b.classList.toggle('on',on);b.classList.toggle('off',!on);b.setAttribute('aria-pressed',on);const e=b.querySelector('em');if(e)e.textContent=on?'ON':'OFF'};set('bMusic',music);set('bDark',dark)};
   /* 저작권 없는 전통 캐롤 (스케쥴표와 다른 곡): 고요한 밤, 소나무야, 기쁘다 구주 오셨네 */
   const S=(str,bpm)=>({bpm,notes:str.trim().split(/\s+/).map(t=>{const a=t.split(':');return[a[0],+a[1]]})});
