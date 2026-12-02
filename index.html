@@ -871,13 +871,12 @@ html.dark .dpbtn{background:#3a2e22;color:#f3e6d3;border-color:#a8743a}html.dark
     <p class="dpl">이촌봇 데이터는 <b>Claude 채팅</b>에서 바꿔요. 이 화면에서 직접 올리지는 않아요. 아래 파일을 이촌봇을 만든 Claude 대화에 올리고 <b>"이촌봇 업데이트해줘"</b>라고 보내면, 반영한 뒤 이 링크(비밀번호 그대로)에 올라가요.</p>
     <h4>매주 수요일</h4>
     <ol>
-      <li><b>다차원분석 엑셀 — 일자별·상품별 매출</b><br><span>기간: 26년 1/1 ~ 어제 (전년 같은 기간 비교 포함) · 상품·중분류·대분류·수량·금액이 나오게</span><br><em>→ 매출 · 점유비 · 생산 · 이번달 요약</em></li>
-      <li><b>다차원분석 엑셀 — 시간대별 매출</b> (선택)<br><span>상품×시간대 · 시간대별 판매를 갱신할 때만</span><br><em>→ 시간대 · 피크 질문</em></li>
+      <li><b>다차원분석 엑셀 — 일자·상품·시간대 매출</b><br><span>기간: 26년 1/1 ~ 어제 (전년 같은 기간 비교 포함) · 일자·상품·중분류·대분류·시간대·수량·금액을 한 번에 다 긁어서</span><br><em>→ 매출 · 점유비 · 생산 · 시간대/피크 · 이번달 요약</em></li>
       <li><b>판매로스 엑셀</b><br><span>기간: 26년 1/1 ~ 어제 · 일자·상품·유형(폐기·기부·간식·기타·고객증정 등)·수량·금액</span><br><em>→ 로스 · 컷오프/감산/증산 추천</em></li>
       <li><b>월 마감 예상 시트의 노란 칸 숫자</b> (복사·붙여넣기로 충분)<br><span>매출 목표/실적, 본사출하·식유통·직사입·주류, 출하마진, 인건비, 제조기사·제조지원, 소모품, 점포이익 예상</span><br><em>→ 이번달 진행 점검 · 원가율 진행</em></li>
     </ol>
     <h4>월말 (마감 후)</h4>
-    <ol start="5">
+    <ol start="4">
       <li><b>월 마감표 (점장 기입본)</b><br><em>→ 손익종합 · 월 마감표 · 원가/인건비/소모품비/점포이익 탭의 그 달</em></li>
       <li><b>정식 월 손익 엑셀</b> (본사에서 나오면)<br><span>세부 항목(통신비·수선비 등)과 본부경비 이하를 정식 숫자로 바꿔요</span></li>
     </ol>
@@ -2146,7 +2145,7 @@ try{decorate()}catch(e){}
 <script>
 (function(){const b=document.getElementById('dpBtn'),d=document.getElementById('dpBody');if(!b||!d)return;
   b.addEventListener('click',()=>{const o=d.hidden;d.hidden=!o;b.setAttribute('aria-expanded',o);b.querySelector('i').textContent=o?'▲':'▼';if(o)setTimeout(()=>{try{d.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},50)});
-  const c=document.getElementById('dpCopy');if(c)c.addEventListener('click',async()=>{const t='이촌봇 업데이트해줘. 첨부: 다차원분석(일자별 매출), 판매로스, 월 마감 예상 노란칸 숫자. 기간 26년 1/1~어제.';try{await navigator.clipboard.writeText(t);c.textContent='복사됐어요 ✓'}catch(e){c.textContent=t}setTimeout(()=>{c.textContent='Claude에 보낼 문장 복사'},2500)});
+  const c=document.getElementById('dpCopy');if(c)c.addEventListener('click',async()=>{const t='이촌봇 업데이트해줘. 첨부: 다차원분석(일자·상품·시간대), 판매로스, 월 마감 예상 노란칸 숫자. 기간 26년 1/1~어제.';try{await navigator.clipboard.writeText(t);c.textContent='복사됐어요 ✓'}catch(e){c.textContent=t}setTimeout(()=>{c.textContent='Claude에 보낼 문장 복사'},2500)});
 })();
 </script>
 <script src="inapp.js"></script>
