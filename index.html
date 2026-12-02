@@ -2401,8 +2401,11 @@ function prodCalc({Ls=null,weeks=4,end=P_END}={}){
     active_days:o.ad.size,per_day_made:o.ad.size?+((o.sq+o.lq)/o.ad.size).toFixed(1):0,disposed_rate:(o.sq+o.lq)?+(o.dq/(o.sq+o.lq)*100).toFixed(1):null,days:o.days.size,per_day_sold:o.days.size?+(o.sq/o.days.size).toFixed(1):0,per_day_left:o.days.size?+(o.lq/o.days.size).toFixed(1):0,wd:o.wd}});
   const gone=[...m.values()].filter(o=>o.pq>=10&&(!o.ls||o.ls<=shiftD(end,-7))).map(o=>({name:o.name,L:o.L,M:o.M,last_sale:o.ls||null,prev4w_sold:o.pq,sold:o.sq})).sort((a,b)=>b.prev4w_sold-a.prev4w_sold);
   return{range:[d0,d1],prev:[q0,q1],yoy:[y0,y1],items,gone}}
-function prodLists(Ls){const r=prodCalc({Ls});const it=r.items.filter(x=>!x.stopped);/* 24시간 빵은 정도가 심할 때만 추천에 넣음 *//* 최근 1주 판매 없음 = 이미 컷오프된 상품은 추천에서 뺌 */
-  const down=it.filter(x=>x.left>=5&&x.left_rate>=(isSlow(x)?30:15)).sort((a,b)=>b.left_amt-a.left_amt);
+function prodLists(Ls){const r=prodCalc({Ls});const it=r.items.filter(x=>!x.stopped);
+  /* 여러날 판매(케익)는 한 번 폐기가 몰리면 4주 숫자가 튀어서 최근 12주(약 3개월)로 판단 */
+  {const r12=new Map(prodCalc({Ls,weeks:12}).items.map(x=>[x.name,x]));for(const x of it)if(isMulti(x)){const z=r12.get(x.name);x.lr12=z?z.left_rate:null;x.left12=z?z.left:0}}
+  const slowRate=x=>isMulti(x)?(x.lr12??0):x.left_rate,slowLeft=x=>isMulti(x)?(x.left12||0):x.left;/* 24시간 빵은 정도가 심할 때만 추천에 넣음 *//* 최근 1주 판매 없음 = 이미 컷오프된 상품은 추천에서 뺌 */
+  const down=it.filter(x=>slowLeft(x)>=5&&slowRate(x)>=(isSlow(x)?30:15)).sort((a,b)=>b.left_amt-a.left_amt);
   /* 증산: 폐기·기부뿐 아니라 '기타'(남아서 재생산)까지 합쳐도 거의 안 남는 상품만 */
   const up=it.filter(x=>x.sold>=20&&(x.remain_rate??100)<=(isSlow(x)?1:3)&&(!isSlow(x)||(x.trend??0)>=30||(x.yoy??0)>=30)&&((x.trend??0)>=10||(x.yoy??0)>=10)).sort((a,b)=>(b.trend??b.yoy??0)-(a.trend??a.yoy??0));
   const soldout=it.filter(x=>x.sold>=40&&x.left===0&&x.etc===0&&!up.includes(x)).sort((a,b)=>b.sold-a.sold);
@@ -2410,7 +2413,7 @@ function prodLists(Ls){const r=prodCalc({Ls});const it=r.items.filter(x=>!x.stop
   const partOfL=L=>{const p=PARTS.slice(1).find(p=>p[2].includes(L));return p?p[0]:'etc'};const G=new Map();
   for(const x of it){if(!(x.sold>0))continue;const k=partOfL(x.L);if(!G.has(k))G.set(k,[]);G.get(k).push(x)}
   for(const L of G.values()){L.sort((a,b)=>b.sold-a.sold);const n=Math.max(CUT.topMin,Math.ceil(L.length*CUT.topPct));L.forEach((x,i)=>{x.sold_rank=i+1;x.top_n=n})}/* 판매 순위는 항상 '파트 안' 기준 */
-  const bad=x=>x.left>=CUT.minLeft&&x.left_rate>=(isSlow(x)?CUT.h24Rate:CUT.minRate);
+  const bad=x=>slowLeft(x)>=CUT.minLeft&&slowRate(x)>=(isSlow(x)?CUT.h24Rate:CUT.minRate);
   const cutSeason=it.filter(x=>isSeason(x.name)&&bad(x));
   const cut=it.filter(x=>!isSeason(x.name)&&bad(x)).map(x=>({...x,urgency:+cutScore(x).toFixed(2),action:x.sold_rank&&x.sold_rank<=x.top_n?'감산':'컷오프'})).sort((a,b)=>b.urgency-a.urgency);
   return{...r,down,up,soldout,cut,cutSeason}}
@@ -2433,7 +2436,7 @@ function cutHtml(list,limit=CUT.top){const top=list.slice(0,limit);
   const lv=u=>u>=15?['높음','#d4503a']:u>=8?['중간','#e09a2f']:['낮음','#8a9a5b'];
   const tag=x=>x.action==='감산'?'<span class="ug" style="background:#e09a2f">감산 추천</span>':'<span class="ug" style="background:#c0392b">컷오프 추천</span>';
   return `<p style="font-size:14px">${CUT.minRate}% 이상 남는 상품 중 <b>위급한 순서 ${top.length}개</b>예요. 위급도 = 남은 비율 × 남은 금액.<br><b style="color:#c0392b">컷오프 추천</b> = 판매도 적고 많이 남는 상품 · <b style="color:#e09a2f">감산 추천</b> = 판매 상위권(파트 안 상위 20%, 최소 10위까지)이라 없애기보다 수량을 줄일 상품.</p><ol class="cutl">`+
-  top.map((x,i)=>{const [l,c]=lv(x.urgency);return `<li><span class="cr">${i+1}</span><div><b>${esc(x.name)}</b>${newBadge(x)} ${tag(x)} <span class="ug" style="background:${c}">위급 ${l}</span>${isSlow(x)?` <span class="ug" style="background:#8a7a66">${slowTag(x)} · 남은 비율 30% 넘음</span>`:''}<br><span class="cs">하루 ${x.per_day_made}개 만들어 <b>${(x.active_days?(x.sold/x.active_days):0).toFixed(1)}개</b> 팔림 · 파트 판매 ${x.sold_rank||'-'}위 · 남은 비율 <b class="dn">${x.left_rate}%</b> · 4주 남은 금액 <b>${esc(won(x.left_amt))}</b> · 판매 추세 ${trendH(x.trend)}</span>${x.action==='감산'?`<br><span class="cs">→ 하루 약 <b>${Math.max(1,Math.round(x.per_day_left||0))}개</b> 줄여 보세요 (남는 만큼)</span>`:''}${relNote(x)}</div></li>`}).join('')+'</ol>'+
+  top.map((x,i)=>{const [l,c]=lv(x.urgency);return `<li><span class="cr">${i+1}</span><div><b>${esc(x.name)}</b>${newBadge(x)} ${tag(x)} <span class="ug" style="background:${c}">위급 ${l}</span>${isSlow(x)?` <span class="ug" style="background:#8a7a66">${isMulti(x)?`여러날 판매 · 3개월 남은 비율 ${x.lr12}%`:slowTag(x)+' · 남은 비율 30% 넘음'}</span>`:''}<br><span class="cs">하루 ${x.per_day_made}개 만들어 <b>${(x.active_days?(x.sold/x.active_days):0).toFixed(1)}개</b> 팔림 · 파트 판매 ${x.sold_rank||'-'}위 · 남은 비율 <b class="dn">${x.left_rate}%</b> · 4주 남은 금액 <b>${esc(won(x.left_amt))}</b> · 판매 추세 ${trendH(x.trend)}</span>${x.action==='감산'?`<br><span class="cs">→ 하루 약 <b>${Math.max(1,Math.round(x.per_day_left||0))}개</b> 줄여 보세요 (남는 만큼)</span>`:''}${relNote(x)}</div></li>`}).join('')+'</ol>'+
   (list.length>limit?`<p style="font-size:13px;margin:4px 0 2px"><b>다음 후보</b> · ${list.slice(limit,limit+5).map((x,k)=>`${limit+k+1}. ${esc(x.name)}${x.is_new?' <span class="nb">신규</span>':''} <span style="color:${x.action==='감산'?'#e09a2f':'#c0392b'}">${x.action}</span> (남은 ${x.left_rate}%)`).join(' · ')}</p>`:'')+(list.length>limit+5?`<details style="font-size:13px;color:var(--sub)"><summary>그 밖의 후보 ${list.length-limit-5}개 더 보기</summary>${list.slice(limit+5,limit+15).map(x=>esc(x.name)+(x.is_new?' [신규]':'')+` (${x.action} · 남은 ${x.left_rate}%, ${won(x.left_amt)})`).join(', ')}</details>`:'')+
   '<p style="font-size:12px;color:var(--sub);margin-top:6px">하루 생산 = (판매+남음)÷판매·로스가 있던 날 수(추정). 남음 = 폐기·기부(간식·기타 재베이킹 제외). 신상품도 실적이 안 좋으면 넣고 <b>신규</b>·출시일을 같이 적어요.</p>'}
 function upHtml(r,limit=CUT.top){const all=[...r.up.map(x=>({...x,why:'up'})),...r.soldout.map(x=>({...x,why:'so'}))];if(!all.length)return '<p>지금은 증산할 상품이 없어요. (기타까지 합쳐 거의 안 남으면서 판매가 늘거나, 4주 동안 하나도 안 남은 인기 상품이 없어요)</p>';
