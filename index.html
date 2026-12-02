@@ -802,6 +802,7 @@ html.dark .pbanner{background:#3a2f25!important;color:#f3e9da}html.dark .pbanner
 <section class="view" id="v-labor" hidden>
   <div class="seg" id="kxPer-labor" role="group" aria-label="인건비 기간"></div>
   <div class="seg sub" id="kxSub-labor" role="group" aria-label="인건비 구분"></div>
+  <div id="kxMore-labor"></div>
   <div class="cards"><div class="card wide"><div id="kxMain-labor"></div></div></div>
 </section>
 <section class="view" id="v-supply" hidden>
@@ -1372,7 +1373,10 @@ const KX={cost:['제상품원가','원가'],labor:['인건비','인건비'],supp
 function renderKX(k){if(!PL||!KX[k])return;const ms=PL.months.filter(m=>m.startsWith('2026')),last=+ms[ms.length-1].slice(5),v=KXUI[k];
   const o=[['ytd',`누적 1~${last}월`]];for(let m=last;m>=1;m--)o.push([String(m),`${m}월`]);
   seg($('#kxPer-'+k),o,v,x=>{KXUI[k]=x;renderKX(k)});
-  if(k==='labor'){seg($('#kxSub-labor'),LABS.map(x=>[x[0],x[1]]),LABUI.s,x=>{LABUI.s=x;renderKX('labor')});
+  if(k==='labor'){seg($('#kxSub-labor'),LABS.slice(0,3).map(x=>[x[0],x[1]]),LABUI.s,x=>{LABUI.s=x;renderKX('labor')});
+    {const mo=$('#kxMore-labor'),sub=LABUI.s==='기사'||LABUI.s==='지원';if(LABUI.open==null)LABUI.open=sub;
+     mo.innerHTML=`<div class="plgrp"><span class="pigl">더 보기</span><button type="button" class="sb grp" data-lmo="1" aria-pressed="${!!LABUI.open}">제조 세부 <i>${LABUI.open?'▲':'▼'}</i></button></div>`+(LABUI.open?`<div class="plsub"><span class="pigl">제조 세부</span>${LABS.slice(3).map(x=>`<button type="button" class="sb" data-lsb="${x[0]}" aria-pressed="${x[0]===LABUI.s}">${esc(x[1].replace('└ ',''))}</button>`).join('')}</div>`:'');
+     if(!mo._b&&mo.addEventListener){mo._b=1;mo.addEventListener('click',e=>{if(e.target.closest('[data-lmo]')){LABUI.open=!LABUI.open;renderKX('labor');return}const b=e.target.closest('[data-lsb]');if(b){LABUI.s=b.dataset.lsb;renderKX('labor')}})}}
     const mm=v==='ytd'?['2026-01',ms[ms.length-1]]:[`2026-${v.padStart(2,'0')}`,`2026-${v.padStart(2,'0')}`];$('#kxMain-labor').innerHTML=laborHtml(LABUI.s,mm[0],mm[1]);return}
   $('#kxMain-'+k).innerHTML=localPL((v==='ytd'?`1~${last}월 `:`${v}월 `)+KX[k][0])}
 /* 인건비: 판매(인건비) · 제조(제조기사+제조지원) */
