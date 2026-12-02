@@ -1652,6 +1652,28 @@ html.tech.report .view:not([hidden]) #plOut>.rpt::before,html.tech.report .view:
 html.tech.report.tdark .view:not([hidden]) #plOut>.rpt::before,html.tech.report.tdark .view:not([hidden]) #plOut>.scroll::before{background:linear-gradient(180deg,transparent 0%,rgba(236,232,223,.12) 40%,rgba(236,232,223,.42) 68%,rgba(0,0,0,.7) 72%,rgba(0,0,0,.3) 82%,transparent 100%)}
 html.tech.report .view:not([hidden]) #plOut>.rpt{transform-origin:top center;animation:rFlip .45s cubic-bezier(.25,.8,.25,1) both!important}
 }
+
+.h3n{display:inline-block;font-size:12px;font-weight:400;color:var(--sub);margin-left:6px;letter-spacing:0}
+html.tech .card h3 .h3n{color:var(--sub)!important;font-weight:400!important;text-decoration:none!important}
+
+/* ===== '○○ 데이터를 보고 있어요' 눈에 띄게 ===== */
+.pbanner>span:last-child::before{content:"지금 보는 파트";display:block;font-size:11px;letter-spacing:1.5px;font-family:"Noto Sans KR",sans-serif;opacity:.7;margin-bottom:1px}
+html.tech .pbanner{padding:14px 16px!important;border:1px solid var(--acc)!important;border-left:6px solid var(--acc)!important;border-radius:6px!important;background:linear-gradient(90deg,rgba(200,255,46,.18),rgba(200,255,46,.03) 75%)!important;font-size:16px!important}
+html.tech .pbanner b,html.tech .pbanner *:not(em) b{font-size:26px!important;font-weight:700!important;color:var(--acc)!important;letter-spacing:-.5px}
+html.tech .pbanner .pbi svg{width:34px!important;height:34px!important}html.tech .pbanner .pbi .ic{color:var(--acc)!important}
+html.tech .pbanner>span:last-child::before{color:var(--acc);opacity:.85;font-family:"IBM Plex Mono",monospace}
+html.tech:not(.tdark) .pbanner{border-color:var(--acct)!important;background:linear-gradient(90deg,rgba(160,210,0,.22),rgba(160,210,0,.04) 75%)!important}
+html.tech:not(.tdark) .pbanner b{color:var(--acct)!important}html.tech:not(.tdark) .pbanner .pbi .ic,html.tech:not(.tdark) .pbanner>span:last-child::before{color:var(--acct)!important}
+html.tech.report .pbanner{border:0!important;border-left:6px solid var(--rule)!important;border-radius:0!important;background:var(--surf3)!important}
+html.tech.report .pbanner b{color:var(--ink)!important;font-family:"Noto Serif KR",serif!important;font-weight:900!important}
+html.tech.report .pbanner .pbi .ic,html.tech.report .pbanner>span:last-child::before{color:var(--acc)!important}
+html.tech.report .pbanner>span:last-child::before{font-family:"Noto Serif KR",serif}
+@media (prefers-reduced-motion:no-preference){
+ @keyframes pbIn{0%{transform:translateX(-10px);filter:brightness(1.9)}60%{filter:brightness(1.2)}100%{transform:none;filter:none}}
+ @keyframes pbInR{0%{transform:perspective(800px) rotateX(-40deg);transform-origin:top}100%{transform:none}}
+ html.tech:not(.report) .view:not([hidden]) .pbanner{animation:pbIn .6s cubic-bezier(.2,.8,.2,1) both!important}
+ html.tech.report .view:not([hidden]) .pbanner{animation:pbInR .45s cubic-bezier(.2,.8,.2,1) both!important}
+}
 .lock{position:fixed;inset:0;z-index:9999;background:#0b0d10;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#111418;border:1px solid #262c34;border-radius:3px;padding:28px 22px;max-width:340px;width:100%;text-align:left;font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;color:#ecebe6;
  border-radius:10px}
@@ -1759,8 +1781,8 @@ html.tech.report .view:not([hidden]) #plOut>.rpt{transform-origin:top center;ani
   <div class="seg" id="lossPer" role="group" aria-label="로스 기간"></div>
   <div class="seg sub" id="lossType" role="group" aria-label="로스 유형"></div>
   <div class="cards">
-    <div class="card wide cutcard" id="cutCard" hidden><h3>컷오프·감산 추천</h3><div id="cutBox"></div></div>
-    <div class="card wide cutcard upcard" id="upCard" hidden><h3>증산 추천</h3><div id="upBox"></div></div>
+    <div class="card wide cutcard" id="cutCard" hidden><h3>컷오프·감산 추천 <small class="h3n">폐기·기부 기준이라 유형 버튼과 무관</small></h3><div id="cutBox"></div></div>
+    <div class="card wide cutcard upcard" id="upCard" hidden><h3>증산 추천 <small class="h3n">유형 버튼과 무관</small></h3><div id="upBox"></div></div>
     <div class="card wide"><div id="lossMain"></div></div>
     <div class="card"><h3 id="lossLT">대분류별 로스</h3><p class="s">오른쪽은 전년 대비 (줄면 초록)</p><div id="lossL"></div></div>
     <div class="card"><h3>요일별 로스</h3><p class="s">요일 합계 · 전년 동요일 대비</p><div id="lossWd"></div></div>
@@ -3213,6 +3235,11 @@ try{decorate()}catch(e){}
     w.style.cssText=`left:${(r.left+scrollX)/z}px;top:${(r.top+scrollY)/z}px;width:${r.width/z}px;height:${r.height/z}px;border-radius:${getComputedStyle(b).borderRadius}`;
     const sz=Math.max(r.width,r.height)*2.4/z;d.style.cssText=`left:${(e.clientX-r.left)/z}px;top:${(e.clientY-r.top)/z}px;width:${sz}px;height:${sz}px`;
     w.appendChild(d);document.body.appendChild(w);setTimeout(()=>w.remove(),650)},{passive:true});
+  /* 같은 화면 안에서 파트·기간·유형 버튼을 눌러도 효과 다시 재생 */
+  const replay=el=>{try{(el.getAnimations?el.getAnimations({subtree:true}):[]).forEach(a=>{const it=a.effect&&a.effect.getTiming&&a.effect.getTiming().iterations;if(it===Infinity)return;a.cancel();a.play()})}catch(e){}};
+  document.addEventListener('click',e=>{if(red||!H.classList.contains('tech'))return;const b=e.target.closest('.view .sb,.view .seg button');if(!b)return;const v=b.closest('.view');
+    setTimeout(()=>{v.querySelectorAll('.card,.six,.pbanner,#plOut>.rpt,#plOut>.scroll').forEach(replay);
+      if(b.closest('#lossType')){const c=document.getElementById('lossMain');const card=c&&c.closest('.card');if(card)card.scrollIntoView({behavior:'smooth',block:'start'})}},40)});
   let q=0;const vis=()=>{q=0;document.querySelectorAll('.view:not([hidden]),#mkBox:not([hidden]),#kpis:not([hidden])').forEach(run)};
   const mo=new MutationObserver(ms=>{if(ms.every(m=>m.target&&m.target.dataset&&m.target.dataset.cu))return;if(!q)q=requestAnimationFrame(vis)});
   const go=()=>{mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});vis()};
