@@ -345,6 +345,7 @@ html.dark header .top,html.dark .card,html.dark .panel,html.dark aside.panel,htm
 html.dark #v-sales .card,html.dark #v-loss .card,html.dark #v-pl .card{background:#2a231c!important}
 html.dark .kpi{border-color:#e9d6b8;box-shadow:0 3px 0 rgba(0,0,0,.4)}
 html.dark .kpi:nth-child(1){background:#4a3b1d}html.dark .kpi:nth-child(2){background:#2b3b24}html.dark .kpi:nth-child(3){background:#1f3440}html.dark .kpi:nth-child(4){background:#47262c}
+html.dark:not(.tech) .kpi:nth-child(5){background:#3a2f47}html.dark:not(.tech) .kpi:nth-child(6){background:#21403a}
 html.dark .kpi b,html.dark .rk b,html.dark .psk b{color:#fff6e6}
 html.dark .tabs{background:rgba(20,28,34,.88)}
 html.dark .tab,html.dark .sb,html.dark .chip{background:#352c23;color:#f3e9da;border-color:#e9d6b8;box-shadow:0 3px 0 rgba(0,0,0,.5)}
@@ -1878,7 +1879,7 @@ html.dark:not(.tech) .mbub{background:#2c3a24;color:#f3e9d8;border-color:#8fb870
 
 <section class="view" id="v-sku" hidden>
   <div class="seg part" id="skuPart" role="group" aria-label="파트"></div>
-  <div class="seg" id="skuCk" role="group" aria-label="케익 구분" hidden></div>
+  <div class="seg" id="skuCk" role="group" aria-label="파트 안 구분" hidden></div>
   <div class="seg" id="skuPer" role="group" aria-label="SKU 기간"></div>
   <div class="cards">
     <div class="card wide"><h3 id="skuT">SKU 현황</h3><p class="s" id="skuS"></p><div id="skuKpi"></div></div>
@@ -2314,11 +2315,16 @@ function skuNow(Ls){const D=DS,end=S_END,st=new Date(end);st.setDate(st.getDate(
 function skuMonthly(Ls){const D=DS,days=D.days,q={},ok=i=>(!Ls||Ls.includes(D.p[i][0]))&&(!SKUF||SKUF(D.p[i]));
   for(const r of D.r){if(!ok(r[1])||!(r[3]>0))continue;const m=days[r[0]].slice(0,7);const o=q[m]||(q[m]=new Map());o.set(r[1],(o.get(r[1])||0)+r[2])}
   const c={};for(const m in q)c[m]=new Set([...q[m]].filter(([i,v])=>v>MIS_MAX&&!isOpt(i)).map(([i])=>i));return c}
-let SKUF=null;const SKUCK={jg:['제과','제과기타'],whole:['홀케익','홀케익'],short:['쇼트케익','쇼트케익']};
-function renderSku(){if(!DS)return;const ck=$('#skuCk'),isCk=PART==='cake',k=isCk&&SKUCK[UI.skuCk]?UI.skuCk:'all';
-  if(ck){ck.hidden=!isCk;if(isCk)seg(ck,[['all','케익 전체'],['jg','제과'],['whole','홀케익'],['short','쇼트케익']],k,x=>{UI.skuCk=x;renderSku()})}
-  SKUF=k!=='all'?(p=>p[1]===SKUCK[k][1]):null;
-  try{_renderSku();if(SKUF){const t=$('#skuT');if(t)t.textContent=t.textContent.replace('SKU 현황',SKUCK[k][0]+' SKU 현황')}}finally{SKUF=null}}
+/* 케익 종류: 시즌 → 스퀘어 → 타르트 → 크레이프 → 롤 → 치즈 → 컵디저트 → 슈 → 구움과자 → 초코 → 생크림 순으로 판단 */
+const cakeType=(n,S)=>isSeason(n)?'시즌':/스퀘어/.test(n)?'스퀘어류':/타르트/.test(n)?'타르트류':/크레이프/.test(n)?'크레이프류':/롤/.test(n)?'롤케익류':/치즈/.test(n)?'치즈류':/수플레|그라놀라/.test(n)?'컵디저트류':/슈/.test(n)?'슈류':/스콘|카스티야|카스테라|마들렌|휘낭시에|쿠키|파이|갈레뜨/.test(n)?'구움과자류':/초코|가나슈|티라미|브라우니|쇼콜라|모카/.test(n)?'초코류':/생크림|요거트|딸기|퀸|포레누|체리|과즙/.test(n)?'생크림류':S==='무스'?'무스류':S==='생크림'?'생크림류':S==='냉장제과'?'냉장 디저트':S==='상온제과'?'상온 디저트':'기타';
+let SKUF=null,SKUTY=false;const SKUSP={
+  cake:[['all','케익 전체'],['jg','제과',p=>p[1]==='제과기타'],['whole','홀케익',p=>p[1]==='홀케익'],['short','쇼트케익',p=>p[1]==='쇼트케익']],
+  sand:[['all','샌드 전체'],['sw','샌드',p=>p[1]!=='브런치'],['br','브런치',p=>p[1]==='브런치']]};/* 파트 안에서 나눠 보기 */
+UI.skuSp={};
+function renderSku(){if(!DS)return;const ck=$('#skuCk'),O=SKUSP[PART],k=O&&O.some(o=>o[0]===UI.skuSp[PART])?UI.skuSp[PART]:'all',o=O&&O.find(x=>x[0]===k);
+  if(ck){ck.hidden=!O;if(O)seg(ck,O.map(x=>[x[0],x[1]]),k,x=>{UI.skuSp[PART]=x;renderSku()})}
+  SKUF=o&&o[2]||null;SKUTY=!!SKUF&&PART==='cake';
+  try{_renderSku();if(SKUF){const t=$('#skuT');if(t)t.textContent=t.textContent.replace(/^\S+ SKU 현황/,o[1]+' SKU 현황');const g=$('#skuGT');if(g)g.textContent=o[1]+(SKUTY?' 종류별 SKU':' 중분류별 SKU')}}finally{SKUF=null;SKUTY=false}}
 function _renderSku(){if(!DS)return;const v=UI.sku,[d0,d1]=rangeOf(v);const [pk,pl,Ls]=partOf(PART);
   partBar($('#skuPart'),renderSku);seg($('#skuPer'),perOpts(11),v,x=>{UI.sku=x;renderSku()});
   const R=skuCalc(d0,d1,Ls),sg=x=>(x>0?'+':'')+x,per=v==='ytd'?'1~11월':v==='yday'?'어제':v+'월';
@@ -2331,10 +2337,10 @@ function _renderSku(){if(!DS)return;const v=UI.sku,[d0,d1]=rangeOf(v);const [pk,
    $('#skuM').innerHTML=trendChart({title:'월별 판매 SKU 수',labels:ms.map(m=>+m+'월'),cur:ms.map(m=>mc['2026-'+m]?mc['2026-'+m].size:null),prev:ms.map(m=>mc['2025-'+m]?mc['2025-'+m].size:null),fmt:x=>Math.round(x)+'개'})}
   {const g={A:[0,0],B:[0,0],C:[0,0]};for(const x of R.it){g[x.abc][0]++;g[x.abc][1]+=x.amt}
    $('#skuAbc').innerHTML='<div class="tw"><table><tr><th>등급</th><th class="n">SKU</th><th class="n">비중</th><th class="n">매출</th><th class="n">매출 비중</th></tr>'+['A','B','C'].map(k=>`<tr><td><b>${k}</b></td><td class="n">${g[k][0]}개</td><td class="n">${R.n?(g[k][0]/R.n*100).toFixed(0):0}%</td><td class="n">${esc(won(g[k][1]))}</td><td class="n">${R.tot?(g[k][1]/R.tot*100).toFixed(1):0}%</td></tr>`).join('')+'</table></div>'+`<p class="s">A ${g.A[0]}개가 매출의 80%를 만들어요. C ${g.C[0]}개는 합쳐도 ${R.tot?(g.C[1]/R.tot*100).toFixed(1):0}%예요.</p>`+['A','B','C'].map(k=>{const L2=R.it.filter(x=>x.abc===k);return `<details class="abcd"><summary><b>${k}등급 상품 ${L2.length}개 보기</b></summary><div class="tw"><table><tr><th>#</th><th>상품</th><th class="n">매출</th><th class="n">누적</th></tr>`+L2.map(x=>`<tr><td>${R.it.indexOf(x)+1}</td><td>${esc(x.name)}${isSeason(x.name)?' <span class="pdt h24">시즌</span>':''}</td><td class="n">${esc(won(x.amt))}</td><td class="n">${x.cum.toFixed(1)}%</td></tr>`).join('')+'</table></div></details>'}).join('')}
-  {const gk=Ls?'M':'L',m=new Map();for(const x of R.it){const k=x[gk];const o=m.get(k)||{n:0,amt:0};o.n++;o.amt+=x.amt;m.set(k,o)}
-   const pm=new Map();{const D=DS,lo=d0||'2026-01-01',hi=d1||S_END,py=x=>(+x.slice(0,4)-1)+x.slice(4),plo=py(lo),phi=py(hi),seen=new Set();for(const r of D.r){const d=D.days[r[0]],p=D.p[r[1]];if(Ls&&!Ls.includes(p[0]))continue;if(d<plo||d>phi||!(r[3]>0))continue;const k=gk==='M'?p[1]:p[0];const o=pm.get(k)||{n:0,amt:0};if(!seen.has(r[1])){seen.add(r[1]);o.n++}o.amt+=r[3];pm.set(k,o)}}
-   $('#skuGT').textContent=Ls?`${pl} 중분류별 SKU`:'대분류별 SKU';
-   $('#skuG').innerHTML='<div class="tw"><table><tr><th>'+(Ls?'중분류':'대분류')+'</th><th class="n">SKU</th><th class="n">전년</th><th class="n">SKU당 매출</th><th class="n">전년비</th></tr>'+[...m].sort((a,b)=>b[1].amt-a[1].amt).map(([k,o])=>{const p=pm.get(k),a=o.amt/o.n,pa=p&&p.n?p.amt/p.n:0,d=pa?(a-pa)/pa*100:null;return `<tr><td>${esc(k)}</td><td class="n"><b>${o.n}</b></td><td class="n">${p?p.n:0}</td><td class="n">${esc(won(a))}</td><td class="n"><b class="${d==null?'':d>=0?'up':'dn'}">${d==null?'신규':sg(d.toFixed(1))+'%'}</b></td></tr>`}).join('')+'</table></div>'}
+  {const gk=Ls?'M':'L',PN=SKUTY?new Map(DS.p.map(p=>[p[3],p])):null,kf=SKUTY?(n=>{const p=PN.get(n);return cakeType(n,p?p[2]:'')}):null,m=new Map();for(const x of R.it){const k=kf?kf(x.name):x[gk];const o=m.get(k)||{n:0,amt:0};o.n++;o.amt+=x.amt;m.set(k,o)}
+   const pm=new Map();{const D=DS,lo=d0||'2026-01-01',hi=d1||S_END,py=x=>(+x.slice(0,4)-1)+x.slice(4),plo=py(lo),phi=py(hi),seen=new Set();for(const r of D.r){const d=D.days[r[0]],p=D.p[r[1]];if(Ls&&!Ls.includes(p[0]))continue;if(SKUF&&!SKUF(p))continue;if(d<plo||d>phi||!(r[3]>0)||!skuOK(r[1],plo,phi))continue;const k=kf?kf(p[3]):gk==='M'?p[1]:p[0];const o=pm.get(k)||{n:0,amt:0};if(!seen.has(r[1])){seen.add(r[1]);o.n++}o.amt+=r[3];pm.set(k,o)}}
+   $('#skuGT').textContent=SKUTY?`${pl} 종류별 SKU`:Ls?`${pl} 중분류별 SKU`:'대분류별 SKU';
+   $('#skuG').innerHTML='<div class="tw"><table><tr><th>'+(SKUTY?'종류':Ls?'중분류':'대분류')+'</th><th class="n">SKU</th><th class="n">전년</th><th class="n">SKU당 매출</th><th class="n">전년비</th></tr>'+[...m].sort((a,b)=>b[1].amt-a[1].amt).map(([k,o])=>{const p=pm.get(k),a=o.amt/o.n,pa=p&&p.n?p.amt/p.n:0,d=pa?(a-pa)/pa*100:null;return `<tr><td>${esc(k)}</td><td class="n"><b>${o.n}</b></td><td class="n">${p?p.n:0}</td><td class="n">${esc(won(a))}</td><td class="n"><b class="${d==null?'':d>=0?'up':'dn'}">${d==null?'신규':sg(d.toFixed(1))+'%'}</b></td></tr>`}).join('')+'</table></div>'}
   const lst=(a,f)=>a.length?'<div class="tw"><table>'+a.map(f).join('')+'</table></div>':'<p class="s">없어요.</p>';
   $('#skuNew').innerHTML=lst(R.nw.slice(0,15),x=>`<tr><td>${esc(x.name)}${isSeason(x.name)?' <span class="pdt h24">시즌</span>':''}</td><td class="n">${esc(won(x.amt))}</td></tr>`)+(R.nw.length>15?`<p class="s">외 ${R.nw.length-15}개</p>`:'');
   $('#skuGone').innerHTML=lst(R.gone.slice(0,15),x=>`<tr><td>${esc(x.name)}${isSeason(x.name)?' <span class="pdt h24">시즌</span>':''}</td><td class="n">${esc(won(x.prev))}</td></tr>`)+(R.gone.length>15?`<p class="s">외 ${R.gone.length-15}개</p>`:'');
@@ -2681,7 +2687,7 @@ function prodLists(Ls){const r=prodCalc({Ls});const it=r.items.filter(x=>!x.stop
 const CUT={minRate:10,minLeft:5,top:5,topPct:.2,topMin:10,h24Rate:30};/* 판매 상위권은 컷오프 대신 감산 추천 *//* 위급도 = 남은 비율(%) × 4주 남은 금액(만원) */
 const cutScore=x=>x.left_rate*(x.left_amt/10000)/100;
 /* 시즌 상품: 입시·크리스마스·여름·가정의달·빼빼로·빙수·겨울·봄·하계·복날·발렌타인/화이트(VW)·딸기(B)·가을(A)·summer(s), X-MAS, 福(설) */
-const SEASON_RE=/^\d{2}(입|크|크_사|여|가|빼|빙|겨|봄|하|복|VW|B|A|s)\)|_\d{2}크$|X-MAS|福/;
+const SEASON_RE=/^\d{2}(입|크|크_[^)]*|여|가|빼|빙|겨|봄|하|복|VW|B|A|s)\)|_\d{2}크$|X-MAS|福/;
 const isSeason=n=>SEASON_RE.test(n||'');
 T.production_check=function({part,Ls,weeks=4}={}){const P=part?PARTS.find(x=>x[1].startsWith(part)||x[0]===part):null;const L=Ls||(P?P[2]:null);
   const r=prodLists(L);const sl=x=>{const{wd,...o}=x;return o};
