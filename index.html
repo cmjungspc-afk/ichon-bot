@@ -1591,6 +1591,25 @@ html.tech .view:not([hidden]) .cards>.card:nth-child(6){animation-delay:225ms!im
 html.tech .view:not([hidden]) .cards>.card:nth-child(7){animation-delay:270ms!important}
 html.tech .view:not([hidden]) .cards>.card:nth-child(8){animation-delay:315ms!important}
 }
+
+/* 누른 자리 퍼짐 (화면 위 별도 층이라 버튼이 다시 그려져도 보임) */
+.ripfx{position:absolute;z-index:9998;pointer-events:none;overflow:hidden}
+.ripfx i{position:absolute;display:block;border-radius:50%;transform:translate(-50%,-50%) scale(0)}
+@keyframes ripGo{0%{transform:translate(-50%,-50%) scale(0);opacity:.7}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+html.tech .ripfx i{animation:ripGo .6s cubic-bezier(.2,.7,.3,1) forwards!important}
+html.tech:not(.report) .ripfx i{background:radial-gradient(circle,rgba(200,255,46,.75) 0,rgba(200,255,46,.35) 35%,rgba(200,255,46,0) 70%)}
+html.tech:not(.report):not(.tdark) .ripfx i{background:radial-gradient(circle,rgba(79,110,0,.45) 0,rgba(79,110,0,.2) 35%,rgba(79,110,0,0) 70%)}
+html.tech.report .ripfx i{background:radial-gradient(circle,rgba(140,28,19,.4) 0,rgba(140,28,19,.15) 40%,rgba(140,28,19,0) 70%)}
+html.tech.report.tdark .ripfx i{background:radial-gradient(circle,rgba(224,119,95,.5) 0,rgba(224,119,95,.2) 40%,rgba(224,119,95,0) 70%)}
+@media (prefers-reduced-motion:reduce){.ripfx{display:none}}
+/* 누계 요약 펼칠 때도 빛 스윕 / 종이 넘김 */
+@media (prefers-reduced-motion:no-preference){
+html.tech #mkBox:not([hidden]),html.tech #kpis:not([hidden]){position:relative;overflow:hidden}
+html.tech:not(.report) #mkBox:not([hidden])::after,html.tech:not(.report) #kpis:not([hidden])::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(200,255,46,.13) 48%,rgba(200,255,46,.22) 50%,transparent 62%);animation:tSweep 1s ease-out both!important}
+html.tech:not(.report):not(.tdark) #mkBox:not([hidden])::after,html.tech:not(.report):not(.tdark) #kpis:not([hidden])::after{background:linear-gradient(100deg,transparent 30%,rgba(79,110,0,.10) 48%,rgba(79,110,0,.16) 50%,transparent 62%)}
+html.tech:not(.report) #mkBox:not([hidden])::before,html.tech:not(.report) #kpis:not([hidden])::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--acc);pointer-events:none;z-index:2;animation:tEdge 1.2s ease-out both!important}
+html.tech.report #mkBox:not([hidden]),html.tech.report #kpis:not([hidden]){transform-origin:top center;animation:rFlip .45s cubic-bezier(.25,.8,.25,1) both!important}
+}
 .lock{position:fixed;inset:0;z-index:9999;background:#0b0d10;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#111418;border:1px solid #262c34;border-radius:3px;padding:28px 22px;max-width:340px;width:100%;text-align:left;font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;color:#ecebe6;
  border-radius:10px}
@@ -3147,9 +3166,11 @@ try{decorate()}catch(e){}
     root.querySelectorAll('.lgs .lgc:not([pathLength])').forEach(p=>p.setAttribute('pathLength','1'));
     
     root.querySelectorAll('table').forEach(tb=>{[...tb.querySelectorAll('tr')].slice(0,40).forEach((tr,i)=>tr.style.setProperty('--ri',i))})}
-  document.addEventListener('pointerdown',e=>{if(red||!H.classList.contains('tech'))return;const b=e.target.closest('.tab,.sb,.togb,.dpbtn,.sndbar button');if(!b)return;
-    const r=b.getBoundingClientRect(),d=document.createElement('span');d.className='rip';d.style.left=(e.clientX-r.left)+'px';d.style.top=(e.clientY-r.top)+'px';
-    if(getComputedStyle(b).position==='static')b.style.position='relative';b.style.overflow='hidden';b.appendChild(d);setTimeout(()=>d.remove(),600)},{passive:true});
+  document.addEventListener('pointerdown',e=>{if(red||!H.classList.contains('tech'))return;const b=e.target.closest('.tab,.sb,.togb,.dpbtn,.sndbar button,.thmenu button');if(!b)return;
+    const z=parseFloat(document.body.style.zoom)||1,r=b.getBoundingClientRect(),w=document.createElement('div'),d=document.createElement('i');w.className='ripfx';
+    w.style.cssText=`left:${(r.left+scrollX)/z}px;top:${(r.top+scrollY)/z}px;width:${r.width/z}px;height:${r.height/z}px;border-radius:${getComputedStyle(b).borderRadius}`;
+    const sz=Math.max(r.width,r.height)*2.4/z;d.style.cssText=`left:${(e.clientX-r.left)/z}px;top:${(e.clientY-r.top)/z}px;width:${sz}px;height:${sz}px`;
+    w.appendChild(d);document.body.appendChild(w);setTimeout(()=>w.remove(),650)},{passive:true});
   let q=0;const vis=()=>{q=0;document.querySelectorAll('.view:not([hidden]),#mkBox:not([hidden]),#kpis:not([hidden])').forEach(run)};
   const mo=new MutationObserver(ms=>{if(ms.every(m=>m.target&&m.target.dataset&&m.target.dataset.cu))return;if(!q)q=requestAnimationFrame(vis)});
   const go=()=>{mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});vis()};
