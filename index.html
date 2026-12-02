@@ -1641,6 +1641,17 @@ html.tech.tdark:not(.report) body::after{content:"";position:fixed;left:0;top:0;
 html.tech.tdark:not(.report) .tabs{background:transparent!important}
 html.tech.tdark:not(.report) .card,html.tech.tdark:not(.report) .six,html.tech.tdark:not(.report) header .top,html.tech.tdark:not(.report) .tab:not([aria-pressed=true]),html.tech.tdark:not(.report) .togb:not([aria-expanded=true]){background-color:rgba(17,20,24,.94)!important}
 html.tech.tdark:not(.report) .warn,html.tech.tdark:not(.report) .foot{color:#9aa4ae!important}
+
+/* 월 마감표(.rpt)·손익표(.scroll)에도 빛 스윕 / 종이 펼침 */
+@media (prefers-reduced-motion:no-preference){
+html.tech #plOut>.rpt,html.tech #plOut>.scroll{position:relative;overflow:hidden}
+html.tech:not(.report) .view:not([hidden]) #plOut>.rpt::after,html.tech:not(.report) .view:not([hidden]) #plOut>.scroll::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(100deg,transparent 30%,rgba(200,255,46,.13) 48%,rgba(200,255,46,.22) 50%,transparent 62%);animation:tSweep .9s ease-out both!important}
+html.tech:not(.report):not(.tdark) .view:not([hidden]) #plOut>.rpt::after,html.tech:not(.report):not(.tdark) .view:not([hidden]) #plOut>.scroll::after{background:linear-gradient(100deg,transparent 30%,rgba(79,110,0,.10) 48%,rgba(79,110,0,.16) 50%,transparent 62%)}
+html.tech:not(.report) .view:not([hidden]) #plOut>.rpt::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--acc);pointer-events:none;z-index:3;animation:tEdge 1.2s ease-out both!important}
+html.tech.report .view:not([hidden]) #plOut>.rpt::before,html.tech.report .view:not([hidden]) #plOut>.scroll::before{content:"";position:absolute;left:0;right:0;top:-170px;height:170px;pointer-events:none;z-index:3;background:linear-gradient(180deg,transparent 0%,rgba(255,252,244,.45) 40%,rgba(255,255,255,.9) 68%,rgba(70,45,20,.5) 72%,rgba(70,45,20,.2) 82%,transparent 100%);animation:rCrease .75s cubic-bezier(.3,.6,.3,1) both!important}
+html.tech.report.tdark .view:not([hidden]) #plOut>.rpt::before,html.tech.report.tdark .view:not([hidden]) #plOut>.scroll::before{background:linear-gradient(180deg,transparent 0%,rgba(236,232,223,.12) 40%,rgba(236,232,223,.42) 68%,rgba(0,0,0,.7) 72%,rgba(0,0,0,.3) 82%,transparent 100%)}
+html.tech.report .view:not([hidden]) #plOut>.rpt{transform-origin:top center;animation:rFlip .45s cubic-bezier(.25,.8,.25,1) both!important}
+}
 .lock{position:fixed;inset:0;z-index:9999;background:#0b0d10;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#111418;border:1px solid #262c34;border-radius:3px;padding:28px 22px;max-width:340px;width:100%;text-align:left;font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;color:#ecebe6;
  border-radius:10px}
