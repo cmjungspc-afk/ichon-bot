@@ -1847,7 +1847,6 @@ html.tech.report .sknow{border:0;border-left:6px solid var(--rule);border-radius
     <div class="card"><h3 id="skuGT">중분류별 SKU</h3><p class="s">SKU 수 · SKU당 매출 · 전년 대비</p><div id="skuG"></div></div>
     <div class="card"><h3>새로 생긴 SKU</h3><p class="s">전년 같은 기간엔 없던 상품 · 매출 순</p><div id="skuNew"></div></div>
     <div class="card"><h3>없어진 SKU</h3><p class="s">전년 같은 기간엔 팔렸는데 올해는 0 · 전년 매출 순</p><div id="skuGone"></div></div>
-    <div class="card wide"><h3>매출 적은 SKU (C등급)</h3><p class="s">정리·재배치 검토용 · 시즌 상품 표시 · 하루 평균 판매 수량</p><div id="skuLow"></div></div>
   </div>
 </section>
 <section class="view sheet" id="v-sheet" hidden>
@@ -2291,8 +2290,7 @@ function renderSku(){if(!DS)return;const v=UI.sku,[d0,d1]=rangeOf(v);const [pk,p
   const lst=(a,f)=>a.length?'<div class="tw"><table>'+a.map(f).join('')+'</table></div>':'<p class="s">없어요.</p>';
   $('#skuNew').innerHTML=lst(R.nw.slice(0,15),x=>`<tr><td>${esc(x.name)}${isSeason(x.name)?' <span class="pdt h24">시즌</span>':''}</td><td class="n">${esc(won(x.amt))}</td></tr>`)+(R.nw.length>15?`<p class="s">외 ${R.nw.length-15}개</p>`:'');
   $('#skuGone').innerHTML=lst(R.gone.slice(0,15),x=>`<tr><td>${esc(x.name)}${isSeason(x.name)?' <span class="pdt h24">시즌</span>':''}</td><td class="n">${esc(won(x.prev))}</td></tr>`)+(R.gone.length>15?`<p class="s">외 ${R.gone.length-15}개</p>`:'');
-  {const c=R.it.filter(x=>x.abc==='C').sort((a,b)=>a.amt-b.amt).slice(0,20);
-   $('#skuLow').innerHTML=c.length?'<div class="tw"><table><tr><th>상품</th><th>중분류</th><th class="n">매출</th><th class="n">하루 판매</th><th class="n">판매일</th></tr>'+c.map(x=>`<tr><td>${esc(x.name)}${isSeason(x.name)?' <span class="pdt h24">시즌</span>':''}</td><td>${esc(x.M)}</td><td class="n">${esc(won(x.amt))}</td><td class="n">${x.perDay.toFixed(1)}개</td><td class="n">${x.days}일</td></tr>`).join('')+'</table></div>':'<p class="s">없어요.</p>'}}
+}
 function renderLoss(){if(!LS)return;const v=UI.loss,[d0,d1]=rangeOf(v),t=UI.ltype;const [pk,pl,Ls]=partOf(PART);const xf=Ls?{Ls}:{};
   partBar($('#lossPart'),renderLoss);seg($('#lossPer'),perOpts(11),v,x=>{UI.loss=x;renderLoss()});
   seg($('#lossType'),[['','전체 로스'],['폐기·기부','폐기·기부'],['간식','간식 (직원)'],['고객증정','고객증정']],t,x=>{UI.ltype=x;renderLoss()});
