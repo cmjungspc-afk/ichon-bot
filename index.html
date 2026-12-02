@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=5,user-scalable=yes">
 <title>이촌봇</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0b0d10"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="이촌봇">
-<script id="thm">(function(){var t='tech',d=null,d1=null,d2=null;try{t=localStorage.getItem('ib_theme')||'tech';d=localStorage.getItem('ib_dark2');d1=localStorage.getItem('ib_dark_c');d2=localStorage.getItem('ib_dark_o')}catch(e){}
+<script id="thm">(function(){var t='tech',d=null,d1=null,d2=null;try{t=localStorage.getItem('ib_theme')||'tech';d=localStorage.getItem('ib_dark2');d1=localStorage.getItem('ib_dark_c');d2=localStorage.getItem('ib_dark_r')}catch(e){}
 if(/[?&]reset=1/.test(location.search)){t='tech';d=null;d1=null;d2=null}if(t==='office')t='report';if(['tech','report','cute'].indexOf(t)<0)t='tech';var c=document.documentElement;c.setAttribute('data-theme',t);
-c.className=t==='cute'?(d1==='1'?'dark':''):('tech'+(t==='report'?(' report'+(d2==='1'?' tdark':'')):(d==='0'?'':' tdark')))})();</script>
+c.className=t==='cute'?(d1==='1'?'dark':''):('tech'+(t==='report'?(' report'+(d2==='0'?'':' tdark')):(d==='0'?'':' tdark')))})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -2830,7 +2830,7 @@ initBuilder();
 /* ---------- 다크 모드 · 캐롤 · 눈 ---------- */
 (function(){
   const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v==='1'}catch(e){return d}},ss=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
-  const DK=THEME==='cute'?'ib_dark_c':THEME==='report'?'ib_dark_o':'ib_dark2';let dark=ls(DK,THEME==='tech'),snow=THEME==='cute',music=ls('ib_sound',true),sfx=music;
+  const DK=THEME==='cute'?'ib_dark_c':THEME==='report'?'ib_dark_r':'ib_dark2';let dark=ls(DK,THEME!=='cute'),snow=THEME==='cute',music=ls('ib_sound',true),sfx=music;
   const IC={music:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M15.5 9c1 .8 1.5 1.8 1.5 3s-.5 2.2-1.5 3M18 6.5c1.8 1.5 2.7 3.3 2.7 5.5S19.8 16 18 17.5"/></svg>',dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg>',snow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>'};
   const bar=document.createElement('div');bar.className='sndbar';
   bar.innerHTML=`<div class="zrow"><button type="button" id="bZin" class="zb" aria-label="확대">＋</button><button type="button" id="bZout" class="zb" aria-label="축소">－</button></div><div class="prow"><button type="button" id="bMusic" class="pill">소리 <em></em></button><button type="button" id="bDark" class="pill">다크 <em></em></button></div>`;
