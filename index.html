@@ -717,6 +717,15 @@ html.dark .dpbtn{background:#3a2e22;color:#f3e6d3;border-color:#a8743a}html.dark
 .kmfl .kms{font-size:14px}
 .kmfl em{font-size:14.5px}
 @media(min-width:700px){.kmfl{font-size:16px!important}.kmfl b{font-size:19px}.kmfl .kms,.kmfl em{font-size:16px}}
+
+.dpdrop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:110px;padding:14px;border:3px dashed #e08a3c;border-radius:16px;background:#fff;cursor:pointer;text-align:center;transition:background .15s}
+.dpdrop b{font-family:"Jua",sans-serif;font-weight:400;font-size:19px;color:#b0702a}.dpdrop span{font-size:13px;color:var(--sub)}
+.dpdrop.over{background:#ffe9d1;border-color:#b0702a}
+#dpTxt{width:100%;box-sizing:border-box;margin:10px 0 6px;padding:8px 10px;border-radius:12px;border:2px solid #d9a35c;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+.dpmsg{margin:8px 0;font-size:14px;font-weight:700;color:#3f7d2c}.dpmsg.err{color:#c0392b}
+#dpList .dpf{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;margin:4px 0;border-radius:10px;background:#f1f8e0;border:1.5px solid #a9bf8a;font-size:13.5px}
+#dpList .dpf span{color:var(--sub);white-space:nowrap}
+html.dark .dpdrop,html.dark #dpTxt{background:#2a221a;color:#f3e6d3}html.dark #dpList .dpf{background:#26351f}
 .lock{position:fixed;inset:0;z-index:9999;background:#f3ead9;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#fffaf1;border:3px solid #5b4636;border-radius:22px 18px 24px 17px;box-shadow:3px 4px 0 #5b4636;padding:26px 22px;max-width:340px;width:100%;text-align:center;font-family:"Jua",sans-serif;color:#5b4636}
 .lockm{font-size:44px}.lockc h2{margin:4px 0 8px;font-size:26px}.lockc>*{max-width:100%}.lockc p{width:100%;font-family:"Noto Sans KR",sans-serif;font-size:14px;color:#7a6450;margin:0 0 14px}
@@ -868,7 +877,16 @@ html.dark .dpbtn{background:#3a2e22;color:#f3e6d3;border-color:#a8743a}html.dark
 <div class="dpin">
   <button type="button" class="dpbtn" id="dpBtn" aria-expanded="false">📥 데이터 넣기 <span>매주 수요일 · 점장용</span><i>▼</i></button>
   <div class="dpbody" id="dpBody" hidden>
-    <p class="dpl">이촌봇 데이터는 <b>Claude 채팅</b>에서 바꿔요. 이 화면에서 직접 올리지는 않아요. 아래 파일을 이촌봇을 만든 Claude 대화에 올리고 <b>"이촌봇 업데이트해줘"</b>라고 보내면, 반영한 뒤 이 링크(비밀번호 그대로)에 올라가요.</p>
+    <div class="dpup" id="dpUp">
+      <label class="dpdrop" id="dpDrop" for="dpFile"><b>📂 파일을 여기로 끌어다 놓기</b><span>또는 눌러서 고르기 (엑셀·CSV 여러 개 한 번에 가능)</span></label>
+      <input type="file" id="dpFile" multiple hidden>
+      <textarea id="dpTxt" rows="3" placeholder="월 마감 예상 시트 노란 칸 숫자는 여기에 붙여넣기"></textarea>
+      <button type="button" class="sb mini" id="dpTxtBtn">붙여넣은 숫자 올리기</button>
+      <div id="dpMsg" class="dpmsg"></div>
+      <div id="dpList"></div>
+      <p class="dpl">올린 뒤 Claude 대화에 <b>"이촌봇 업데이트해줘"</b>라고만 보내면, 올라간 파일을 읽어서 반영하고 직원 링크(비밀번호 그대로)에도 올려요.</p>
+    </div>
+    <p class="dpl" id="dpNo" hidden>파일 올리기는 <b>점장 Claude 화면</b>(claude.ai의 이촌봇)에서만 돼요. 직원 링크에서는 올릴 수 없어요.</p>
     <h4>매주 수요일</h4>
     <ol>
       <li><b>다차원분석 엑셀 — 일자·상품·시간대 매출</b><br><span>기간: 26년 1/1 ~ 어제 (전년 같은 기간 비교 포함) · 일자·상품·중분류·대분류·시간대·수량·금액을 한 번에 다 긁어서</span><br><em>→ 매출 · 점유비 · 생산 · 시간대/피크 · 이번달 요약</em></li>
@@ -2145,7 +2163,34 @@ try{decorate()}catch(e){}
 <script>
 (function(){const b=document.getElementById('dpBtn'),d=document.getElementById('dpBody');if(!b||!d)return;
   b.addEventListener('click',()=>{const o=d.hidden;d.hidden=!o;b.setAttribute('aria-expanded',o);b.querySelector('i').textContent=o?'▲':'▼';if(o)setTimeout(()=>{try{d.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},50)});
-  const c=document.getElementById('dpCopy');if(c)c.addEventListener('click',async()=>{const t='이촌봇 업데이트해줘. 첨부: 다차원분석(일자·상품·시간대), 판매로스, 월 마감 예상 노란칸 숫자. 기간 26년 1/1~어제.';try{await navigator.clipboard.writeText(t);c.textContent='복사됐어요 ✓'}catch(e){c.textContent=t}setTimeout(()=>{c.textContent='Claude에 보낼 문장 복사'},2500)});
+  const c=document.getElementById('dpCopy');if(c)c.addEventListener('click',async()=>{const t='이촌봇 업데이트해줘. 데이터 넣기에 다차원분석·판매로스·노란칸 숫자 올렸어.';try{await navigator.clipboard.writeText(t);c.textContent='복사됐어요 ✓'}catch(e){c.textContent=t}setTimeout(()=>{c.textContent='Claude에 보낼 문장 복사'},2500)});
+})();
+</script>
+<script>
+/* 데이터 넣기: 파일 올리기 (점장 Claude 화면 전용, 원본 그대로 base64로 나눠 저장) */
+(function(){const $=id=>document.getElementById(id),up=$('dpUp'),no=$('dpNo');if(!up)return;
+  let A=null;const msg=(t,e)=>{const m=$('dpMsg');m.textContent=t;m.className='dpmsg'+(e?' err':'')};
+  const LS=()=>{try{return JSON.parse(localStorage.getItem('ib_up')||'[]')}catch(e){return[]}},SV=a=>{try{localStorage.setItem('ib_up',JSON.stringify(a.slice(-30)))}catch(e){}};
+  const fmt=n=>n>1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
+  function list(){const a=LS().slice().reverse();$('dpList').innerHTML='';if(!a.length)return;const h=document.createElement('p');h.className='dpl';h.textContent='이 기기에서 올린 파일';$('dpList').appendChild(h);
+    a.slice(0,10).forEach(x=>{const d=document.createElement('div');d.className='dpf';const b=document.createElement('b');b.textContent=x.name;const s=document.createElement('span');s.textContent=fmt(x.size)+' · '+new Date(x.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});d.append(b,s);$('dpList').appendChild(d)})}
+  function off(){up.hidden=true;no.hidden=false}
+  up.hidden=true;
+  (async()=>{try{for(let k=0;k<6&&!(window.claude&&window.claude.use);k++)await new Promise(r=>setTimeout(r,500));if(!window.claude||!claude.use){off();return}A=await claude.use('assets');if(!A){off();return}up.hidden=false;no.hidden=true;list()}catch(e){off()}})();
+  const b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+  async function put(name,size,type,payload){const CH=2800000,id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),n=Math.max(1,Math.ceil(payload.b64.length/CH)||1);
+    for(let i=0;i<n;i++){const o={kind:'ichonbot-upload',id,name,size,type,at:new Date().toISOString(),part:i+1,parts:n};if(payload.text!=null)o.text=payload.text;else o.b64=payload.b64.slice(i*CH,(i+1)*CH);
+      msg(`올리는 중… ${name}${n>1?` (${i+1}/${n})`:''}`);await A.upload(new Blob([JSON.stringify(o)],{type:'application/json'}))}
+    const a=LS();a.push({name,size,at:Date.now()});SV(a)}
+  async function go(files){if(!A){msg('여기서는 올릴 수 없어요.',1);return}let ok=0;
+    for(const f of files){try{if(f.size>40*1048576){msg(f.name+' 은(는) 40MB가 넘어서 못 올려요.',1);continue}const buf=await f.arrayBuffer();await put(f.name,f.size,f.type||'',{b64:b64(buf)});ok++}catch(e){msg('올리기 실패: '+f.name+' — '+(e&&e.message||e),1);return}}
+    if(ok){msg(`✓ ${ok}개 올렸어요. Claude에 "이촌봇 업데이트해줘"라고 보내 주세요.`);list()}}
+  const dz=$('dpDrop');['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
+  ['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));
+  dz.addEventListener('drop',e=>{const f=[...(e.dataTransfer&&e.dataTransfer.files||[])];if(f.length)go(f)});
+  $('dpFile').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)go(f)});
+  $('dpTxtBtn').addEventListener('click',async()=>{const t=$('dpTxt').value.trim();if(!t){msg('붙여넣은 내용이 없어요.',1);return}if(!A){msg('여기서는 올릴 수 없어요.',1);return}
+    try{const nm='노란칸_'+new Date().toLocaleDateString('ko-KR').replace(/\s/g,'')+'.txt';await put(nm,t.length,'text/plain',{text:t,b64:''});$('dpTxt').value='';msg('✓ 붙여넣은 숫자를 올렸어요.');list()}catch(e){msg('올리기 실패 — '+(e&&e.message||e),1)}});
 })();
 </script>
 <script src="inapp.js"></script>
