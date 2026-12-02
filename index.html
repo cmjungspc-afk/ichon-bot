@@ -1270,6 +1270,47 @@ html.tech .six .krow .kpi:first-of-type b,html.tech #kpis .krow .kpi:first-of-ty
 html.tech .togb .ctat::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:3px}
 html.tech .tab[aria-pressed=true],html.tech:not(.tdark) .tab[aria-pressed=true]{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--onacc)!important}
 html.tech .tab[aria-pressed=true] .ic,html.tech:not(.tdark) .tab[aria-pressed=true] .ic{color:var(--onacc)!important}
+
+/* ===== 전체 점검: 우선순위 높은 옛 규칙 덮기 ===== */
+html.tech header h1,html.tech header h1 *{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;background:none!important}
+html.tech .ck.miss,html.tech .ck.past{color:var(--sub)!important}
+html.tech .krow .krl,html.tech .krow.ks .krl,html.tech .krow.kc .krl,html.tech .krow.kb .krl,html.tech .krow.kmf .krl{color:var(--ink)!important}
+html.tech .plcore .pigl,html.tech .plgrp .pigl,html.tech #lossType::before,html.tech #kxSub-labor::before,html.tech #shSel::before{color:var(--sub)!important}
+html.tech .dpdrop b,html.tech .dpbody h4{color:var(--ink)!important}
+/* 소리·다크·확대 버튼 */
+html.tech .sndbar button,html.tech .sndbar button.pill,html.tech .sndbar button.pill.on,html.tech .sndbar button.pill.off,html.tech .sndbar button.zb{background:var(--surf)!important;color:var(--ink)!important;border:1px solid var(--line2)!important;opacity:1!important}
+html.tech .sndbar button.pill{font-size:14px!important;font-weight:600!important;padding:6px 8px 6px 12px!important;gap:8px;display:inline-flex!important;align-items:center}
+html.tech .sndbar button.pill em,html.tech .sndbar button.pill.off em{background:transparent!important;color:var(--sub)!important;border:1px solid var(--line2)!important;border-radius:4px!important;padding:1px 6px!important;font-family:"IBM Plex Mono",monospace!important}
+html.tech .sndbar button.pill.on em{background:var(--acc)!important;color:var(--onacc)!important;border-color:var(--acc)!important}
+html.tech:not(.tdark) .sndbar button.pill.on em{background:var(--acc)!important;color:var(--onacc)!important}
+html.tech .sndbar button:hover{border-color:var(--acc)!important}
+html.tech body{padding-bottom:110px!important}
+/* 앱 설치 버튼 */
+html.tech #instBtn{background:var(--acc)!important;border:0!important;color:var(--onacc)!important;border-radius:8px!important}
+html.tech #instBtn::before{display:none!important}
+html.tech #instBtn .iic{background:transparent!important;color:var(--onacc)!important}
+html.tech #instBtn .it b,html.tech #instBtn:disabled .it b{background:none!important;-webkit-text-fill-color:var(--onacc)!important;color:var(--onacc)!important;font-weight:700!important}
+html.tech #instBtn .it span,html.tech #instBtn .it small{color:var(--onacc)!important;opacity:.75}
+html.tech #instBtn .ia{background:var(--onacc)!important;color:var(--acc)!important}
+/* 눌린·열린 상태 */
+html.tech .togb[aria-expanded="true"]{background:var(--surf3)!important}
+html.tech .plgrp .sb.grp[aria-pressed="true"],html.tech .pmode .sb[aria-pressed="true"],html.tech .ckseg .sb[aria-pressed="true"],html.tech #lossType .sb[aria-pressed="true"],html.tech #shSel .sb[aria-pressed="true"],html.tech #kxSub-labor .sb[aria-pressed="true"],html.tech .plcore .sb[aria-pressed="true"]{background:var(--acc)!important;color:var(--onacc)!important;border-color:var(--acc)!important}
+html.tech .plgrp .sb.grp[aria-pressed="true"] i{color:var(--onacc)!important}
+html.tech .pls tr.pclick:hover td{background:var(--surf3)!important}
+html.tech .rk em .up,html.tech .rk em .dn,html.tech .rk em b.up,html.tech .rk em b.dn{background:transparent!important;border:1px solid currentColor;border-radius:4px}
+html.tech .rk em .up,html.tech .rk em b.up,html.tech .rk em .up b{color:var(--good)!important}html.tech .rk em .dn,html.tech .rk em b.dn,html.tech .rk em .dn b{color:var(--bad)!important}
+html.tech .upcard,html.tech .upl li:first-child{background:var(--surf)!important}
+html.tech .upl li:first-child{background:var(--surf3)!important}
+html.tech .upl .cr,html.tech .upl li:first-child .cr{background:transparent!important;color:var(--cool)!important;border:1px solid var(--cool)!important}
+html.tech .rdate{background:var(--surf2)!important;color:var(--sub)!important}
+html.tech .ans{background:var(--surf)!important}
+html.tech .cutcard h3{background:transparent!important;color:var(--ink)!important}
+html.tech .krow.ks .kpi,html.tech .krow.kl .kpi,html.tech .krow.kc .kpi,html.tech .krow.kb .kpi,html.tech .krow.ksm .kpi,html.tech .krow.kop .kpi,html.tech .krow.kmf .kpi{background:var(--surf2)!important}
+html.tech .six .krow .kpi span,html.tech .kpis.mk .kpi span,html.tech #kpis .kpi span{color:var(--sub)!important}
+html.tech table.pdtb tr.gone td{color:var(--sub)!important}
+html.tech .br .t i,html.tech #v-sales .br .t i{background:var(--acc)!important}
+html.tech:not(.tdark) .br .t i{background:var(--acct)!important}
+html.tech .pdi input,html.tech .pdi input:disabled,html.tech .pwi input:disabled{background:var(--surf2)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
 .lock{position:fixed;inset:0;z-index:9999;background:#0b0d10;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#111418;border:1px solid #262c34;border-radius:3px;padding:28px 22px;max-width:340px;width:100%;text-align:left;font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;color:#ecebe6;
  border-radius:10px}
