@@ -652,12 +652,13 @@ html.dark .lgw{background:#2a231c;border-color:#5a4a3a}html.dark .lgx{fill:#f3e9
 html.dark .pbanner{background:#3a2f25!important;color:#f3e9da}html.dark .pbanner em{color:#c9b59a}
 
 /* 월 말고 고르는 버튼 = 눈에 띄게 */
-#lossType,#shSel,.plcore{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:10px 12px;margin:0 0 12px;border:2.5px solid #d9a35c;border-radius:18px;background:#fff6e6;overflow:visible}
+#lossType,#shSel,#kxSub-labor,.plcore{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:10px 12px;margin:0 0 12px;border:2.5px solid #d9a35c;border-radius:18px;background:#fff6e6;overflow:visible}
 #lossType::before{content:'유형';font-family:"Jua",sans-serif;color:#b0702a;font-size:16px;margin-right:4px;align-self:center}
+#kxSub-labor::before{content:'구분';font-family:"Jua",sans-serif;color:#b0702a;font-size:16px;margin-right:4px;align-self:center}
 #shSel::before{content:'보기';font-family:"Jua",sans-serif;color:#b0702a;font-size:16px;margin-right:4px;align-self:center}
 .plcore .pigl{color:#b0702a!important;font-size:16px!important}
-#lossType .sb,#shSel .sb,.plcore .sb{font-family:"Jua",sans-serif;font-size:16px!important;min-height:42px!important;padding:4px 15px!important;background:#fff!important;border:2.5px solid var(--brown,#5b4636)!important;color:var(--ink)!important;box-shadow:0 3px 0 rgba(58,40,28,.25)!important}
-#lossType .sb[aria-pressed="true"],#shSel .sb[aria-pressed="true"],.plcore .sb[aria-pressed="true"]{background:#e08a3c!important;color:#fff!important;box-shadow:0 2px 0 #5b4636!important;transform:translateY(1px)}
+#lossType .sb,#shSel .sb,#kxSub-labor .sb,.plcore .sb{font-family:"Jua",sans-serif;font-size:16px!important;min-height:42px!important;padding:4px 15px!important;background:#fff!important;border:2.5px solid var(--brown,#5b4636)!important;color:var(--ink)!important;box-shadow:0 3px 0 rgba(58,40,28,.25)!important}
+#lossType .sb[aria-pressed="true"],#shSel .sb[aria-pressed="true"],#kxSub-labor .sb[aria-pressed="true"],.plcore .sb[aria-pressed="true"]{background:#e08a3c!important;color:#fff!important;box-shadow:0 2px 0 #5b4636!important;transform:translateY(1px)}
 .plgrp .sb.grp{font-family:"Jua",sans-serif;font-size:15px!important;min-height:40px!important;border-width:2.5px!important;box-shadow:0 3px 0 rgba(58,40,28,.2)}
 .plgrp .pigl{color:#3f5f2c!important;font-size:16px!important}
 .plsub .sb{font-size:15px!important;min-height:40px!important;border-width:2px!important}
@@ -800,6 +801,7 @@ html.dark .pbanner{background:#3a2f25!important;color:#f3e9da}html.dark .pbanner
 </section>
 <section class="view" id="v-labor" hidden>
   <div class="seg" id="kxPer-labor" role="group" aria-label="인건비 기간"></div>
+  <div class="seg sub" id="kxSub-labor" role="group" aria-label="인건비 구분"></div>
   <div class="cards"><div class="card wide"><div id="kxMain-labor"></div></div></div>
 </section>
 <section class="view" id="v-supply" hidden>
@@ -1370,7 +1372,30 @@ const KX={cost:['제상품원가','원가'],labor:['인건비','인건비'],supp
 function renderKX(k){if(!PL||!KX[k])return;const ms=PL.months.filter(m=>m.startsWith('2026')),last=+ms[ms.length-1].slice(5),v=KXUI[k];
   const o=[['ytd',`누적 1~${last}월`]];for(let m=last;m>=1;m--)o.push([String(m),`${m}월`]);
   seg($('#kxPer-'+k),o,v,x=>{KXUI[k]=x;renderKX(k)});
+  if(k==='labor'){seg($('#kxSub-labor'),LABS.map(x=>[x[0],x[1]]),LABUI.s,x=>{LABUI.s=x;renderKX('labor')});
+    const mm=v==='ytd'?['2026-01',ms[ms.length-1]]:[`2026-${v.padStart(2,'0')}`,`2026-${v.padStart(2,'0')}`];$('#kxMain-labor').innerHTML=laborHtml(LABUI.s,mm[0],mm[1]);return}
   $('#kxMain-'+k).innerHTML=localPL((v==='ytd'?`1~${last}월 `:`${v}월 `)+KX[k][0])}
+/* 인건비: 판매(인건비) · 제조(제조기사+제조지원) */
+const LABS=[['all','전체 (판매+제조)',['인건비','제조기사','제조지원']],['sale','판매 인건비',['인건비']],['mfg','제조 인건비',['제조기사','제조지원']],['기사','└ 제조기사',['제조기사']],['지원','└ 제조지원',['제조지원']]],LABUI={s:'all'};
+function laborHtml(sk,m0,m1){const L=LABS.find(x=>x[0]===sk)||LABS[0],parts=L[2],py=m=>(+m.slice(0,4)-1)+m.slice(4),p0=py(m0),p1=py(m1);
+  const S=(a,b)=>plVal(['순매출액'],a,b),rt=(a,b)=>a==null||!b?null:Math.round(a/b*1000)/10,r1=v=>Math.round(v*10)/10;
+  const cur=plVal(parts,m0,m1),prev=plVal(parts,p0,p1),rc=rt(cur,S(m0,m1)),rp=rt(prev,S(p0,p1)),dp=rc!=null&&rp!=null?r1(rc-rp):null,diff=cur!=null&&prev!=null?cur-prev:null;
+  const gc=v=>v==null?'':plGood('인건비',v),pp=v=>v==null?'-':(v>0?'+':'')+v.toFixed(1)+'%p',one=m0===m1;
+  const per=one?`26년 ${+m0.slice(5)}월`:`26년 ${+m0.slice(5)}~${+m1.slice(5)}월 누적`;
+  if(cur==null)return `<p class="it-t">${esc(per)} · <b>${esc(L[1].replace('└ ',''))}</b></p><p class="s" style="color:#b5542f">${+m1.slice(5)}월은 점장 마감표 기준이라 이 항목이 아직 없어요. 정식 손익이 나오면 채워져요. (월 버튼에서 이전 달을 골라 보세요)</p>`+labCharts(parts);
+  let h=STAMP(dp==null||Math.abs(dp)<0.1?'flat':dp<0?'good':'bad')+`<p class="it-t">${esc(per)} · <b>${esc(L[1].replace('└ ',''))}</b>${parts.length>1?` <span style="color:var(--sub);font-size:13px">(${esc(parts.join(' + '))})</span>`:''}</p>
+    <div class="rks"><div class="rk"><span>매출비 (26년)</span><b>${rc??'-'}%</b><em>금액 ${esc(won(cur))}</em></div>
+    <div class="rk"><span>매출비 (25년 같은 ${one?'달':'기간'})</span><b>${rp??'-'}%</b><em>금액 ${prev==null?'-':esc(won(prev))}</em></div>
+    <div class="rk"><span>차이</span><b class="${gc(dp)}">${pp(dp)}</b><em>금액 <span class="${gc(diff)}">${diff==null?'-':esc(dWon(diff))}</span>${prev>0?` (${diff>=0?'+':''}${(diff/prev*100).toFixed(1)}%)`:''}</em></div></div>`;
+  const comp=sk==='all'?[['판매 인건비',['인건비']],['제조 인건비',['제조기사','제조지원']],['└ 제조기사',['제조기사']],['└ 제조지원',['제조지원']]]:sk==='mfg'?[['제조기사',['제조기사']],['제조지원',['제조지원']]]:null;
+  if(comp)h+=`<p style="margin:12px 0 4px"><b>구성</b> <span style="color:var(--sub);font-size:13px">괄호는 매출비 · 증감은 전년 같은 ${one?'달':'기간'} 대비</span></p><div class="tw"><table><tr><th>구분</th><th class="n">26년</th><th class="n">25년</th><th class="n">증감</th><th class="n">비중</th></tr>`+comp.map(([n,ps])=>{const c=plVal(ps,m0,m1),p=plVal(ps,p0,p1),d=c!=null&&p!=null?c-p:null;
+    return `<tr><td>${esc(n)}</td><td class="n"><b>${c==null?'-':esc(won(c))}</b> <span style="color:var(--sub)">(${rt(c,S(m0,m1))??'-'}%)</span></td><td class="n">${p==null?'-':esc(won(p))} <span style="color:var(--sub)">(${rt(p,S(p0,p1))??'-'}%)</span></td><td class="n"><span class="${gc(d)}">${d==null?'-':esc(dWon(d))}</span></td><td class="n">${c!=null&&cur?Math.round(c/cur*100)+'%':'-'}</td></tr>`}).join('')+'</table></div>';
+  h+='<p class="s">비용 항목이라 늘면 빨강(나쁨), 줄면 초록(좋음)이에요. 제조 인건비 = 제조기사 + 제조지원.</p>';
+  return h+labCharts(parts)}
+function labCharts(parts){const ms=PL.months.filter(m=>m.startsWith('2026')),pm=m=>(+m.slice(0,4)-1)+m.slice(4),lab=ms.map(m=>+m.slice(5)+'월'),S=m=>plVal(['순매출액'],m,m),rt=(a,b)=>a==null||!b?null:a/b*100;
+  const v=m=>plVal(parts,m,m);
+  return trendChart({title:'월별 매출비',labels:lab,cur:ms.map(m=>rt(v(m),S(m))),prev:ms.map(m=>rt(v(pm(m)),S(pm(m)))),fmt:x=>x.toFixed(1)+'%',lowerBetter:true,unit:'%p'})+
+    trendChart({title:'월별 금액',labels:lab,cur:ms.map(v),prev:ms.map(m=>v(pm(m))),fmt:x=>won(x),lowerBetter:true})}
 let plBound=false;function renderPL(){if(!PL)return;if(!plBound&&$('#plMain').addEventListener){plBound=true;$('#plMain').addEventListener('click',e=>{const r=e.target.closest('[data-pli]');if(!r)return;{const go=KXGO[r.dataset.pli];if(go){if(UI.pl!=='ytd')KXUI[go]=UI.pl;showView(go);try{history.replaceState(null,'','#'+go)}catch(err){}return}}UI.plItem=r.dataset.pli;renderPL();try{$('#plMain').scrollIntoView({behavior:'smooth',block:'start'})}catch(err){}})}const ms=PL.months.filter(m=>m.startsWith('2026')),last=+ms[ms.length-1].slice(5);const v=UI.pl,it=UI.plItem;
   const o=[['ytd',`누적 1~${last}월`]];for(let m=last;m>=1;m--)o.push([String(m),`${m}월`]);
   seg($('#plPer'),o,v,x=>{UI.pl=x;renderPL()});plItemBar(it);
