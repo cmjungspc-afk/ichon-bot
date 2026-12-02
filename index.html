@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="ko" class="tech tdark">
+<html lang="ko" class="tech tdark" data-theme="tech">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=5,user-scalable=yes">
 <title>이촌봇</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0b0d10"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="이촌봇">
+<script id="thm">(function(){var t='tech',d=null,d1=null;try{t=localStorage.getItem('ib_theme')||'tech';d=localStorage.getItem('ib_dark2');d1=localStorage.getItem('ib_dark')}catch(e){}
+if(['tech','office','cute'].indexOf(t)<0)t='tech';var c=document.documentElement;c.setAttribute('data-theme',t);
+c.className=t==='cute'?(d1==='1'?'dark':''):('tech'+(t==='office'?' office':(d==='0'?'':' tdark')))})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -1311,6 +1314,67 @@ html.tech table.pdtb tr.gone td{color:var(--sub)!important}
 html.tech .br .t i,html.tech #v-sales .br .t i{background:var(--acc)!important}
 html.tech:not(.tdark) .br .t i{background:var(--acct)!important}
 html.tech .pdi input,html.tech .pdi input:disabled,html.tech .pwi input:disabled{background:var(--surf2)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+
+/* ===== 테마 고르기 메뉴 ===== */
+.thmenu{position:absolute;right:0;bottom:calc(100% + 8px);width:250px;padding:10px;border-radius:10px;background:#fffaf1;border:2px solid #5b4636;z-index:30}
+.thmenu[hidden]{display:none}
+.thmenu p{margin:0 0 6px;font-size:12px;color:#7a6450;letter-spacing:.5px}
+.thmenu button{display:grid!important;grid-template-columns:30px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;width:100%!important;height:auto!important;border-radius:8px!important;padding:8px!important;margin:0 0 6px;text-align:left;background:transparent!important;border:1px solid #d8c7ad!important;cursor:pointer;color:#3a281c}
+.thmenu button[aria-pressed="true"]{border:2px solid #5b4636!important}
+.thmenu .sw{grid-row:1/3;width:28px;height:28px;border-radius:6px;border:1px solid rgba(0,0,0,.2)}
+.thmenu b{font-size:14px}.thmenu small{font-size:11.5px;color:#7a6450}
+.sw-tech{background:linear-gradient(135deg,#0b0d10 55%,#c8ff2e 55%)}
+.sw-office{background:linear-gradient(135deg,#1f3a5f 55%,#ffffff 55%)}
+.sw-cute{background:linear-gradient(135deg,#f6c56b 55%,#fffaf1 55%)}
+.sndbar{position:fixed}
+.sndbar .prow{position:relative}
+html.tech .thmenu{background:var(--surf);border:1px solid var(--line2);border-radius:8px}
+html.tech .thmenu p,html.tech .thmenu small{color:var(--sub)!important}
+html.tech .thmenu button{border:1px solid var(--line)!important;color:var(--ink)!important}
+html.tech .thmenu button[aria-pressed="true"]{border:1px solid var(--acc)!important;background:var(--surf3)!important}
+html.tech .thmenu b{color:var(--ink)}
+/* 손그림 테마에서 새 요소 기본값 */
+html:not(.tech){--surf:#fff;--surf2:#fffaf1;--surf3:#f6ead2;--line2:#d8c7ad;--acc:#6f9650;--acct:#3f6b2a;--onacc:#fff;--good:#3f7d2c;--bad:#d4503a;--warn:#d98a1c;--cool:#2b6cb0}
+html:not(.tech) .hc{background:#fffaf1;border:2px solid #5b4636;border-radius:14px}
+html:not(.tech) .hc b{font-family:"Jua",sans-serif;font-weight:400}
+
+/* ===== 오피스 테마 (흰 바탕 · 남색 · 회사 보고서) ===== */
+html.tech.office{color-scheme:light;--bg:#f4f6f9;--surf:#ffffff;--surf2:#f8fafc;--surf3:#eaf0f7;--line:#e1e6ec;--line2:#c9d1db;--ink:#1c2633;--sub:#5c6878;
+ --acc:#1f4e8c;--acct:#1f4e8c;--onacc:#ffffff;--good:#1a7f4b;--bad:#c62828;--warn:#b26a00;--cool:#1f6fb2;--vio:#5e35b1}
+html.tech.office *:not(svg):not(path):not(circle){font-family:"Noto Sans KR","IBM Plex Sans KR",system-ui,sans-serif!important}
+html.tech.office .kpi b,html.tech.office .rk b,html.tech.office td.n,html.tech.office .n,html.tech.office .hc b,html.tech.office .hc em,html.tech.office .lgs text{font-family:"Noto Sans KR",system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
+html.tech.office body{background:var(--bg)!important;background-image:none!important}
+html.tech.office header .top{background:#1f3a5f!important;border:0!important;border-radius:6px!important;color:#fff!important}
+html.tech.office header h1,html.tech.office header h1 *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html.tech.office .mascot{color:#fff!important}html.tech.office .logo .la{stroke:#8fb8ea!important}
+html.tech.office .tag{color:#c9d6e6!important}
+html.tech.office .tag .mono{display:none}
+html.tech.office .upd,html.tech.office .hello{color:#fff!important;border-color:rgba(255,255,255,.35)!important}
+html.tech.office .upd .dot{background:#6fd39b!important}
+html.tech.office .hero-t b{color:#fff}html.tech.office .hero-t span{color:#c9d6e6}
+html.tech.office .hc{background:#fff;border:0;border-radius:6px}
+html.tech.office .togb,html.tech.office:not(.tdark) .togb{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.25)!important;color:#fff!important}
+html.tech.office .togb .ctat,html.tech.office .togb .ctas{color:#fff!important}html.tech.office .togb .ctas{opacity:.75}
+html.tech.office .togb .ctat::before{background:#8fb8ea}
+html.tech.office .togb .tgi{background:#fff!important;color:#1f3a5f!important;border-color:#fff!important}
+html.tech.office .togb .tgi b{color:#1f3a5f!important}
+html.tech.office header .kpis,html.tech.office #mkBox{background:#fff;border-radius:6px;padding:8px}
+html.tech.office .instb,html.tech.office #instBtn{background:#fff!important;color:#1f3a5f!important}
+html.tech.office #instBtn .it b{-webkit-text-fill-color:#1f3a5f!important;color:#1f3a5f!important}
+html.tech.office #instBtn .ia{background:#1f3a5f!important;color:#fff!important}
+html.tech.office .warn{color:var(--sub)!important}
+html.tech.office .tab{background:#fff!important;border:1px solid var(--line)!important;border-radius:6px!important;box-shadow:0 1px 2px rgba(16,24,40,.05)!important}
+html.tech.office .tab[aria-pressed=true]{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
+html.tech.office .tab[aria-pressed=true] .ic{color:#fff!important}
+html.tech.office .card,html.tech.office .six{border-radius:6px!important;box-shadow:0 1px 3px rgba(16,24,40,.06)!important}
+html.tech.office .card h3::before{background:var(--acc)!important}
+html.tech.office th,html.tech.office .tw th,html.tech.office .pls th{background:#eef2f7!important;color:#334155!important;font-weight:700!important}
+html.tech.office tr.hl td,html.tech.office tr.tot td{background:#eaf0f7!important}
+html.tech.office .lgs .lgc,html.tech.office .lgs circle{stroke:var(--acc)!important}html.tech.office .lgs circle{fill:#fff!important}
+html.tech.office .b26,html.tech.office .br .t i,html.tech.office .shbar i{background:var(--acc)!important;fill:var(--acc)!important}
+html.tech.office .dnl,html.tech.office .dnl tspan{fill:#fff!important}
+html.tech.office .stampf{font-family:"Noto Sans KR",sans-serif!important}
+html.tech.office .sb[aria-pressed=true],html.tech.office .seg .sb[aria-pressed="true"]{color:#fff!important}
 .lock{position:fixed;inset:0;z-index:9999;background:#0b0d10;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#111418;border:1px solid #262c34;border-radius:3px;padding:28px 22px;max-width:340px;width:100%;text-align:left;font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;color:#ecebe6;
  border-radius:10px}
@@ -1625,7 +1689,7 @@ function localLoss(q,xf={},xlab='',rng=null){
 }
 
 /* ---------- 도장 ---------- */
-const STAMP=(st,sm)=>{const m={good:['up','▲ 개선'],bad:['dn','▼ 악화'],mid:['mid','● 점검'],flat:['flat','— 유지']}[st]||['flat','유지'];return `<span class="stampf ${m[0]}${sm?' sm':''}">${m[1]}</span>`};
+const STAMP=(st,sm)=>{const m=(THEME==='cute'?{good:['up','개선!'],bad:['dn','악화!'],mid:['mid','점검!'],flat:['flat','유지']}:{good:['up','▲ 개선'],bad:['dn','▼ 악화'],mid:['mid','● 점검'],flat:['flat','— 유지']})[st]||['flat','유지'];return `<span class="stampf ${m[0]}${sm?' sm':''}">${m[1]}</span>`};
 const stUp=(v,th=1)=>v==null?'flat':v>=th?'good':v<=-th?'bad':'flat';/* 클수록 좋은 값 */
 const stDn=(v,th=0.1)=>v==null?'flat':v<=-th?'good':v>=th?'bad':'flat';/* 작을수록 좋은 값 */
 /* ---------- 일자별 매출 엔진 (26년 + 25년 비교) ---------- */
@@ -1811,7 +1875,10 @@ function initPLSheet(){
   if(!PL)return;const ys=[...new Set(PL.months.map(m=>m.slice(0,4)))].reverse();SH.y=ys[0];SH.sel=PL.months[PL.months.length-1];
   const draw=()=>seg($('#shYear'),ys.map(y=>[y,`${y.slice(2)}년`]),SH.y,v=>{SH.y=v;draw();renderPLSheet()});draw();renderPLSheet();
 }
-const ICON={pie:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="12" r="8"/><path d="M12 4v8h8"/><path d="M12 12l-5.2 5.6"/></svg>',box:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 7.5 12 3.5l8 4v9l-8 4-8-4z"/><path d="M4 7.5l8 4 8-4M12 11.5v9"/></svg>',cost:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 12.5 11 5h8v8l-7.5 7.5z"/><circle cx="15.5" cy="8.5" r="1.2"/><path d="M8 13l3 3"/></svg>',labor:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1.5C5 15.5 8 14 12 14s7 1.5 7 4.5V20"/></svg>',all:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 9.5h17M5 9.5V20h14V9.5M4 9.5 6 4h12l2 5.5"/><path d="M10 20v-5h4v5"/></svg>',bread:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 18V11c0-3 3.6-5 8-5s8 2 8 5v7z"/><path d="M8.5 10.5l1.5 3M12 9.5l1.5 3.5M15.5 10.5l1 2.5"/></svg>',sand:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 18 12 5l8.5 13z"/><path d="M6.5 14h11"/></svg>',drink:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M6 7h12l-1.5 13h-9z"/><path d="M5 7h14M13 7l2-4h3"/></svg>',cake:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 20h16V12H4z"/><path d="M4 15.5c2.7 1.5 5.3 1.5 8 0s5.3-1.5 8 0"/><path d="M12 12V8M12 5.5v.5"/></svg>',hall:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 10h16v10H4zM3 7h18v3H3z"/><path d="M12 7v13"/><path d="M12 7c-2-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3-2-5 1"/></svg>',bot:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 5h17v11h-9l-4 3.5V16h-4z"/><path d="M7.5 9l2.5 1.8L7.5 12.6M12 12.6h4"/></svg>',sales:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 20h16"/><path d="M6.5 20v-6M11 20V9M15.5 20v-8M20 20V5"/></svg>',loss:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4.5 6.5h15M9.5 6.5V4h5v2.5M6.5 6.5l1 13.5h9l1-13.5"/><path d="M10.5 10v6.5M13.5 10v6.5"/></svg>',pl:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 3.5h14v17H5z"/><path d="M8 7.5h8M8 12h3M9.5 10.5v3M13 12h3M8 16.5h3M13 16.5h3"/></svg>',sheet:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14.5 3.5V8H19M9 12h7M9 15h7M9 18h4"/></svg>',coin:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="12" r="8"/><path d="M8.5 8.5l1.7 7 1.8-5.5 1.8 5.5 1.7-7M8 12h8"/></svg>',up:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 17.5l5.5-5.5 4 3.5 7-7.5"/><path d="M15 8h5v5"/></svg>'};
+const ICON_C={pie:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" fill="#cfe6f2"/><path d="M12 12V3.5A8.5 8.5 0 0 1 20.5 12z" fill="#f6c56b"/><path d="M12 12l-6 6" /></svg>',box:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4v9l-8 4-8-4z" fill="#cfe6f2"/><path d="M4 8l8 4 8-4M12 12v9"/><path d="M8 6l8 4" stroke="#e0664f"/></svg>',cost:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z" fill="#f6c56b"/><circle cx="7.5" cy="8" r="1.4" fill="#5b4636"/><path d="M10 16l5-5"/></svg>',labor:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6" fill="#f9d7c0"/><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5z" fill="#b8d98f"/><path d="M8.5 5.5c1-2 6-2 7 0" stroke="#fff" stroke-width="2.4"/></svg>',all:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v10H4z" fill="#fffaf1"/><path d="M3 10l2-5h14l2 5z" fill="#f2a0b4"/><path d="M10 20v-5h4v5"/></svg>',bread:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12c0-4 4-6 8-6s8 2 8 6c0 1-.8 1.6-1.6 1.6V19H5.6v-5.4C4.8 13.6 4 13 4 12z" fill="#f2c27b"/><path d="M9 9.5l1 2M13.5 9l1 2"/></svg>',sand:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18L12 5l9 13z" fill="#f6dc9a"/><path d="M5.5 15.5h13" stroke="#7fb24a" stroke-width="2.4"/><path d="M6.8 13.3h10.4" stroke="#e8806a" stroke-width="1.8"/></svg>',drink:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9h12l-1.4 11H7.4z" fill="#fff"/><path d="M5 9h14"/><path d="M12 9l2-5h3"/><path d="M7.2 13h9.6" stroke="#c98f45" stroke-width="3"/></svg>',cake:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16v-7H4z" fill="#f9c5d1"/><path d="M4 15.5c2 1.6 4-1.6 6 0s4-1.6 6 0 3-1 4 0"/><path d="M12 13V9.5"/><path d="M12 9.5c-1.2-1.2 0-3.5 0-3.5s1.2 2.3 0 3.5z" fill="#f6c56b"/></svg>',hall:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="9.5" rx="1" fill="#b8d98f"/><rect x="3" y="7.5" width="18" height="3.5" rx="1" fill="#e8806a"/><path d="M12 7.5V20M12 7.5c-2-4-6-3-4 0M12 7.5c2-4 6-3 4 0"/></svg>',bot:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v10H9l-4 3v-3H4z" fill="#fff3d6"/><circle cx="9" cy="11" r="1" fill="#5b4636"/><circle cx="15" cy="11" r="1" fill="#5b4636"/></svg>',sales:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V6M16 20v-8" stroke-width="3.2" stroke="#6f9650"/><path d="M3 20h18"/><path d="M4 8l6-4 6 5 5-4" stroke="#e8806a"/></svg>',loss:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.2 12H7.2z" fill="#fde3e8"/><path d="M4.5 8h15M9 8V5h6v3M10 11.5v5M14 11.5v5"/></svg>',pl:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2" fill="#dceef6"/><rect x="7.5" y="5.5" width="9" height="4" rx="1" fill="#fff"/><path d="M8.5 13h1M12 13h1M15.5 13h0M8.5 16.5h1M12 16.5h1M15.5 16.5h0"/></svg>',sheet:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2" fill="#fff"/><path d="M9 3h6v3H9z" fill="#f6c56b"/><path d="M8 10h8M8 13.5h8M8 17h5"/></svg>',coin:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" fill="#f6c56b"/><path d="M9.5 9.5l1.3 5 1.2-3.6 1.2 3.6 1.3-5M9 12h6"/></svg>',up:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5b4636" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 3 7-8" stroke="#3f7d2c" stroke-width="2.4"/><path d="M15 7h5v5" stroke="#3f7d2c" stroke-width="2.4"/></svg>'};
+const ICON_T={pie:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="12" r="8"/><path d="M12 4v8h8"/><path d="M12 12l-5.2 5.6"/></svg>',box:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 7.5 12 3.5l8 4v9l-8 4-8-4z"/><path d="M4 7.5l8 4 8-4M12 11.5v9"/></svg>',cost:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 12.5 11 5h8v8l-7.5 7.5z"/><circle cx="15.5" cy="8.5" r="1.2"/><path d="M8 13l3 3"/></svg>',labor:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1.5C5 15.5 8 14 12 14s7 1.5 7 4.5V20"/></svg>',all:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 9.5h17M5 9.5V20h14V9.5M4 9.5 6 4h12l2 5.5"/><path d="M10 20v-5h4v5"/></svg>',bread:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 18V11c0-3 3.6-5 8-5s8 2 8 5v7z"/><path d="M8.5 10.5l1.5 3M12 9.5l1.5 3.5M15.5 10.5l1 2.5"/></svg>',sand:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 18 12 5l8.5 13z"/><path d="M6.5 14h11"/></svg>',drink:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M6 7h12l-1.5 13h-9z"/><path d="M5 7h14M13 7l2-4h3"/></svg>',cake:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 20h16V12H4z"/><path d="M4 15.5c2.7 1.5 5.3 1.5 8 0s5.3-1.5 8 0"/><path d="M12 12V8M12 5.5v.5"/></svg>',hall:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 10h16v10H4zM3 7h18v3H3z"/><path d="M12 7v13"/><path d="M12 7c-2-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3-2-5 1"/></svg>',bot:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 5h17v11h-9l-4 3.5V16h-4z"/><path d="M7.5 9l2.5 1.8L7.5 12.6M12 12.6h4"/></svg>',sales:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 20h16"/><path d="M6.5 20v-6M11 20V9M15.5 20v-8M20 20V5"/></svg>',loss:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4.5 6.5h15M9.5 6.5V4h5v2.5M6.5 6.5l1 13.5h9l1-13.5"/><path d="M10.5 10v6.5M13.5 10v6.5"/></svg>',pl:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 3.5h14v17H5z"/><path d="M8 7.5h8M8 12h3M9.5 10.5v3M13 12h3M8 16.5h3M13 16.5h3"/></svg>',sheet:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14.5 3.5V8H19M9 12h7M9 15h7M9 18h4"/></svg>',coin:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="12" r="8"/><path d="M8.5 8.5l1.7 7 1.8-5.5 1.8 5.5 1.7-7M8 12h8"/></svg>',up:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 17.5l5.5-5.5 4 3.5 7-7.5"/><path d="M15 8h5v5"/></svg>'};
+const MASCOT_C='<svg viewBox="0 0 64 64"><path d="M20 16c-6-2-9 6-4 9h32c5-3 2-11-4-9-1-6-11-8-12-2-3-3-11-2-12 2z" fill="#fff" stroke="#5b4636" stroke-width="2.6"/><ellipse cx="32" cy="40" rx="25" ry="19" fill="#f2c27b" stroke="#5b4636" stroke-width="3"/><path d="M12 33c6-12 34-12 40 0" fill="#e9a55b" stroke="#5b4636" stroke-width="2.6"/><circle cx="24" cy="41" r="3" fill="#5b4636"/><circle cx="40" cy="41" r="3" fill="#5b4636"/><circle cx="25" cy="40" r="1" fill="#fff"/><circle cx="41" cy="40" r="1" fill="#fff"/><path d="M28 46c2 3 6 3 8 0" stroke="#5b4636" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="17" cy="46" rx="4" ry="2.6" fill="#f2a0b4"/><ellipse cx="47" cy="46" rx="4" ry="2.6" fill="#f2a0b4"/><path d="M23 27l2 3M32 25v3.5M41 27l-2 3" stroke="#fff3d6" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const THEME=((document.documentElement.getAttribute&&document.documentElement.getAttribute('data-theme'))||'tech');const ICON=THEME==='cute'?ICON_C:ICON_T;
 function decorate(){try{
   const TI={prog:'sheet',bot:'bot',share:'pie',prod:'bread',sales:'sales',loss:'loss',pl:'pl',sheet:'sheet',cost:'cost',labor:'labor',supply:'box',profit:'coin'};
   for(const b of document.querySelectorAll('.tab'))if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin',ICON[TI[b.dataset.v]]||'');
@@ -1946,7 +2013,7 @@ function renderProd(){if(!DS||!LS)return;
   $('#prodList').innerHTML=`<div class="tw"><table class="pdtb"><thead><tr><th>상품</th><th class="n">하루 생산</th><th class="n">하루 판매</th><th class="n">로스율</th></tr></thead><tbody>${rows}${goneRows?`<tr class="gsep"><td colspan="4">✂️ 이미 컷오프된 상품 (최근 1주 넘게 판매 없음)</td></tr>`+goneRows:''}</tbody></table></div>`+
     relaunchHtml(Ls)+'<p class="s" style="margin-top:8px">하루 생산 = (판매+폐기·기부)÷판매나 로스가 있던 날 · 로스율 = 폐기·기부÷생산(간식·기타 제외) · 신규 = 판매 시작 2주 이내 · 컷오프 추천/감산 추천 = 추천 상위 10개 · 빨간 줄 = 이미 컷오프(날짜부터 판매 없음) · 증산 추천 = 기타까지 합쳐도 거의 안 남는데 잘 팔리는 상품(상위 10개) · 24시간 빵(건)·식빵·모닝롤·건포도롤·올리브치아바타·단팥빵·연유크림샌드빵·슈크림빵·소보루·메밀빵·찰떡빵·치즈브레드)은 평소엔 다음 날 조절하니까, 남은 비율 30% 이상이거나 거의 품절(1% 이하)일 때만 추천에 넣어요</p>'}
 /* ---------- 원형(도넛) 그래프 ---------- */
-const DPAL=['#c8ff2e','#2fd2ff','#ff7a45','#b48cff','#ffd23f','#3cf0a8','#ff5c93','#7d93ff','#9fb0c0','#d9d4c7','#6b7680','#48525c'];
+const DPAL=THEME==='cute'?['#e0664f','#6f9650','#2b6cb0','#e09a2f','#d26a8a','#8a6ad0','#3aa98a','#b5542f','#5b8fd0','#a0a04a','#8a7a66','#c0c0c0']:THEME==='office'?['#1f4e8c','#4a90d9','#f2a541','#5aa469','#e46a4b','#8e7cc3','#7fb3e6','#c9a227','#9aa5b1','#d3d9e0','#6b7785','#48525c']:['#c8ff2e','#2fd2ff','#ff7a45','#b48cff','#ffd23f','#3cf0a8','#ff5c93','#7d93ff','#9fb0c0','#d9d4c7','#6b7680','#48525c'];
 function donut(items,{size=210,title='',center=''}={}){const tot=items.reduce((a,x)=>a+Math.max(0,x.v),0);if(!tot)return '';
   const R=size/2,r=R*.46,cx=R,cy=R;let a0=-Math.PI/2,paths='',labs='';
   items.forEach((x,i)=>{const f=Math.max(0,x.v)/tot;if(f<=0)return;const a1=a0+f*Math.PI*2,lg=f>.5?1:0,c=x.c||DPAL[i%DPAL.length];
@@ -2605,12 +2672,12 @@ initBuilder();
 /* ---------- 다크 모드 · 캐롤 · 눈 ---------- */
 (function(){
   const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v==='1'}catch(e){return d}},ss=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
-  let dark=ls('ib_dark2',true),snow=false,music=ls('ib_sound',true),sfx=music;
+  const DK=THEME==='cute'?'ib_dark':'ib_dark2';let dark=ls(DK,THEME!=='cute'),snow=THEME==='cute',music=ls('ib_sound',true),sfx=music;
   const IC={music:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M15.5 9c1 .8 1.5 1.8 1.5 3s-.5 2.2-1.5 3M18 6.5c1.8 1.5 2.7 3.3 2.7 5.5S19.8 16 18 17.5"/></svg>',dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg>',snow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>'};
   const bar=document.createElement('div');bar.className='sndbar';
   bar.innerHTML=`<div class="zrow"><button type="button" id="bZin" class="zb" aria-label="확대">＋</button><button type="button" id="bZout" class="zb" aria-label="축소">－</button></div><div class="prow"><button type="button" id="bMusic" class="pill"><span class="pl-l">SOUND</span> 소리 <em></em></button><button type="button" id="bDark" class="pill">다크 <em></em></button></div>`;
   document.body.appendChild(bar);
-  const apply=()=>{document.documentElement.classList.remove('dark');document.documentElement.classList.add('tech');document.documentElement.classList.toggle('tdark',dark);document.documentElement.classList.toggle('nosnow',!snow);
+  const apply=()=>{const H=document.documentElement;if(THEME==='cute'){H.classList.remove('tech','tdark','office');H.classList.toggle('dark',dark)}else{H.classList.remove('dark');H.classList.add('tech');H.classList.toggle('office',THEME==='office');H.classList.toggle('tdark',dark&&THEME==='tech')}document.documentElement.classList.toggle('nosnow',!snow);
     const set=(id,on)=>{const b=document.getElementById(id);b.classList.toggle('on',on);b.classList.toggle('off',!on);b.setAttribute('aria-pressed',on);const e=b.querySelector('em');if(e)e.textContent=on?'ON':'OFF'};set('bMusic',music);set('bDark',dark)};
   /* 배경음: 직접 합성한 잔잔한 일렉피아노 루프 (가볍게, 작게). 곡을 가져다 쓰지 않아요. */
   const CH=[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,65]]; /* Cmaj7 · Am7 · Fmaj7 · G7 */
@@ -2645,7 +2712,7 @@ initBuilder();
   /* 눈 더 풍성하게 */
   {const sn=document.querySelector('.snow');if(sn){let h='';for(let k=0;k<55;k++){const big=Math.random()<.22,sz=(3+Math.random()*7).toFixed(1),l=(Math.random()*100).toFixed(1),du=(7+Math.random()*12).toFixed(1),de=(-Math.random()*18).toFixed(1),op=(.55+Math.random()*.45).toFixed(2);
     h+=big?`<i class="fl" style="left:${l}%;animation-duration:${du}s;animation-delay:${de}s;font-size:${(9+Math.random()*9).toFixed(0)}px;opacity:${op}">❄</i>`:`<i style="left:${l}%;animation-duration:${du}s;animation-delay:${de}s;width:${sz}px;height:${sz}px;opacity:${op}"></i>`}sn.insertAdjacentHTML('beforeend',h)}}
-  document.getElementById('bDark').addEventListener('click',()=>{dark=!dark;ss('ib_dark2',dark);apply()});
+  document.getElementById('bDark').addEventListener('click',()=>{dark=!dark;ss(DK,dark);apply()});
   /* 눈은 항상 켜짐 */
   /* 확대·축소: 버튼만 (스크롤 중 저절로 확대되던 핀치 처리 제거) */
   let zm=1;try{zm=+localStorage.getItem('ib_zoom')||1}catch(e){}
@@ -2653,6 +2720,17 @@ initBuilder();
   setZ(zm);
   document.getElementById('bZin').addEventListener('click',()=>setZ(zm+.1));
   document.getElementById('bZout').addEventListener('click',()=>setZ(zm-.1));
+  if(THEME==='cute'){const mc=document.querySelector('.mascot');if(mc)mc.innerHTML=MASCOT_C;const ii=document.querySelector('#instBtn .iic');if(ii)ii.innerHTML=MASCOT_C}
+  /* 테마 고르기 */
+  try{const tb=document.createElement('button');tb.type='button';tb.id='bTheme';tb.className='pill';tb.innerHTML='테마 <em></em>';const NM={tech:'관제실',office:'오피스',cute:'손그림'};tb.querySelector('em').textContent=NM[THEME];
+   const pr=bar.querySelector('.prow');pr.insertBefore(tb,pr.firstChild);
+   const mn=document.createElement('div');mn.className='thmenu';mn.hidden=true;
+   mn.innerHTML='<p>테마 고르기</p>'+[['tech','관제실','어두운 계기판 · 형광 포인트'],['office','오피스','흰 바탕 · 남색 · 회사 보고서'],['cute','손그림','아기자기 · 눈 내리는 매장']].map(([k,n,d])=>`<button type="button" data-th="${k}" aria-pressed="${k===THEME}"><span class="sw sw-${k}"></span><b>${n}</b><small>${d}</small></button>`).join('');
+   bar.appendChild(mn);
+   tb.addEventListener('click',e=>{e.stopPropagation();mn.hidden=!mn.hidden});
+   document.addEventListener('click',e=>{if(!mn.hidden&&!e.target.closest('.thmenu')&&e.target!==tb)mn.hidden=true});
+   mn.addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;try{localStorage.setItem('ib_theme',b.dataset.th)}catch(err){}location.reload()})}catch(e){}
+  if(THEME==='office'){const bd=document.getElementById('bDark');if(bd)bd.style.display='none'}
   apply();
 })();
 
