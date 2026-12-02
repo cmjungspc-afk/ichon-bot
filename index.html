@@ -691,6 +691,13 @@ html.dark .six .krow .kpi span,html.dark .kpis.mk .kpi span,html.dark #kpis .kpi
 
 .krow.kmf{background:rgba(246,226,206,.6);border-color:#d5a57a}.krow.kmf .kpi{background:#f8e6d3!important}.krow.kmf .krl{color:#8a4f1c}
 html.dark .krow.kmf{background:rgba(70,44,24,.5);border-color:#9a6a3f}html.dark .krow.kmf .kpi{background:#46301c!important}html.dark .krow.kmf .krl{color:#ffc68a}
+
+.kmfl{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;margin:-2px 0 2px;padding:4px 8px;border-radius:10px;background:#eeebe6;border:1.5px dashed #b9b0a4;color:#5b5047;font-size:12px;line-height:1.35}
+.kmfl .kmt{font-size:11px;background:#8f857a;color:#fff;border-radius:99px;padding:1px 7px}
+.kmfl b{font-family:"Jua",sans-serif;font-weight:400;color:#4a4038}
+.kmfl em{font-style:normal;font-weight:700}.kmfl em.up{color:#3f7d2c}.kmfl em.dn{color:#c0392b}
+html.dark .kmfl{background:#34302c;border-color:#6b625a;color:#d8cfc4}html.dark .kmfl b{color:#efe6da}
+@media(min-width:700px){.kmfl{margin-left:72px;font-size:14px}}
 .lock{position:fixed;inset:0;z-index:9999;background:#f3ead9;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#fffaf1;border:3px solid #5b4636;border-radius:22px 18px 24px 17px;box-shadow:3px 4px 0 #5b4636;padding:26px 22px;max-width:340px;width:100%;text-align:center;font-family:"Jua",sans-serif;color:#5b4636}
 .lockm{font-size:44px}.lockc h2{margin:4px 0 8px;font-size:26px}.lockc>*{max-width:100%}.lockc p{width:100%;font-family:"Noto Sans KR",sans-serif;font-size:14px;color:#7a6450;margin:0 0 14px}
@@ -1213,8 +1220,8 @@ function renderLoss(){if(!LS)return;const v=UI.loss,[d0,d1]=rangeOf(v),t=UI.ltyp
 const MFG=['제조기사','제조지원'];
 function mfgData(m0,m1){const py=m=>(+m.slice(0,4)-1)+m.slice(4),p0=py(m0),p1=py(m1),c=plVal(MFG,m0,m1),p=plVal(MFG,p0,p1),S=plVal(['순매출액'],m0,m1),PS=plVal(['순매출액'],p0,p1);if(c==null)return null;
   const r1=v=>Math.round(v*10)/10,sh=S?c/S*100:0,psh=PS&&p!=null?p/PS*100:0;return{c,p,d:p==null?null:c-p,g:p?r1((c-p)/Math.abs(p)*100):null,sh,psh,dp:r1(r1(sh)-r1(psh))}}
-function mfgRow(x,perTxt,cmpTxt,stamp){if(!x)return '';const f1=v=>Number(v).toFixed(1),sg=v=>(+v>0?'+':'')+v,B=(v,g)=>`<b class="${g?'up':'dn'}">${v}</b>`;
-  return `<div class="krow kmf"><span class="krl">제조 인건비</span>${stamp?STAMP(Math.abs(x.dp)<0.1?'flat':x.dp<0?'good':'bad',1):''}<div class="kpi" data-ic="labor"><b>${esc(won(x.c))}</b><span>${perTxt} 제조기사+제조지원 · 매출비 ${f1(x.sh)}%</span></div><div class="kpi" data-ic="up">${stamp?B(sg(f1(x.dp))+'%p',x.dp<=0)+`<span>매출비 전년 대비 (전년 ${f1(x.psh)}%)</span>`:B(x.g==null?'-':sg(x.g)+'%',x.d<=0)+`<span>${cmpTxt} 대비 (매출비 ${sg(f1(x.dp))}%p)</span>`}</div><div class="kpi" data-ic="labor">${B(x.d==null?'-':esc(dWon(x.d)),x.d<=0)}<span>${stamp?`금액 증감 (${x.g==null?'-':sg(x.g)+'%'})`:cmpTxt+' 증감액'}</span></div></div>`}
+function mfgRow(x,perTxt,cmpTxt){if(!x)return '';const f1=v=>Number(v).toFixed(1),sg=v=>(+v>0?'+':'')+v,c=g=>g?'up':'dn';
+  return `<div class="kmfl"><span class="kmt">참고</span><b>제조 인건비</b> ${esc(won(x.c))} <span class="kms">매출비 ${f1(x.sh)}% <em class="${c(x.dp<=0)}">(${sg(f1(x.dp))}%p)</em> · 전년비 <em class="${c(x.d<=0)}">${x.d==null?'-':esc(dWon(x.d))}${x.g==null?'':` (${sg(x.g)}%)`}</em></span></div>`}
 /* 이번달 누계 요약: 위쪽 '이번년도' 6줄과 같은 모양으로 이번 달만 */
 function monthKpis(){try{
   const mm=(PG&&PG.month)||S_END.slice(0,7),m=+mm.slice(5),d0=mm+'-01',dl=mm+'-'+String(new Date(+mm.slice(0,4),m,0).getDate()).padStart(2,'0'),d1=dl<S_END?dl:S_END;
