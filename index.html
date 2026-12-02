@@ -2449,25 +2449,36 @@ initBuilder();
   document.body.appendChild(bar);
   const apply=()=>{document.documentElement.classList.remove('dark');document.documentElement.classList.add('tech');document.documentElement.classList.toggle('nosnow',!snow);
     const set=(id,on)=>{const b=document.getElementById(id);b.classList.toggle('on',on);b.classList.toggle('off',!on);b.setAttribute('aria-pressed',on);const e=b.querySelector('em');if(e)e.textContent=on?'ON':'OFF'};set('bMusic',music);set('bDark',dark)};
-  /* 저작권 없는 전통 캐롤 (스케쥴표와 다른 곡): 고요한 밤, 소나무야, 기쁘다 구주 오셨네 */
-  const S=(str,bpm)=>({bpm,notes:str.trim().split(/\s+/).map(t=>{const a=t.split(':');return[a[0],+a[1]]})});
-  const SONGS=[
-    S('G4:1.5 A4:.5 G4:1 E4:3 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 B4:3 C5:2 C5:1 G4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 F5:1.5 D5:.5 B4:1 C5:3 E5:3 C5:1 G4:1 E4:1 G4:1.5 F4:.5 D4:1 C4:5 R:2',96),
-    S('G4:1 C5:.75 C5:.25 C5:1.5 D5:.5 E5:.75 E5:.25 E5:1.5 E5:.5 D5:.5 E5:.5 F5:1 B4:1 D5:1 C5:2 R:1 G5:.5 G5:.5 E5:.5 A5:1.5 G5:.5 G5:.5 F5:.5 F5:1.5 F5:.5 F5:.5 D5:.5 G5:1.5 F5:.5 F5:.5 E5:.5 E5:2 G4:1 C5:.75 C5:.25 C5:1.5 D5:.5 E5:.75 E5:.25 E5:1.5 E5:.5 D5:.5 E5:.5 F5:1 B4:1 D5:1 C5:3 R:2',112),
-    S('C5:1 B4:.75 A4:.25 G4:1.5 F4:.5 E4:1 D4:1 C4:1.5 G4:.5 A4:1.5 A4:.5 B4:1.5 B4:.5 C5:3 C5:.5 C5:.5 B4:.5 A4:.5 G4:.5 G4:.75 F4:.25 E4:.5 C5:.5 C5:.5 B4:.5 A4:.5 G4:.5 G4:.75 F4:.25 E4:.5 E4:.5 E4:.5 E4:.5 E4:.25 F4:.25 G4:1.5 F4:.25 E4:.25 D4:.5 D4:.5 D4:.5 D4:.25 E4:.25 F4:1.5 E4:.25 D4:.25 C4:.5 C5:1 A4:.5 G4:.75 F4:.25 E4:.5 F4:.5 E4:1 D4:1 C4:3 R:2',120)];
-  const N=n=>{const m=n.match(/^([A-G])(#?)(\d)$/);const st={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0);return 440*Math.pow(2,(st-9)/12+(+m[3]-4))};
-  let ac=null,master=null,timer=0,si=0,ni=0,nt=0;
-  const bell=(f,t,d)=>{[[1,.09],[2,.025],[3,.012]].forEach(([h,v])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*h;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0005,t+Math.max(.6,d*1.6));o.connect(g);g.connect(master);o.start(t);o.stop(t+Math.max(.7,d*1.7))})};
-  const tick=()=>{if(!music||!ac)return;while(nt<ac.currentTime+.6){const s=SONGS[si],n=s.notes[ni],d=n[1]*60/s.bpm;if(n[0]!=='R')bell(N(n[0]),nt,d);nt+=d;if(++ni>=s.notes.length){ni=0;si=(si+1)%SONGS.length}}};
-  const ensure=()=>{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;ac=new C();master=ac.createGain();master.gain.value=.7;master.connect(ac.destination)}if(ac.state!=='running'&&ac.resume)ac.resume();return true};
-  const start=()=>{try{if(!ensure())return false;nt=ac.currentTime+.1;clearInterval(timer);timer=setInterval(tick,200);return true}catch(e){return false}};
+  /* 배경음: 직접 만든 앰비언트 신스 (느린 패드 + 반짝이는 아르페지오 + 딜레이). 곡을 가져다 쓰지 않고 브라우저에서 바로 합성해요. */
+  const CH=[[48,55,59,64,67],[45,52,55,60,64],[41,48,52,57,64],[43,50,55,59,62]]; /* Cmaj9 · Am9 · Fmaj9 · Gadd9 (MIDI) */
+  const F=n=>440*Math.pow(2,(n-69)/12),BAR=6.4,STEP=BAR/16;
+  let ac=null,master=null,bus=null,timer=0,bi=0,nt=0,st=0;
+  const ensure=()=>{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;ac=new C();master=ac.createGain();master.gain.value=.55;master.connect(ac.destination);
+      const dl=ac.createDelay(1.5),fb=ac.createGain(),lp=ac.createBiquadFilter();dl.delayTime.value=STEP*3;fb.gain.value=.38;lp.type='lowpass';lp.frequency.value=2600;
+      bus=ac.createGain();bus.gain.value=1;bus.connect(master);bus.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(master)}
+    if(ac.state!=='running'&&ac.resume)ac.resume();return true};
+  const pad=(notes,t,d)=>{const f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.Q.value=.7;f.frequency.setValueAtTime(380,t);f.frequency.linearRampToValueAtTime(1100,t+d*.5);f.frequency.linearRampToValueAtTime(420,t+d);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+d*.35);g.gain.linearRampToValueAtTime(0,t+d+.8);f.connect(g);g.connect(master);
+    notes.slice(0,4).forEach(n=>[-7,7].forEach(dt=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=F(n);o.detune.value=dt;o.connect(f);o.start(t);o.stop(t+d+1)}));
+    const sub=ac.createOscillator(),sg=ac.createGain();sub.type='sine';sub.frequency.value=F(notes[0]-12);sg.gain.setValueAtTime(0,t);sg.gain.linearRampToValueAtTime(.06,t+1);sg.gain.linearRampToValueAtTime(0,t+d+.5);sub.connect(sg);sg.connect(master);sub.start(t);sub.stop(t+d+1)};
+  const ping=(n,t,v)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=F(n);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.45);o.connect(g);g.connect(bus);o.start(t);o.stop(t+.5)};
+  const PAT=[0,2,4,3,1,4,2,3,0,3,4,2,1,2,4,3];
+  const tick=()=>{if(!music||!ac)return;while(nt<ac.currentTime+.8){const c=CH[bi%CH.length];if(st===0)pad(c,nt,BAR);
+      if(st%2===0||Math.random()<.35){const k=PAT[(st+bi*3)%16];ping(c[k]+24+(Math.random()<.15?12:0),nt,st%4===0?.045:.028)}
+      nt+=STEP;if(++st>=16){st=0;bi++}}};
+  const start=()=>{try{if(!ensure())return false;nt=ac.currentTime+.1;st=0;clearInterval(timer);timer=setInterval(tick,150);return true}catch(e){return false}};
   const stop=()=>{clearInterval(timer)};
-  /* 소리 = 캐롤(BGM) + 버튼 효과음 한 번에 */
+  /* 소리 = 배경음 + 버튼 효과음 한 번에 */
   document.getElementById('bMusic').addEventListener('click',()=>{music=!music;sfx=music;if(music&&!start())music=false;if(!music)stop();ss('ib_sound',music);apply()});
-  /* 버튼 효과음: 톡 하는 짧은 소리 */
-  const pop=()=>{try{if(!ensure())return;const t=ac.currentTime;[[880,1320,.07],[1320,1760,.035]].forEach(([f0,f1,v],k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=k?'sine':'triangle';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+.06);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+.13);o.connect(g);g.connect(master);o.start(t);o.stop(t+.15)})}catch(e){}};
+  /* 버튼 효과음: 짧은 디지털 '틱' (고음 사각파 + 아주 짧은 잡음) */
+  const pop=()=>{try{if(!ensure())return;const t=ac.currentTime;
+    const o=ac.createOscillator(),g=ac.createGain(),hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=900;o.type='square';o.frequency.setValueAtTime(2400,t);o.frequency.exponentialRampToValueAtTime(1600,t+.04);
+    g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);o.connect(hp);hp.connect(g);g.connect(master);o.start(t);o.stop(t+.06);
+    const o2=ac.createOscillator(),g2=ac.createGain();o2.type='sine';o2.frequency.value=3600;g2.gain.setValueAtTime(0,t+.035);g2.gain.linearRampToValueAtTime(.018,t+.04);g2.gain.exponentialRampToValueAtTime(.0001,t+.09);o2.connect(g2);g2.connect(master);o2.start(t+.03);o2.stop(t+.1);
+    const n=ac.createBuffer(1,Math.floor(ac.sampleRate*.012),ac.sampleRate),d=n.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=(Math.random()*2-1)*(1-k/d.length);
+    const ns=ac.createBufferSource(),ng=ac.createGain();ns.buffer=n;ng.gain.value=.03;ns.connect(ng);ng.connect(master);ns.start(t)}catch(e){}};
   document.addEventListener('click',e=>{if(!sfx)return;if(e.target.closest('button,.sb,.tab,[data-pli],[data-plg],summary,a'))pop()},true);
-  /* 캐롤은 기본 켜짐: 브라우저 규칙상 화면을 처음 누를 때 시작돼요 */
+  /* 배경음은 기본 켜짐: 브라우저 규칙상 화면을 처음 누를 때 시작돼요 */
   if(music){const kick=()=>{if(music&&start()){['pointerdown','touchstart','keydown'].forEach(t=>document.removeEventListener(t,kick,true))}};['pointerdown','touchstart','keydown'].forEach(t=>document.addEventListener(t,kick,true))}
   /* 눈 더 풍성하게 */
   {const sn=document.querySelector('.snow');if(sn){let h='';for(let k=0;k<55;k++){const big=Math.random()<.22,sz=(3+Math.random()*7).toFixed(1),l=(Math.random()*100).toFixed(1),du=(7+Math.random()*12).toFixed(1),de=(-Math.random()*18).toFixed(1),op=(.55+Math.random()*.45).toFixed(2);
@@ -2485,7 +2496,7 @@ initBuilder();
 
 /* ---------- 앱으로 설치 ---------- */
 function mascotPng(){return new Promise(res=>{try{const svg=document.querySelector('.mascot svg');if(!svg)return res(null);const xml=new XMLSerializer().serializeToString(svg).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"');
-  const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#fff3d6';g.beginPath();g.arc(128,128,124,0,Math.PI*2);g.fill();g.drawImage(img,20,24,216,216);res(c.toDataURL('image/png'))};img.onerror=()=>res(null);img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml)}catch(e){res(null)}})}
+  const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#0b0d10';g.fillRect(0,0,256,256);g.drawImage(img,20,24,216,216);res(c.toDataURL('image/png'))};img.onerror=()=>res(null);img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml)}catch(e){res(null)}})}
 
 /* ---------- 웹 버전: 비밀번호 잠금 · 복호화 · 새 데이터 확인 · 홈 화면 설치 ---------- */
 const BUNDLE={};const getJ=n=>Promise.resolve(BUNDLE[n]??null);let DVER='';
