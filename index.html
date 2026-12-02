@@ -6,7 +6,7 @@
 <title>이촌봇</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0b0d10"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="이촌봇">
 <script id="thm">(function(){var t='tech',d=null,d1=null,d2=null;try{t=localStorage.getItem('ib_theme')||'tech';d=localStorage.getItem('ib_dark2');d1=localStorage.getItem('ib_dark_c');d2=localStorage.getItem('ib_dark_o')}catch(e){}
-if(t==='office')t='report';if(['tech','report','cute'].indexOf(t)<0)t='tech';var c=document.documentElement;c.setAttribute('data-theme',t);
+if(/[?&]reset=1/.test(location.search)){t='tech';d=null;d1=null;d2=null}if(t==='office')t='report';if(['tech','report','cute'].indexOf(t)<0)t='tech';var c=document.documentElement;c.setAttribute('data-theme',t);
 c.className=t==='cute'?(d1==='1'?'dark':''):('tech'+(t==='report'?(' report'+(d2==='1'?' tdark':'')):(d==='0'?'':' tdark')))})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
