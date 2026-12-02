@@ -1781,8 +1781,8 @@ html.tech.report .pbanner>span:last-child::before{font-family:"Noto Serif KR",se
   <div class="seg" id="lossPer" role="group" aria-label="로스 기간"></div>
   <div class="seg sub" id="lossType" role="group" aria-label="로스 유형"></div>
   <div class="cards">
-    <div class="card wide cutcard" id="cutCard" hidden><h3>컷오프·감산 추천 <small class="h3n">폐기·기부 기준이라 유형 버튼과 무관</small></h3><div id="cutBox"></div></div>
-    <div class="card wide cutcard upcard" id="upCard" hidden><h3>증산 추천 <small class="h3n">유형 버튼과 무관</small></h3><div id="upBox"></div></div>
+    <div class="card wide cutcard" id="cutCard" hidden><h3>컷오프·감산 추천</h3><div id="cutBox"></div></div>
+    <div class="card wide cutcard upcard" id="upCard" hidden><h3>증산 추천</h3><div id="upBox"></div></div>
     <div class="card wide"><div id="lossMain"></div></div>
     <div class="card"><h3 id="lossLT">대분류별 로스</h3><p class="s">오른쪽은 전년 대비 (줄면 초록)</p><div id="lossL"></div></div>
     <div class="card"><h3>요일별 로스</h3><p class="s">요일 합계 · 전년 동요일 대비</p><div id="lossWd"></div></div>
@@ -2217,8 +2217,8 @@ function renderLoss(){if(!LS)return;const v=UI.loss,[d0,d1]=rangeOf(v),t=UI.ltyp
   let main=localLoss(q,xf,Ls?pl:'');
   if(t==='기타'){const r=T.loss_query({group:'product',date_from:d0,date_to:d1,filter:{...xf,type:'기타'},limit:10});main=`<p><b>${esc((v==='ytd'?'1~11월':qOf(v).trim())+(Ls?' '+pl:''))} 기타 로스 ${esc(won(r.total.loss_amt))}</b></p><p>전년 ${esc(won(r.total.prev_loss_amt))} 대비 ${lyH(r.total.loss_amt,r.total.prev_loss_amt)}</p>`+lbars(r.items,x=>x.key)}
   $('#lossMain').innerHTML=main+(t==='간식'?'<p class="s" style="margin-top:8px">간식(직원)도 로스 합계·로스율에 들어가요.</p>':'<p class="s" style="margin-top:8px">로스에는 폐기·기부·간식·고객증정 등이 들어가고, 기타(재베이킹·가공)만 뺐어요.</p>');
-  {const pr=prodLists(Ls),cr=pr.cut;$('#cutCard').hidden=!cr.length;$('#cutBox').innerHTML=cr.length?`<p style="color:var(--sub);font-size:13px;margin:0 0 6px">${esc(Ls?pl:'전체 매장')} · 최근 4주(11/02~11/29) · ${cr.length}개 · 시즌 상품 제외</p>`+cutHtml(cr)+seasonNote(pr.cutSeason):'';
-   const prodOK=!(Ls&&Ls.every(l=>NOPROD_L.includes(l)));$('#upCard').hidden=!prodOK;if(prodOK)$('#upBox').innerHTML=`<p style="color:var(--sub);font-size:13px;margin:0 0 6px">${esc(Ls?pl:'전체 매장')} · 최근 4주(11/02~11/29) · 시즌 상품 포함</p>`+upHtml(pr)}
+  {const pr=prodLists(Ls),cr=pr.cut;$('#cutCard').hidden=!cr.length||!!UI.ltype;$('#cutBox').innerHTML=cr.length?`<p style="color:var(--sub);font-size:13px;margin:0 0 6px">${esc(Ls?pl:'전체 매장')} · 최근 4주(11/02~11/29) · ${cr.length}개 · 시즌 상품 제외</p>`+cutHtml(cr)+seasonNote(pr.cutSeason):'';
+   const prodOK=!(Ls&&Ls.every(l=>NOPROD_L.includes(l)));$('#upCard').hidden=!prodOK||!!UI.ltype;if(prodOK)$('#upBox').innerHTML=`<p style="color:var(--sub);font-size:13px;margin:0 0 6px">${esc(Ls?pl:'전체 매장')} · 최근 4주(11/02~11/29) · 시즌 상품 포함</p>`+upHtml(pr)}
   const f={...xf,...(t?{type:t}:{})};$('#lossLT').textContent=Ls?`${pl} 중분류별 로스`:'대분류별 로스';
   {const LI=T.loss_query({group:Ls?'mid':'L',date_from:d0,date_to:d1,filter:f}).items.filter(x=>x.loss_amt>0);$('#lossL').innerHTML=donutPair(LI.map(x=>({key:x.key,amt:x.loss_amt,prev_amt:x.prev_loss_amt||0})),'')+lbars(LI,x=>x.key)}
   $('#lossWd').innerHTML=d0&&d0===d1?'<p class="s">하루만 선택돼서 요일별은 생략했어요.</p>':lbars(T.loss_query({group:'weekday',date_from:d0,date_to:d1,filter:f}).items,x=>x.key+'요일');
@@ -3238,8 +3238,7 @@ try{decorate()}catch(e){}
   /* 같은 화면 안에서 파트·기간·유형 버튼을 눌러도 효과 다시 재생 */
   const replay=el=>{try{(el.getAnimations?el.getAnimations({subtree:true}):[]).forEach(a=>{const it=a.effect&&a.effect.getTiming&&a.effect.getTiming().iterations;if(it===Infinity)return;a.cancel();a.play()})}catch(e){}};
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.view .sb,.view .seg button');if(!b)return;const v=b.closest('.view'),isType=!!b.closest('#lossType');if(!v)return;
-    setTimeout(()=>{if(isType){const c=document.getElementById('lossMain');const card=c&&c.closest('.card');if(card)card.scrollIntoView({behavior:'smooth',block:'start'})}
-      if(red||!H.classList.contains('tech'))return;v.querySelectorAll('.card,.six,.pbanner,#plOut>.rpt,#plOut>.scroll').forEach(replay);
+    setTimeout(()=>{if(red||!H.classList.contains('tech'))return;v.querySelectorAll('.card,.six,.pbanner,#plOut>.rpt,#plOut>.scroll').forEach(replay);
 },60)},true);
   let q=0;const vis=()=>{q=0;document.querySelectorAll('.view:not([hidden]),#mkBox:not([hidden]),#kpis:not([hidden])').forEach(run)};
   const mo=new MutationObserver(ms=>{if(ms.every(m=>m.target&&m.target.dataset&&m.target.dataset.cu))return;if(!q)q=requestAnimationFrame(vis)});
