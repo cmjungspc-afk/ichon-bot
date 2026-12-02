@@ -3812,7 +3812,7 @@ try{decorate()}catch(e){}
     const st=()=>{const k=Math.min(1,(performance.now()-t0)/Dd),e=1-Math.pow(1-k,3);el.textContent=k>=1?t:fmt(v*e);if(k<1)requestAnimationFrame(st)};el.textContent=fmt(0);requestAnimationFrame(st)}
   async function type(k,line,my){const text=typeof line==='string'?line:line.t,f=typeof line==='string'?null:line.f;slide.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));if(f){const els=slide.querySelectorAll(f);els.forEach(e=>e.classList.add('hl'));if(els[0]){const r=els[0].getBoundingClientRect(),R=slide.getBoundingClientRect();if(r.top<R.top||r.bottom>R.bottom)slide.scrollTo({top:slide.scrollTop+r.top-R.top-50,behavior:'smooth'})}}const row=document.createElement('div');row.className='bmsg';row.dataset.k=k;row.innerHTML=`<span class="av">${botSVG(k)}</span><div><em>${esc(BN[k])}</em><p></p></div>`;chat.appendChild(row);
     const p=row.querySelector('p');const big=slide.querySelector('.bph .cm');if(big)big.classList.add('talk');cast.querySelector(`.cm[data-k="${k}"]`)?.classList.add('talk');
-    const sp=TH==='report'?19:TH==='cute'?18:14;let n=0;
+    const sp=TH==='report'?26:TH==='cute'?24:19;let n=0;
     for(const ch of text){if(my!==run)return;if(skip){p.textContent=text;break}p.textContent+=ch;if(ch.trim()&&!/[.,·()]/.test(ch)&&(n++%2===0||TH==='report'))snd().key();chat.scrollTop=chat.scrollHeight;await sleep(/[.!?]/.test(ch)?sp*5:sp)}
     skip=false;chat.scrollTop=chat.scrollHeight;snd().end();if(big)big.classList.remove('talk');cast.querySelector(`.cm[data-k="${k}"]`)?.classList.remove('talk')}
   async function play(i){const my=++run;skip=false;idx=Math.max(0,Math.min(i,D.slides.length-1));const s=D.slides[idx];
@@ -3821,7 +3821,7 @@ try{decorate()}catch(e){}
     cast.querySelectorAll('.cm').forEach(e=>e.classList.toggle('on',e.dataset.k===s.bot));
     setTimeout(()=>{if(my===run)slide.querySelectorAll('.bnum').forEach(countUp)},350);
     const sep=document.createElement('p');sep.className='bsep';sep.textContent=`${idx+1}. ${s.title}`;chat.appendChild(sep);chat.scrollTop=chat.scrollHeight;
-    await sleep(550);for(const l of s.lines){if(my!==run)return;await type(s.bot,l,my);await sleep(380)}
+    await sleep(650);for(const l of s.lines){if(my!==run)return;await type(s.bot,l,my);await sleep(600)}
     if(my!==run)return;if(idx===D.slides.length-1){const e=document.createElement('div');e.className='bend';e.innerHTML='<button type="button" data-a="again">처음부터 다시</button><button type="button" data-a="menu">다른 기간 보고받기</button><button type="button" data-a="close">닫기</button>';chat.appendChild(e);chat.scrollTop=chat.scrollHeight;return}
     if(auto){await sleep(2800);if(my===run){slide.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));play(idx+1)}}}
   btn.addEventListener('click',open);
