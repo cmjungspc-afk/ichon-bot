@@ -1893,7 +1893,9 @@ html.tech.report #brief .bmsg p{border-radius:0;background:transparent;border:0;
 html:not(.tech) #brief .bmsg p{border-width:2px;border-radius:6px 16px 16px 16px}
 #brief .bmsg:last-child p::after{content:"▍";color:var(--b-acc);animation:none}
 #brief .bend{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px 0}
-#brief .bctl{flex:none;display:grid;grid-template-columns:1fr 1.3fr 1fr 1fr;gap:6px}
+#brief .bctl{flex:none;display:grid;grid-template-columns:1fr 1.25fr 1fr 1fr 1fr;gap:6px}
+@media(max-width:480px){html #brief .bctl button{font-size:12.5px!important;padding:10px 2px!important}}
+html #brief .bctl button[data-a=voice].on{border-color:var(--b-acc)!important;color:var(--b-acc)!important}
 html #brief .bctl button{padding:10px 4px;font-size:14px}
 html #brief .bctl button[data-a=auto].on{background:var(--b-acc)!important;color:var(--b-bg)!important;border-color:var(--b-acc)!important}
 html.tech:not(.report) #brief .bctl button[data-a=auto].on{color:#0b0f14!important}
@@ -1970,6 +1972,36 @@ html #brief .bscope button{padding:8px 14px;font-size:14.5px;border-radius:999px
 html #brief .bscope button.on{background:var(--b-ink)!important;color:var(--b-bg)!important;border-color:var(--b-ink)!important}
 html.tech:not(.report) #brief .bscope button.on{background:var(--b-acc)!important;color:#0b0f14!important;border-color:var(--b-acc)!important}
 html:not(.tech) #brief .bscope button.on{background:#f6c453!important;color:#5b4636!important;border-color:#5b4636!important}
+
+/* 자막 방식 + 큰 화면 */
+#brief .bstage{flex:1!important;height:auto!important;min-height:0!important}
+#brief .bslide{font-size:15.5px}
+#brief .bbars{height:clamp(150px,30vh,320px)}
+#brief .bbars.mini{height:clamp(110px,20vh,220px)}
+#brief .bnum{font-size:clamp(44px,7.5vh,76px)}
+#brief .bduo .bnum{font-size:clamp(34px,6vh,60px)}
+#brief .bc em{font-size:11.5px}
+#brief .hr{grid-template-columns:96px 1fr 64px;font-size:15px}#brief .tk{height:18px}
+#brief .bparts b{font-size:19px}#brief .bparts em{font-size:13px}
+#brief .btl li,#brief .bcols ol,#brief .bcols ul{font-size:15.5px}
+#brief h2{font-size:clamp(22px,3.6vh,32px)}
+#brief .bph svg{width:clamp(62px,9vh,96px)!important;height:clamp(62px,9vh,96px)!important}
+#brief .bsay{flex:none;display:flex;gap:12px;align-items:flex-start;min-height:118px;background:var(--b-pan);border:1px solid var(--b-line);border-radius:var(--b-r);padding:12px 14px;box-sizing:border-box;cursor:pointer;position:relative}
+html:not(.tech) #brief .bsay{border-width:2.5px;box-shadow:0 4px 0 var(--b-line)}
+html.tech:not(.report) #brief .bsay{border-color:rgba(200,255,46,.35)}
+html.tech.report #brief .bsay{border-left:4px solid var(--b-acc)}
+#brief .bsay .av{width:62px;height:62px;flex:none}#brief .bsay .av svg{width:100%;height:100%}
+#brief .bsay .sx{flex:1;min-width:0}
+#brief .bsay em{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:var(--b-acc);margin-bottom:3px}
+#brief .bsay p{margin:0;font-size:18px;line-height:1.55;word-break:keep-all;min-height:2.6em}
+html.tech.report #brief .bsay p{font-family:"Courier New",ui-monospace,monospace;font-size:17px}
+#brief .bsay.typing p::after{content:"▍";color:var(--b-acc)}
+#brief .bsay .dots{display:flex;gap:4px;margin-top:6px}
+#brief .bsay .dots b{width:7px;height:7px;border-radius:50%;background:var(--b-line)}#brief .bsay .dots b.d{background:var(--b-sub)}#brief .bsay .dots b.c{background:var(--b-acc)}
+#brief .bsay .bend{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+@media(max-width:560px){#brief .bsay{min-height:112px;padding:10px 12px}#brief .bsay .av{width:48px;height:48px}#brief .bsay p{font-size:16px}#brief .hr{grid-template-columns:78px 1fr 56px;font-size:14px}}
+@keyframes bSayIn{from{opacity:.0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){html #brief .bsay.typing p{animation:bSayIn .25s ease-out both!important}html #brief .bsay .dots b.c{animation:botAnt 1s ease-in-out infinite!important}html #brief .bsay.typing p::after{animation:botAnt .8s steps(2) infinite!important}}
 .lock{position:fixed;inset:0;z-index:9999;background:#0b0d10;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#111418;border:1px solid #262c34;border-radius:3px;padding:28px 22px;max-width:340px;width:100%;text-align:left;font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;color:#ecebe6;
  border-radius:10px}
@@ -3790,19 +3822,33 @@ try{decorate()}catch(e){}
 <div class="bpick"><div class="bcrowd">${['mc','sales','loss','cost','labor','profit','prod','sku'].map((k,i)=>`<span class="bmem" style="--i:${i}">${botSVG(k)}</span>`).join('')}</div>
 <p class="bq">어떤 보고를 받을까요?</p><div class="bscope"></div><div class="bper"></div></div>
 <div class="bshow" hidden><div class="bstage"><div class="bslide"></div><div class="bprog"><i></i></div></div>
-<div class="bcast"></div><div class="bchat" aria-live="polite"></div>
-<div class="bctl"><button type="button" data-a="prev">◀ 이전</button><button type="button" data-a="auto" class="on">자동 넘김 ON</button><button type="button" data-a="next">다음 ▶</button><button type="button" data-a="menu">기간 선택</button></div></div></div>`;
+<div class="bcast"></div><div class="bsay" aria-live="polite"><span class="av"></span><div class="sx"><em></em><p></p><i class="dots"></i></div></div>
+<div class="bctl"><button type="button" data-a="prev">◀ 이전</button><button type="button" data-a="auto" class="on">자동 넘김 ON</button><button type="button" data-a="voice" class="on">음성 ON</button><button type="button" data-a="next">다음 ▶</button><button type="button" data-a="menu">기간 선택</button></div></div></div>`;
   document.body.appendChild(ov);
-  const Q=s=>ov.querySelector(s),slide=Q('.bslide'),cast=Q('.bcast'),chat=Q('.bchat'),cnt=Q('.bcount'),prog=Q('.bprog i');
+  const Q=s=>ov.querySelector(s),slide=Q('.bslide'),cast=Q('.bcast'),chat=Q('.bsay'),cnt=Q('.bcount'),prog=Q('.bprog i');
   let D=null,idx=0,run=0,auto=true,skip=false,speaking=null;
+  setTimeout(()=>{const vb=ov.querySelector('[data-a=voice]');if(!vb)return;if(!VO.ok){vb.hidden=true;return}vb.classList.toggle('on',VO.on);vb.textContent='음성 '+(VO.on?'ON':'OFF')},0);
   const SCOPES=[['','전체'],['sand','샌드'],['hall','선물류'],['drink','음료'],['cake','케익'],['bread','제빵']];let SC='';
   const drawPick=()=>{Q('.bscope').innerHTML=SCOPES.map(([v,l])=>`<button type="button" data-sc="${v}" class="${v===SC?'on':''}">${v?esc(l):'전체 보고받기'}</button>`).join('');
     const sl=(SCOPES.find(x=>x[0]===SC)||[])[1];Q('.bper').innerHTML=briefPeriods().map(([v,l],i)=>`<button type="button" data-per="${v}" class="${v==='ytd'?'big':''}" style="--i:${i}">${v==='ytd'?`<b>${SC?esc(sl)+' ':''}${esc(l)} 보고받기</b><small>${SC?(SC==='hall'||SC==='drink'?'홀 파트 · 매출·로스·판매 인건비·SKU':'제조 파트 · 매출·로스·제조 인건비·생산·SKU'):'매출·로스·원가·인건비·손익·생산·SKU 전부'}</small>`:esc(l)}</button>`).join('')};drawPick();
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  function showPick(){run++;Q('.bpick').hidden=false;Q('.bshow').hidden=true;cnt.textContent='';Q('.bttl').textContent='보고받기'}
+  /* ---- 실제 음성 (기기에 있는 가장 자연스러운 한국어 목소리를 골라 씀) ---- */
+  const VO={ok:'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window,on:true,v:null,rate:1.03,cps:6.2,pitch:{mc:1,sales:1.04,loss:.97,cost:1.02,labor:.98,profit:1.03,prod:.99,sku:1.05}};
+  try{VO.on=localStorage.getItem('ib_voice')!=='0'}catch(e){}
+  const pickVoice=()=>{if(!VO.ok)return null;const vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang)||/korean|한국/i.test(v.name));if(!vs.length)return null;
+    const sc=v=>(/natural|neural|online/i.test(v.name)?60:0)+(/premium|enhanced|고품질/i.test(v.name)?50:0)+(/sunhi|injoon|hyunsu|yuna|google|samsung/i.test(v.name)?25:0)+(v.localService?0:8)-(/compact|eloquence|grandma|grandpa|rocko|shelley|sandy|flo|reed/i.test(v.name)?80:0);
+    return vs.sort((a,b)=>sc(b)-sc(a))[0]};
+  if(VO.ok){VO.v=pickVoice();try{speechSynthesis.addEventListener('voiceschanged',()=>{VO.v=pickVoice()})}catch(e){speechSynthesis.onvoiceschanged=()=>{VO.v=pickVoice()}}}
+  /* 읽기 좋게: 기호·상품번호를 말로 바꿈 */
+  const speakText=t=>String(t).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,'').replace(/(\d+)~(\d+)월/g,'$1월부터 $2월')
+    .replace(/(\d+)\/(\d+)~(\d+)\/(\d+)/g,'$1월 $2일부터 $3월 $4일').replace(/(\d+)\/(\d+)일/g,'$1월 $2일').replace(/(\d+)\/(\d+)/g,'$1월 $2일').replace(/→/g,', ').replace(/·/g,', ')
+    .replace(/([+])(\d)/g,'플러스 $2').replace(/(^|[\s(])-(\d)/g,'$1마이너스 $2').replace(/%p/g,'퍼센트포인트').replace(/%/g,'퍼센트')
+    .replace(/(^|[\s,])\d{2}[가-힣A-Za-z]{0,3}\)(?=[가-힣A-Za-z])/g,'$1').replace(/(^|[\s,])(?:N|PC|RB일|LAG)\)(?=[가-힣A-Za-z])/g,'$1').replace(/_(제과기타|제과|쇼트|홀)/g,' ').replace(/_/g,' ')
+    .replace(/SKU/g,'에스케이유').replace(/PC이촌점/g,'피씨 이촌점').replace(/\bst/g,'스타일').replace(/[()]/g,', ').replace(/\s+,/g,',').replace(/,(\s*,)+/g,',').replace(/,\s*([.!?])/g,'$1').replace(/,\s*(?=(입니다|이에요|예요|는 |은 |는$))/g,' ').replace(/\s+/g,' ').trim();
+  function showPick(){run++;try{if(VO.ok)speechSynthesis.cancel()}catch(e){}Q('.bpick').hidden=false;Q('.bshow').hidden=true;cnt.textContent='';Q('.bttl').textContent='보고받기'}
   function open(){ov.hidden=false;document.body.classList.add('bopen');showPick()}
-  function close(){run++;ov.hidden=true;document.body.classList.remove('bopen')}
-  function start(per){D=window.briefData(per,SC);Q('.bpick').hidden=true;Q('.bshow').hidden=false;Q('.bttl').textContent=`${D.label} 보고`;chat.innerHTML='';
+  function close(){run++;try{speechSynthesis.cancel()}catch(e){}ov.hidden=true;document.body.classList.remove('bopen')}
+  function start(per){if(VO.ok&&VO.on){try{VO.v=VO.v||pickVoice();const w=new SpeechSynthesisUtterance(' ');w.volume=0;speechSynthesis.speak(w)}catch(e){}}D=window.briefData(per,SC);Q('.bpick').hidden=true;Q('.bshow').hidden=false;Q('.bttl').textContent=`${D.label} 보고`;resetSay();
     const ks=[...new Set(D.slides.map(s=>s.bot))];cast.innerHTML=ks.map(k=>`<span class="cm" data-k="${k}">${botSVG(k)}<em>${esc(D&&(window.__botName||{})[k]||'')}</em></span>`).join('');
     cast.querySelectorAll('.cm').forEach(e=>{const k=e.dataset.k;e.querySelector('em').textContent=(BN[k]||'')});play(0)}
   const BN={mc:'진행봇',sales:'매출봇',loss:'로스봇',cost:'원가봇',labor:'인건비봇',profit:'손익봇',prod:'생산봇',sku:'SKU봇'};
@@ -3810,23 +3856,33 @@ try{decorate()}catch(e){}
   function countUp(el){const t=el.textContent,m=t.match(/^([+\-−]?)([\d,]*\.?\d+)(.*)$/);if(!m||red)return;const raw=m[2],dec=(raw.split('.')[1]||'').length,comma=raw.includes(','),v=parseFloat(raw.replace(/,/g,''));if(!isFinite(v))return;
     const fmt=x=>{let s=x.toFixed(dec);if(comma){const [a,b]=s.split('.');s=a.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b?'.'+b:'')}return m[1]+s+m[3]};const t0=performance.now(),Dd=900;
     const st=()=>{const k=Math.min(1,(performance.now()-t0)/Dd),e=1-Math.pow(1-k,3);el.textContent=k>=1?t:fmt(v*e);if(k<1)requestAnimationFrame(st)};el.textContent=fmt(0);requestAnimationFrame(st)}
-  async function type(k,line,my){const text=typeof line==='string'?line:line.t,f=typeof line==='string'?null:line.f;slide.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));if(f){const els=slide.querySelectorAll(f);els.forEach(e=>e.classList.add('hl'));if(els[0]){const r=els[0].getBoundingClientRect(),R=slide.getBoundingClientRect();if(r.top<R.top||r.bottom>R.bottom)slide.scrollTo({top:slide.scrollTop+r.top-R.top-50,behavior:'smooth'})}}const row=document.createElement('div');row.className='bmsg';row.dataset.k=k;row.innerHTML=`<span class="av">${botSVG(k)}</span><div><em>${esc(BN[k])}</em><p></p></div>`;chat.appendChild(row);
-    const p=row.querySelector('p');const big=slide.querySelector('.bph .cm');if(big)big.classList.add('talk');cast.querySelector(`.cm[data-k="${k}"]`)?.classList.add('talk');
-    const sp=TH==='report'?26:TH==='cute'?24:19;let n=0;
-    for(const ch of text){if(my!==run)return;if(skip){p.textContent=text;break}p.textContent+=ch;if(ch.trim()&&!/[.,·()]/.test(ch)&&(n++%2===0||TH==='report'))snd().key();chat.scrollTop=chat.scrollHeight;await sleep(/[.!?]/.test(ch)?sp*5:sp)}
-    skip=false;chat.scrollTop=chat.scrollHeight;snd().end();if(big)big.classList.remove('talk');cast.querySelector(`.cm[data-k="${k}"]`)?.classList.remove('talk')}
-  async function play(i){const my=++run;skip=false;idx=Math.max(0,Math.min(i,D.slides.length-1));const s=D.slides[idx];
+  async function type(k,line,my){const text=typeof line==='string'?line:line.t,f=typeof line==='string'?null:line.f;slide.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));if(f){const els=slide.querySelectorAll(f);els.forEach(e=>e.classList.add('hl'));if(els[0]){const r=els[0].getBoundingClientRect(),R=slide.getBoundingClientRect();if(r.top<R.top||r.bottom>R.bottom)slide.scrollTo({top:slide.scrollTop+r.top-R.top-50,behavior:'smooth'})}}chat.querySelector('.bend')?.remove();chat.querySelector('.av').innerHTML=botSVG(k);chat.querySelector('em').textContent=BN[k];const p=chat.querySelector('p');p.textContent='';chat.classList.remove('fin');chat.classList.add('typing');
+    const big=slide.querySelector('.bph .cm');if(big)big.classList.add('talk');chat.classList.add('talk');cast.querySelector(`.cm[data-k="${k}"]`)?.classList.add('talk');
+    const sp=TH==='report'?36:TH==='cute'?34:30;let n=0;const spoke=VO.on&&VO.ok;
+    if(spoke){/* 실제 음성: 말하는 속도에 맞춰 글자를 보여줌 */
+      const said=speakText(text);let done=false,pos=0;const u=new SpeechSynthesisUtterance(said);u.lang='ko-KR';if(VO.v)u.voice=VO.v;u.rate=VO.rate;u.pitch=VO.pitch[k]||1;
+      const fin=new Promise(r=>{u.onend=u.onerror=()=>{done=true;r()}});u.onboundary=e=>{if(e.charIndex!=null)pos=Math.max(pos,Math.round(e.charIndex/said.length*text.length))};
+      try{speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){done=true}
+      const t0=performance.now(),est=said.length*(1000/VO.cps)/VO.rate;let guard=0;
+      while(!done&&my===run&&!skip){const byT=Math.floor((performance.now()-t0)/est*text.length);p.textContent=text.slice(0,Math.min(text.length,Math.max(pos,byT)));await sleep(60);if(++guard>1200)break}
+      if(my!==run||skip){try{speechSynthesis.cancel()}catch(e){}}p.textContent=text;if(my!==run)return}
+    else for(const ch of text){if(my!==run)return;if(skip){p.textContent=text;break}p.textContent+=ch;if(ch.trim()&&!/[.,·()]/.test(ch)&&(n++%2===0||TH==='report'))snd().key();await sleep(/[.!?]/.test(ch)?sp*6:/[,]/.test(ch)?sp*3:sp)}
+    skip=false;if(!spoke)snd().end();chat.classList.remove('typing');chat.classList.add('fin');if(big)big.classList.remove('talk');chat.classList.remove('talk');cast.querySelector(`.cm[data-k="${k}"]`)?.classList.remove('talk');
+    if(my===run)await sleep(spoke?700:900+Math.min(3200,text.length*28))}
+  function resetSay(){chat.querySelector('.bend')?.remove();chat.querySelector('p').textContent='';chat.querySelector('em').textContent='';chat.querySelector('.av').innerHTML='';chat.querySelector('.dots').innerHTML=''}
+  async function play(i){const my=++run;try{if(VO.ok)speechSynthesis.cancel()}catch(e){}skip=false;idx=Math.max(0,Math.min(i,D.slides.length-1));const s=D.slides[idx];
     cnt.textContent=`${idx+1} / ${D.slides.length}`;prog.style.width=((idx+1)/D.slides.length*100)+'%';snd().flip();
     slide.className='bslide';void slide.offsetWidth;slide.innerHTML=`<div class="bhd"><div class="bph"><span class="cm" data-k="${s.bot}">${botSVG(s.bot)}<em>${esc(BN[s.bot])}</em></span></div><div class="bht"><p class="kick">${esc(s.kick)}<span>${String(idx+1).padStart(2,'0')}</span></p><h2>${esc(s.title)}</h2></div></div><div class="bbody">${s.html}</div>`;slide.classList.add('in');
     cast.querySelectorAll('.cm').forEach(e=>e.classList.toggle('on',e.dataset.k===s.bot));
     setTimeout(()=>{if(my===run)slide.querySelectorAll('.bnum').forEach(countUp)},350);
-    const sep=document.createElement('p');sep.className='bsep';sep.textContent=`${idx+1}. ${s.title}`;chat.appendChild(sep);chat.scrollTop=chat.scrollHeight;
-    await sleep(650);for(const l of s.lines){if(my!==run)return;await type(s.bot,l,my);await sleep(600)}
-    if(my!==run)return;if(idx===D.slides.length-1){const e=document.createElement('div');e.className='bend';e.innerHTML='<button type="button" data-a="again">처음부터 다시</button><button type="button" data-a="menu">다른 기간 보고받기</button><button type="button" data-a="close">닫기</button>';chat.appendChild(e);chat.scrollTop=chat.scrollHeight;return}
-    if(auto){await sleep(2800);if(my===run){slide.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));play(idx+1)}}}
+    resetSay();const dots=chat.querySelector('.dots'),NL=s.lines.length;
+    await sleep(800);for(let j=0;j<NL;j++){if(my!==run)return;dots.innerHTML=NL>1?Array.from({length:NL},(_,q)=>`<b class="${q<j?'d':q===j?'c':''}"></b>`).join(''):'';await type(s.bot,s.lines[j],my)}
+    if(my!==run)return;if(idx===D.slides.length-1){const e=document.createElement('div');e.className='bend';e.innerHTML='<button type="button" data-a="again">처음부터 다시</button><button type="button" data-a="menu">다른 보고받기</button><button type="button" data-a="close">닫기</button>';chat.querySelector('.sx').appendChild(e);return}
+    if(auto){await sleep(1800);if(my===run){slide.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));play(idx+1)}}}
   btn.addEventListener('click',open);
-  ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.closest('.bchat'))skip=true;return}const a=b.dataset.a,per=b.dataset.per;
-    if(b.dataset.sc!=null){SC=b.dataset.sc;drawPick();return}if(per){start(per);return}if(a==='close')close();else if(a==='menu')showPick();else if(a==='next'&&D)play(idx+1);else if(a==='prev'&&D)play(idx-1);else if(a==='again'&&D){chat.innerHTML='';play(0)}
+  ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.closest('.bsay'))skip=true;return}const a=b.dataset.a,per=b.dataset.per;
+    if(b.dataset.sc!=null){SC=b.dataset.sc;drawPick();return}if(per){start(per);return}if(a==='close')close();else if(a==='menu')showPick();else if(a==='next'&&D)play(idx+1);else if(a==='prev'&&D)play(idx-1);else if(a==='again'&&D){resetSay();play(0)}
+    else if(a==='voice'){VO.on=!VO.on;try{localStorage.setItem('ib_voice',VO.on?'1':'0')}catch(e){}b.classList.toggle('on',VO.on);b.textContent='음성 '+(VO.on?'ON':'OFF');if(!VO.on)try{speechSynthesis.cancel()}catch(e){}}
     else if(a==='auto'){auto=!auto;b.classList.toggle('on',auto);b.textContent='자동 넘김 '+(auto?'ON':'OFF');if(auto&&D&&!chat.querySelector('.bend'))play(idx+1)}});
   document.addEventListener('keydown',e=>{if(ov.hidden)return;if(e.key==='Escape')close();if(e.key==='ArrowRight'&&D)play(idx+1);if(e.key==='ArrowLeft'&&D)play(idx-1)});
   if(/[?&]brief=/.test(location.search)){const per=(location.search.match(/[?&]brief=([^&]+)/)||[])[1],sc=(location.search.match(/[?&]bsc=([^&]+)/)||[])[1];if(sc){SC=sc;drawPick()}open();if(per&&per!=='pick')setTimeout(()=>start(per),50)}
