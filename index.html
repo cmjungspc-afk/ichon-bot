@@ -1241,17 +1241,46 @@ html.tech #v-loss .br .t i{background:var(--bad)!important}
 html.tech #v-sales .card,html.tech #v-loss .card,html.tech #v-pl .card{background:var(--surf)!important}
 html.tech #instBtn{background:var(--acc)!important;color:var(--onacc)!important;border-color:var(--acc)!important}
 html.tech #instBtn .iic{background:transparent!important}html.tech #instBtn .ia,html.tech #instBtn .it b{color:var(--onacc)!important}
+
+/* ===== 형광 포인트 복귀 + 상사용 강조 ===== */
+html.tech{--acc:#c8ff2e;--acct:#c8ff2e;--onacc:#0b0d10;--cool:#2fd2ff;--good:#3cf0a8;--bad:#ff5b4a;--warn:#ffc83d;--vio:#b48cff}
+html.tech:not(.tdark){--acc:#c8ff2e;--acct:#4f6e00;--onacc:#0b0d10;--cool:#0a7fb0;--good:#0b8f58;--bad:#d93a2b;--warn:#a86d00;--vio:#6b46d6}
+html.tech:not(.tdark) .card h3::before,html.tech:not(.tdark) .lgs .lgc,html.tech:not(.tdark) .b26{background:var(--acct)!important}
+html.tech:not(.tdark) .lgs .lgc,html.tech:not(.tdark) .lgs circle{stroke:var(--acct)!important}
+html.tech:not(.tdark) .b26{fill:var(--acct)!important}
+html.tech:not(.tdark) .logo .la{stroke:var(--acct)!important}
+html.tech:not(.tdark) .tag .mono{color:var(--acct)!important}
+/* 한눈 지표 */
+.hero{margin:14px 0 4px}
+.hero-t{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.hero-t b{font-size:13px;letter-spacing:1px;color:var(--acct,#4f6e00)}
+.hero-t span{font-size:12px;color:var(--sub)}
+.hero-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.hc{position:relative;padding:10px 12px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surf2,#f7f7f3);overflow:hidden}
+.hc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--good)}
+.hc.b::before{background:var(--bad)}
+.hc span{display:block;font-size:12px;color:var(--sub);letter-spacing:.3px}
+.hc b{display:block;font-family:"IBM Plex Mono","IBM Plex Sans KR",monospace;font-size:clamp(20px,3.2vw,28px);font-weight:600;line-height:1.2;color:var(--ink);letter-spacing:-.5px;white-space:nowrap}
+.hc em{display:block;font-style:normal;font-family:"IBM Plex Mono","IBM Plex Sans KR",monospace;font-size:12px;color:var(--good);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc.b em{color:var(--bad)}
+@media(max-width:640px){.hero-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 보고용 강조: 제목줄·핵심 숫자 */
+html.tech h1{color:var(--ink)!important}
+html.tech .six .krow .kpi:first-of-type b,html.tech #kpis .krow .kpi:first-of-type b,html.tech .kpis.mk .krow .kpi:first-of-type b{font-size:20px!important}
+html.tech .togb .ctat::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:3px}
+html.tech .tab[aria-pressed=true],html.tech:not(.tdark) .tab[aria-pressed=true]{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--onacc)!important}
+html.tech .tab[aria-pressed=true] .ic,html.tech:not(.tdark) .tab[aria-pressed=true] .ic{color:var(--onacc)!important}
 .lock{position:fixed;inset:0;z-index:9999;background:#0b0d10;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#111418;border:1px solid #262c34;border-radius:3px;padding:28px 22px;max-width:340px;width:100%;text-align:left;font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;color:#ecebe6;
  border-radius:10px}
 .lockm{width:44px;height:44px;color:#ecebe6;margin-bottom:10px}.lockm svg{width:100%;height:100%}
-.lockk{font-family:"IBM Plex Mono",monospace!important;font-size:11px!important;letter-spacing:1.5px;color:#4d9bff!important;margin:0 0 2px!important}
+.lockk{font-family:"IBM Plex Mono",monospace!important;font-size:11px!important;letter-spacing:1.5px;color:#c8ff2e!important;margin:0 0 2px!important}
 .lockc h2{margin:0 0 8px;font-size:26px;font-weight:600;letter-spacing:-.5px}.lockc>*{max-width:100%}.lockc p{width:100%;font-size:14px;color:#8c949e;margin:0 0 16px}
-.lockc input{flex:none!important;display:block;min-height:50px;height:50px;font-family:"IBM Plex Mono",monospace!important;letter-spacing:3px;color:#ecebe6!important;-webkit-text-fill-color:#ecebe6;caret-color:#4d9bff;width:100%;box-sizing:border-box;font-size:18px;padding:11px 14px;border:1px solid #39414b;border-radius:6px;margin-bottom:10px;background:#15191e}
-.lockc input:focus{outline:none;border-color:#4d9bff}
-.lockc button{flex:none!important;display:block;width:100%;font:inherit;font-size:16px;font-weight:600;padding:12px;border:0;border-radius:2px;background:#4d9bff;color:#fff;cursor:pointer;letter-spacing:.5px;border-radius:6px}
+.lockc input{flex:none!important;display:block;min-height:50px;height:50px;font-family:"IBM Plex Mono",monospace!important;letter-spacing:3px;color:#ecebe6!important;-webkit-text-fill-color:#ecebe6;caret-color:#c8ff2e;width:100%;box-sizing:border-box;font-size:18px;padding:11px 14px;border:1px solid #39414b;border-radius:6px;margin-bottom:10px;background:#15191e}
+.lockc input:focus{outline:none;border-color:#c8ff2e}
+.lockc button{flex:none!important;display:block;width:100%;font:inherit;font-size:16px;font-weight:600;padding:12px;border:0;border-radius:2px;background:#c8ff2e;color:#0b0d10;cursor:pointer;letter-spacing:.5px;border-radius:6px}
 .lockmsg{color:#ff5b4a!important;margin-top:10px!important;min-height:1em}
-.newdata{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:9000;font:inherit;font-size:14px;padding:9px 16px;border:1px solid #4d9bff;border-radius:2px;background:#111418;color:#4d9bff;cursor:pointer}.newdata[hidden]{display:none}
+.newdata{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:9000;font:inherit;font-size:14px;padding:9px 16px;border:1px solid #c8ff2e;border-radius:2px;background:#111418;color:#c8ff2e;cursor:pointer}.newdata[hidden]{display:none}
 </style>
 </head>
 <body><div id="lock" class="lock" hidden><form id="lockF" class="lockc"><div class="lockm" id="lockMark"><svg viewBox="0 0 48 48" class="logo" aria-hidden="true"><path d="M6 14V6h8M34 6h8v8M42 34v8h-8M14 42H6v-8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 31V24c0-5 5-8.5 11-8.5S35 19 35 24v7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19 22l2 4M24 20.5l2 4.5M29 22l1.5 3.5" class="la" stroke-width="2"/><path d="M13 35h22" class="la" stroke-width="2"/></svg></div><p class="lockk">PC ICHON · STORE OPS</p><h2>이촌봇</h2><p>직원용 비밀번호를 넣어 주세요.<br>한 번 넣으면 이 기기에서는 다시 안 물어봐요.</p>
@@ -1274,6 +1303,7 @@ html.tech #instBtn .iic{background:transparent!important}html.tech #instBtn .ia,
       <h1><span class="mascot"><svg viewBox="0 0 48 48" class="logo" aria-hidden="true"><path d="M6 14V6h8M34 6h8v8M42 34v8h-8M14 42H6v-8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 31V24c0-5 5-8.5 11-8.5S35 19 35 24v7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19 22l2 4M24 20.5l2 4.5M29 22l1.5 3.5" class="la" stroke-width="2"/><path d="M13 35h22" class="la" stroke-width="2"/></svg></span>이촌봇</h1>
       <p class="tag"><span class="mono">PC ICHON · STORE OPS</span> 매출·로스·손익을 한 곳에서</p>
       <p class="upd"><span class="dot"></span>매주 수요일 업데이트</p>
+      <div id="hero"></div>
       <span class="hello" id="hello"></span>
       <button type="button" class="instb" id="instBtn" hidden><span class="iic"><svg viewBox="0 0 48 48" class="logo" aria-hidden="true"><path d="M6 14V6h8M34 6h8v8M42 34v8h-8M14 42H6v-8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 31V24c0-5 5-8.5 11-8.5S35 19 35 24v7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19 22l2 4M24 20.5l2 4.5M29 22l1.5 3.5" class="la" stroke-width="2"/><path d="M13 35h22" class="la" stroke-width="2"/></svg></span><span class="it"><b>앱으로 설치하기</b></span><span class="ia">›</span></button>
       <div class="insthelp" id="instHelp" hidden><b>앱으로 설치하는 방법</b><p id="instInapp" hidden style="background:#fff3b8;border-radius:10px;padding:8px 10px"><b>⚠️ 카카오톡·네이버 앱 안에서는 설치가 안 돼요.</b><br>화면 오른쪽 아래(또는 위) <b>⋮ 메뉴 → 다른 브라우저로 열기</b>(아이폰은 <b>Safari로 열기</b>)를 누른 뒤, 거기서 다시 [앱으로 설치하기]를 눌러 주세요.</p><p><b>갤럭시(크롬·삼성 인터넷)</b> · 주소창 옆 메뉴(⋮ 또는 ≡) → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b></p><p><b>아이폰(사파리)</b> · 아래쪽 공유 버튼(□↑) → <b>홈 화면에 추가</b></p><p><b>PC(크롬·엣지)</b> · 주소창 오른쪽 설치 아이콘(⊕) → 설치</p><button type="button" class="sb mini" id="instClose">닫기</button></div>
@@ -1746,6 +1776,7 @@ function decorate(){try{
   for(const b of document.querySelectorAll('.tab'))if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin',ICON[TI[b.dataset.v]]||'');
   document.querySelectorAll('.kpi').forEach(k=>{if(!k.querySelector('svg'))k.insertAdjacentHTML('afterbegin',ICON[k.dataset.ic||'coin'])});
   {const d1=S_END,m=+d1.slice(5,7),dd=+d1.slice(8),last=new Date(+d1.slice(0,4),m,0).getDate();const rp=new Set((PG&&PG.weekly||[]).filter(x=>x.report_date.slice(0,7)===d1.slice(0,7)).map(x=>+x.report_date.slice(8)));const nx=reportSchedule(+d1.slice(0,4),m).find(x=>x.day>dd&&!rp.has(x.day));$('#ctaSub').textContent=`${m}/1~${m}/${dd} 데이터 · `+(nx?`다음 보고 ${m}/${nx.day}${nx.end?' 월말':'(수)'} D-${nx.day-dd}`:`${m}월 마감 보고 반영 완료`);}
+  try{const h=$('#hero');if(h)h.innerHTML=heroStrip()}catch(e){}
   const d=new Date();$('#hello').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`;
 }catch(e){}}
 /* ---------- 버튼 UI ---------- */
@@ -1797,6 +1828,16 @@ function mfgData(m0,m1){const py=m=>(+m.slice(0,4)-1)+m.slice(4),p0=py(m0),p1=py
   const r1=v=>Math.round(v*10)/10,sh=S?c/S*100:0,psh=PS&&p!=null?p/PS*100:0;return{c,p,d:p==null?null:c-p,g:p?r1((c-p)/Math.abs(p)*100):null,sh,psh,dp:r1(r1(sh)-r1(psh))}}
 function mfgRow(x,perTxt,cmpTxt){if(!x)return '';const f1=v=>Number(v).toFixed(1),sg=v=>(+v>0?'+':'')+v,c=g=>g?'up':'dn';
   return `<div class="kmfl"><span class="kmt">참고</span><b>제조 인건비</b> ${esc(won(x.c))} <span class="kms">매출비 ${f1(x.sh)}% <em class="${c(x.dp<=0)}">(${sg(f1(x.dp))}%p)</em> · 전년비 <em class="${c(x.d<=0)}">${x.d==null?'-':esc(dWon(x.d))}${x.g==null?'':` (${sg(x.g)}%)`}</em></span></div>`}
+/* 맨 위 한눈 지표 (상사가 제일 먼저 보는 4개) */
+function heroStrip(){const mm=(PG&&PG.month)||S_END.slice(0,7),m=+mm.slice(5),d0=mm+'-01',dl=mm+'-'+String(new Date(+mm.slice(0,4),m,0).getDate()).padStart(2,'0'),d1=dl<S_END?dl:S_END;
+  const sg=v=>(v>0?'+':'')+v,f1=v=>Number(v).toFixed(1),r1=v=>Math.round(v*10)/10,C=[];
+  if(DS){const a=T.sales_daily({group:'L',date_from:d0,date_to:d1}).total;C.push(['매출',won(a.amt),`${sg(a.yoy)}% · ${dWon(a.diff)}`,a.diff>=0])}
+  if(LS){const l=T.loss_query({group:'L',date_from:d0,date_to:d1}).total,rp=r1(l.loss_rate_vs_sales-l.prev_loss_rate_vs_sales);C.push(['로스율',l.loss_rate_vs_sales+'%',`${sg(f1(rp))}%p · ${won(l.loss_amt)}`,rp<=0])}
+  if(PL&&PL.months.includes(mm)){const r=T.pl_query({month_from:mm,month_to:mm,items:['제상품원가','점포이익']}).items,g=k=>r.find(x=>x.name===k),c=g('제상품원가'),op=g('점포이익');
+    if(c){const dp=r1(c.ratio_cur-c.ratio_prev);C.push(['원가율',c.ratio_cur+'%',`${sg(f1(dp))}%p · ${won(c.cur)}`,dp<=0])}
+    if(op){C.push(['점포이익',won(op.cur),`${dWon(op.diff)} · 이익률 ${f1(op.ratio_cur)}%`,op.diff>=0])}}
+  if(!C.length)return '';
+  return `<div class="hero"><p class="hero-t"><b>${m}월 핵심 지표</b><span>${m}/1~${+d1.slice(8)}일 · 전년 같은 기간 대비</span></p><div class="hero-g">`+C.map(([k,v,d,g])=>`<div class="hc ${g?'g':'b'}"><span>${esc(k)}</span><b>${esc(v)}</b><em>${g?'▲':'▼'} ${esc(d)}</em></div>`).join('')+'</div></div>'}
 /* 이번달 누계 요약: 위쪽 '이번년도' 6줄과 같은 모양으로 이번 달만 */
 function monthKpis(){try{
   const mm=(PG&&PG.month)||S_END.slice(0,7),m=+mm.slice(5),d0=mm+'-01',dl=mm+'-'+String(new Date(+mm.slice(0,4),m,0).getDate()).padStart(2,'0'),d1=dl<S_END?dl:S_END;
@@ -1864,7 +1905,7 @@ function renderProd(){if(!DS||!LS)return;
   $('#prodList').innerHTML=`<div class="tw"><table class="pdtb"><thead><tr><th>상품</th><th class="n">하루 생산</th><th class="n">하루 판매</th><th class="n">로스율</th></tr></thead><tbody>${rows}${goneRows?`<tr class="gsep"><td colspan="4">✂️ 이미 컷오프된 상품 (최근 1주 넘게 판매 없음)</td></tr>`+goneRows:''}</tbody></table></div>`+
     relaunchHtml(Ls)+'<p class="s" style="margin-top:8px">하루 생산 = (판매+폐기·기부)÷판매나 로스가 있던 날 · 로스율 = 폐기·기부÷생산(간식·기타 제외) · 신규 = 판매 시작 2주 이내 · 컷오프 추천/감산 추천 = 추천 상위 10개 · 빨간 줄 = 이미 컷오프(날짜부터 판매 없음) · 증산 추천 = 기타까지 합쳐도 거의 안 남는데 잘 팔리는 상품(상위 10개) · 24시간 빵(건)·식빵·모닝롤·건포도롤·올리브치아바타·단팥빵·연유크림샌드빵·슈크림빵·소보루·메밀빵·찰떡빵·치즈브레드)은 평소엔 다음 날 조절하니까, 남은 비율 30% 이상이거나 거의 품절(1% 이하)일 때만 추천에 넣어요</p>'}
 /* ---------- 원형(도넛) 그래프 ---------- */
-const DPAL=['#4d9bff','#34c48b','#f0b43c','#9b8cff','#f0604d','#38c6d9','#e27bb1','#8fa3b8','#c9a46b','#6c7a89','#b9c2cc','#48525c'];
+const DPAL=['#c8ff2e','#2fd2ff','#ff7a45','#b48cff','#ffd23f','#3cf0a8','#ff5c93','#7d93ff','#9fb0c0','#d9d4c7','#6b7680','#48525c'];
 function donut(items,{size=210,title='',center=''}={}){const tot=items.reduce((a,x)=>a+Math.max(0,x.v),0);if(!tot)return '';
   const R=size/2,r=R*.46,cx=R,cy=R;let a0=-Math.PI/2,paths='',labs='';
   items.forEach((x,i)=>{const f=Math.max(0,x.v)/tot;if(f<=0)return;const a1=a0+f*Math.PI*2,lg=f>.5?1:0,c=x.c||DPAL[i%DPAL.length];
