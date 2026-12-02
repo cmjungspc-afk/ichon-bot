@@ -635,6 +635,13 @@ html.dark .upd{background:#2c3a24;color:#cfe8b8;border-color:#8fb870}
 .dnlg i{width:12px;height:12px;border-radius:3px;display:block}.dnlg span{word-break:keep-all;overflow-wrap:anywhere}
 .dnlg b{font-variant-numeric:tabular-nums}.dnlg em{font-style:normal;font-size:12px;min-width:52px;text-align:right}
 html.dark .dnwrap{background:#2a231c;border-color:#5a4a3a}html.dark .dnc2{fill:#f3e9da}
+
+.dnl{font-family:"Jua",sans-serif;font-size:11px;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.28);stroke-width:2px}.dnl .dnp{font-size:12px}
+.lgw{margin:0 0 12px;padding:8px 8px 2px;border:2px dashed #e3d6bf;border-radius:16px;background:#fffdf7}
+.lgs{width:100%;height:auto;display:block}.lgg{stroke:#eadfca;stroke-width:1}.lgt{font-size:11px;fill:#8a6d4f}
+.lgp{fill:none;stroke:#b8a990;stroke-width:2.5;stroke-dasharray:6 5}.lgc{fill:none;stroke:#6f9650;stroke-width:3.5;stroke-linejoin:round}
+.lga{font-family:"Jua",sans-serif;font-size:12px}.lgx{font-family:"Jua",sans-serif;font-size:12px;fill:#5b4636}.lgx.on{fill:#c27a12;font-size:14px}
+html.dark .lgw{background:#2a231c;border-color:#5a4a3a}html.dark .lgx{fill:#f3e9da}html.dark .lgg{stroke:#4a3d30}
 .lock{position:fixed;inset:0;z-index:9999;background:#f3ead9;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#fffaf1;border:3px solid #5b4636;border-radius:22px 18px 24px 17px;box-shadow:3px 4px 0 #5b4636;padding:26px 22px;max-width:340px;width:100%;text-align:center;font-family:"Jua",sans-serif;color:#5b4636}
 .lockm{font-size:44px}.lockc h2{margin:4px 0 8px;font-size:26px}.lockc>*{max-width:100%}.lockc p{width:100%;font-family:"Noto Sans KR",sans-serif;font-size:14px;color:#7a6450;margin:0 0 14px}
@@ -1102,7 +1109,7 @@ const PICON={'':'all',bread:'bread',sand:'sand',drink:'drink',cake:'cake',hall:'
 function partBar(el,rerender){seg(el,PARTS.map(x=>[x[0],x[1],ICON[PICON[x[0]]]]),PART,v=>{PART=v;try{localStorage.setItem('part',v)}catch(e){}rerender()})}
 function renderSales(){if(!DS)return;const v=UI.sales,[d0,d1]=rangeOf(v);const [pk,pl,Ls]=partOf(PART);const xf=Ls?{Ls}:{};
   partBar($('#salesPart'),renderSales);seg($('#salesPer'),perOpts(11),v,x=>{UI.sales=x;renderSales()});
-  $('#salesMain').innerHTML=v==='ytd'?localSales('월별 매출',xf,Ls?pl:''):localSales(qOf(v)+'매출',xf,Ls?pl:'');
+  $('#salesMain').innerHTML=salesLine(xf,/^\d+$/.test(v)?+v:null)+(v==='ytd'?localSales('월별 매출',xf,Ls?pl:''):localSales(qOf(v)+'매출',xf,Ls?pl:''));
   const gk=Ls?'M':'L';$('#catsT').textContent=Ls?`${pl} 중분류별`:'대분류별';
   const L=T.sales_daily({group:gk,date_from:d0,date_to:d1,filter:xf}).items.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt);$('#cats').innerHTML=donutPair(L,'')+ybars(L,x=>x.key);
   const w=T.sales_daily({group:'weekday',date_from:d0,date_to:d1,filter:xf}).items;$('#salesWd').innerHTML=d0&&d0===d1?'<p class="s">하루만 선택돼서 요일별은 생략했어요.</p>':ybars(w.map(x=>({...x,amt:Math.round(x.amt/x.days),prev_amt:x.prev_days?Math.round(x.prev_amt/x.prev_days):0})),x=>x.key+'요일');
@@ -1190,13 +1197,16 @@ function renderProd(){if(!DS||!LS)return;
     relaunchHtml(Ls)+'<p class="s" style="margin-top:8px">하루 생산 = (판매+폐기·기부)÷판매나 로스가 있던 날 · 로스율 = 폐기·기부÷생산(간식·기타 제외) · 신규 = 판매 시작 2주 이내 · 컷오프 추천/감산 추천 = 추천 상위 10개 · 빨간 줄 = 이미 컷오프(날짜부터 판매 없음) · 증산 추천 = 기타까지 합쳐도 거의 안 남는데 잘 팔리는 상품(상위 10개) · 24시간 빵(건)·식빵·모닝롤·건포도롤·올리브치아바타·단팥빵·연유크림샌드빵·슈크림빵·소보루·메밀빵·찰떡빵·치즈브레드)은 평소엔 다음 날 조절하니까, 남은 비율 30% 이상이거나 거의 품절(1% 이하)일 때만 추천에 넣어요</p>'}
 /* ---------- 원형(도넛) 그래프 ---------- */
 const DPAL=['#e0664f','#6f9650','#2b6cb0','#e09a2f','#d26a8a','#8a6ad0','#3aa98a','#b5542f','#5b8fd0','#a0a04a','#8a7a66','#c0c0c0'];
-function donut(items,{size=150,title='',center=''}={}){const tot=items.reduce((a,x)=>a+Math.max(0,x.v),0);if(!tot)return '';
-  const R=size/2,r=R*.58,cx=R,cy=R;let a0=-Math.PI/2,paths='';
+function donut(items,{size=210,title='',center=''}={}){const tot=items.reduce((a,x)=>a+Math.max(0,x.v),0);if(!tot)return '';
+  const R=size/2,r=R*.46,cx=R,cy=R;let a0=-Math.PI/2,paths='',labs='';
   items.forEach((x,i)=>{const f=Math.max(0,x.v)/tot;if(f<=0)return;const a1=a0+f*Math.PI*2,lg=f>.5?1:0,c=x.c||DPAL[i%DPAL.length];
     if(f>=.9999){paths+=`<circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="${c}" stroke-width="${R-r}"/>`}else{
     const p=(a,rr)=>`${(cx+rr*Math.cos(a)).toFixed(2)} ${(cy+rr*Math.sin(a)).toFixed(2)}`;
-    paths+=`<path d="M${p(a0,R)} A${R} ${R} 0 ${lg} 1 ${p(a1,R)} L${p(a1,r)} A${r} ${r} 0 ${lg} 0 ${p(a0,r)}Z" fill="${c}" stroke="#fffaf1" stroke-width="1.5"><title>${esc(x.k)} ${(f*100).toFixed(1)}%</title></path>`}a0=a1});
-  return `<figure class="dn"><svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${esc(title)}">${paths}<text x="${cx}" y="${cy-4}" text-anchor="middle" class="dnc1">${esc(title)}</text><text x="${cx}" y="${cy+14}" text-anchor="middle" class="dnc2">${esc(center)}</text></svg></figure>`}
+    paths+=`<path d="M${p(a0,R)} A${R} ${R} 0 ${lg} 1 ${p(a1,R)} L${p(a1,r)} A${r} ${r} 0 ${lg} 0 ${p(a0,r)}Z" fill="${c}" stroke="#fffaf1" stroke-width="1.5"><title>${esc(x.k)} ${(f*100).toFixed(1)}%</title></path>`}
+    if(f>=.06){const am=a0+f*Math.PI,rm=(R+r)/2,lx=cx+rm*Math.cos(am),ly=cy+rm*Math.sin(am);const nm=String(x.k).replace(/^\d{2}[^)]{0,3}\)/,'');const L1=nm.slice(0,5),L2=nm.length>5?nm.slice(5,10)+(nm.length>10?'…':''):'';const lines=[L1,...(L2&&f>=.1?[L2]:[]),(f*100).toFixed(1)+'%'];const y0=ly-(lines.length-1)*6;
+      labs+=`<text x="${lx.toFixed(1)}" text-anchor="middle" class="dnl">${lines.map((t,k)=>`<tspan x="${lx.toFixed(1)}" y="${(y0+k*12+4).toFixed(1)}"${k===lines.length-1?' class="dnp"':''}>${esc(t)}</tspan>`).join('')}</text>`}
+    a0=a1});
+  return `<figure class="dn"><svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${esc(title)}">${paths}${labs}<text x="${cx}" y="${cy-4}" text-anchor="middle" class="dnc1">${esc(title)}</text><text x="${cx}" y="${cy+14}" text-anchor="middle" class="dnc2">${esc(center)}</text></svg></figure>`}
 function donutPair(rows,lab){/* rows: [{key,amt,prev_amt}] → 올해·전년 도넛 + 범례 */
   const top=[...rows].filter(x=>x.amt>0||x.prev_amt>0).sort((a,b)=>b.amt-a.amt);const main=top.slice(0,7),rest=top.slice(7);
   const L=[...main];if(rest.length)L.push({key:'그 외 '+rest.length+'개',amt:rest.reduce((a,x)=>a+x.amt,0),prev_amt:rest.reduce((a,x)=>a+(x.prev_amt||0),0)});
@@ -1204,6 +1214,17 @@ function donutPair(rows,lab){/* rows: [{key,amt,prev_amt}] → 올해·전년 �
   const cur=donut(L.map((x,i)=>({k:x.key,v:x.amt,c:DPAL[i]})),{title:'올해',center:won(t)}),prv=pt?donut(L.map((x,i)=>({k:x.key,v:x.prev_amt||0,c:DPAL[i]})),{title:'전년',center:won(pt)}):'';
   const lg=L.map((x,i)=>{const c=t?x.amt/t*100:0,p=pt?(x.prev_amt||0)/pt*100:0,d=Math.round((c-p)*10)/10;return `<li><i style="background:${DPAL[i]}"></i><span>${esc(x.key)}</span><b>${c.toFixed(1)}%</b>${pt?`<em class="${Math.abs(d)<0.05?'':d>0?'up':'dn'}">${d>0?'+':''}${d.toFixed(1)}%p</em>`:''}</li>`}).join('');
   return `<div class="dnwrap"><div class="dnpair">${cur}${prv}</div><ul class="dnlg">${lg}</ul></div>`}
+/* ---------- 월별 매출 꺾은선 (올해 vs 전년, 화살표=전년 대비) ---------- */
+function salesLine(xf,sel){const R=T.sales_daily({group:'month',date_from:'2026-01-01',date_to:S_END,filter:xf,limit:99}).items.filter(x=>x.key>='2026-01').sort((a,b)=>a.key.localeCompare(b.key));if(!R.length)return '';
+  const W=640,H=230,pl=44,pr=14,pt=34,pb=30,mx=Math.max(...R.map(x=>Math.max(x.amt,x.prev_amt||0)))*1.08,mn=Math.min(...R.map(x=>Math.min(x.amt,x.prev_amt||x.amt)))*.85;
+  const X=i=>pl+(W-pl-pr)*(R.length===1?.5:i/(R.length-1)),Y=v=>pt+(H-pt-pb)*(1-(v-mn)/(mx-mn||1));
+  const path=k=>R.map((x,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(x[k]||0).toFixed(1)}`).join(' ');
+  let g='';for(let k=0;k<=3;k++){const v=mn+(mx-mn)*k/3,y=Y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="lgg"/><text x="${pl-6}" y="${(y+4).toFixed(1)}" text-anchor="end" class="lgt">${esc(won(v))}</text>`}
+  const pts=R.map((x,i)=>{const up=x.amt>=(x.prev_amt||0),c=up?'#2b8a3e':'#c0392b',on=sel&&x.key.slice(5)===String(sel).padStart(2,'0');
+    return `<circle cx="${X(i).toFixed(1)}" cy="${Y(x.amt).toFixed(1)}" r="${on?6:4}" fill="${on?'#f6c56b':'#6f9650'}" stroke="#5b4636" stroke-width="1.5"><title>${+x.key.slice(5)}월 ${won(x.amt)} (전년 ${won(x.prev_amt||0)})</title></circle>
+      <text x="${X(i).toFixed(1)}" y="${(Y(x.amt)-10).toFixed(1)}" text-anchor="middle" class="lga" fill="${c}">${up?'▲':'▼'}${x.prev_amt?Math.abs(x.yoy).toFixed(0)+'%':''}</text>
+      <text x="${X(i).toFixed(1)}" y="${H-10}" text-anchor="middle" class="lgx${on?' on':''}">${+x.key.slice(5)}월</text>`}).join('');
+  return `<div class="lgw"><p class="sixt" style="margin:0 0 2px">월별 매출 흐름 <span>초록 실선 = 올해 · 회색 점선 = 전년 · ▲▼ = 전년 같은 달 대비</span></p><svg viewBox="0 0 ${W} ${H}" class="lgs" role="img" aria-label="월별 매출 올해와 전년">${g}<path d="${path('prev_amt')}" class="lgp"/><path d="${path('amt')}" class="lgc"/>${pts}</svg></div>`}
 /* 점유비 탭 */
 const SHUI={per:'ytd'};
 function shTable(L,tot,ptot,lab,top){const r1=v=>Math.round(v*10)/10;const rows=L.filter(x=>x.amt>0||x.prev_amt>0).sort((a,b)=>b.amt-a.amt).slice(0,top||99);const mx=Math.max(...rows.map(x=>x.amt/tot*100),1);
