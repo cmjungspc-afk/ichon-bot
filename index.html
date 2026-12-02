@@ -1212,6 +1212,35 @@ html.tech .ug,html.tech .pdt,html.tech .nb{border-radius:4px!important}
 html.tech .cutl li{border-radius:6px!important}
 html.tech .logo .la{stroke:var(--acc)!important}
 html.tech .dpdrop{border-radius:8px!important}
+
+/* ===== 가독성 점검 ===== */
+html.tech .dn path{stroke:var(--surf)!important;stroke-width:2!important}
+html.tech .dn circle{stroke-opacity:1}
+html.tech .dnl,html.tech .dnl tspan{fill:#0d1014!important;stroke:none!important;font-weight:700!important;font-size:11px!important;font-family:"IBM Plex Sans KR",sans-serif!important}
+html.tech .dnp{font-family:"IBM Plex Mono",monospace!important;font-weight:600!important}
+html.tech .dnc1{fill:var(--sub)!important;stroke:none!important}html.tech .dnc2{fill:var(--ink)!important;stroke:none!important;font-weight:700!important;font-family:"IBM Plex Mono",monospace!important}
+html.tech .dlt{background:transparent!important;border:1px solid currentColor;border-radius:4px!important;padding:0 6px!important;font-family:"IBM Plex Mono",monospace!important;color:var(--sub)!important}
+html.tech .dlt.up{color:var(--good)!important}html.tech .dlt.dn{color:var(--bad)!important}
+html.tech .shbar,html.tech .shbar *{border-radius:2px!important}
+html.tech .pdc.dn{background:transparent!important;color:var(--bad)!important}
+html.tech table.pdtb tr.gsep td{background:transparent!important;color:var(--bad)!important;font-weight:700}
+html.tech table.pdtb tr.gsep.rl td{color:var(--cool)!important}
+html.tech table.pdtb tr.gone td{background:transparent!important;color:var(--sub)!important}
+html.tech .ck{background:transparent!important;border:1px solid var(--line2)!important;color:var(--sub)!important;border-radius:4px!important}
+html.tech .ck.done{color:var(--good)!important;border-color:var(--good)!important}
+html.tech .ck.now{color:var(--onacc)!important;background:var(--acc)!important;border-color:var(--acc)!important}
+html.tech .upcard h3{background:transparent!important;color:var(--ink)!important}
+html.tech .legend,html.tech .legend span,html.tech .lgd,html.tech .lgd span{color:var(--ink)!important}
+html.tech figure.dn + * , html.tech .dnw{color:var(--ink)}
+html.tech .card *[style*="color:var(--sub)"]{color:var(--sub)!important}
+html.tech .cutl li span:not(.ug):not(.pdt):not(.nb):not(.cr){color:inherit}
+
+html.tech .shbar,html.tech #v-loss .br .t,html.tech #v-sales .br .t,html.tech .br .t{background:var(--surf3)!important}
+html.tech .shbar i,html.tech #v-loss .br .t i,html.tech #v-sales .br .t i,html.tech .br .t i{background:var(--acc)!important}
+html.tech #v-loss .br .t i{background:var(--bad)!important}
+html.tech #v-sales .card,html.tech #v-loss .card,html.tech #v-pl .card{background:var(--surf)!important}
+html.tech #instBtn{background:var(--acc)!important;color:var(--onacc)!important;border-color:var(--acc)!important}
+html.tech #instBtn .iic{background:transparent!important}html.tech #instBtn .ia,html.tech #instBtn .it b{color:var(--onacc)!important}
 .lock{position:fixed;inset:0;z-index:9999;background:#0b0d10;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#111418;border:1px solid #262c34;border-radius:3px;padding:28px 22px;max-width:340px;width:100%;text-align:left;font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;color:#ecebe6;
  border-radius:10px}
@@ -2494,7 +2523,7 @@ initBuilder();
 /* ---------- 다크 모드 · 캐롤 · 눈 ---------- */
 (function(){
   const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v==='1'}catch(e){return d}},ss=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
-  let dark=ls('ib_dark',true),snow=false,music=ls('ib_sound',true),sfx=music;
+  let dark=ls('ib_dark2',true),snow=false,music=ls('ib_sound',true),sfx=music;
   const IC={music:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M15.5 9c1 .8 1.5 1.8 1.5 3s-.5 2.2-1.5 3M18 6.5c1.8 1.5 2.7 3.3 2.7 5.5S19.8 16 18 17.5"/></svg>',dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg>',snow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>'};
   const bar=document.createElement('div');bar.className='sndbar';
   bar.innerHTML=`<div class="zrow"><button type="button" id="bZin" class="zb" aria-label="확대">＋</button><button type="button" id="bZout" class="zb" aria-label="축소">－</button></div><div class="prow"><button type="button" id="bMusic" class="pill"><span class="pl-l">SOUND</span> 소리 <em></em></button><button type="button" id="bDark" class="pill">다크 <em></em></button></div>`;
@@ -2534,7 +2563,7 @@ initBuilder();
   /* 눈 더 풍성하게 */
   {const sn=document.querySelector('.snow');if(sn){let h='';for(let k=0;k<55;k++){const big=Math.random()<.22,sz=(3+Math.random()*7).toFixed(1),l=(Math.random()*100).toFixed(1),du=(7+Math.random()*12).toFixed(1),de=(-Math.random()*18).toFixed(1),op=(.55+Math.random()*.45).toFixed(2);
     h+=big?`<i class="fl" style="left:${l}%;animation-duration:${du}s;animation-delay:${de}s;font-size:${(9+Math.random()*9).toFixed(0)}px;opacity:${op}">❄</i>`:`<i style="left:${l}%;animation-duration:${du}s;animation-delay:${de}s;width:${sz}px;height:${sz}px;opacity:${op}"></i>`}sn.insertAdjacentHTML('beforeend',h)}}
-  document.getElementById('bDark').addEventListener('click',()=>{dark=!dark;ss('ib_dark',dark);apply()});
+  document.getElementById('bDark').addEventListener('click',()=>{dark=!dark;ss('ib_dark2',dark);apply()});
   /* 눈은 항상 켜짐 */
   /* 확대·축소: 버튼만 (스크롤 중 저절로 확대되던 핀치 처리 제거) */
   let zm=1;try{zm=+localStorage.getItem('ib_zoom')||1}catch(e){}
