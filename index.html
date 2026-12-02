@@ -2246,7 +2246,10 @@ function renderSales(){if(!DS)return;const v=UI.sales,[d0,d1]=rangeOf(v);const [
 /* 잘못 찍힌 상품 거르기: 한 달에 1~3개만 팔린 건 POS 펀칭 실수로 보고 SKU 개수·상품 목록에서 뺌 (매출·로스 금액 합계에는 그대로 포함) */
 const MIS_MAX=3;let _GMQ=null;
 function gmq(){if(_GMQ)return _GMQ;const D=DS,M=new Map();for(const r of D.r){if(!(r[2]>0))continue;const m=D.days[r[0]].slice(0,7);const o=M.get(r[1])||{};o[m]=(o[m]||0)+r[2];M.set(r[1],o)}return _GMQ=M}
-const skuOK=(i,lo,hi)=>{const o=gmq().get(i)||{},a=lo.slice(0,7),b=hi.slice(0,7);for(const m in o)if(m>=a&&m<=b&&o[m]>MIS_MAX)return true;return false};
+/* 옵션·소모품은 SKU 아님 (샷추가·사이즈업·오트변경·얼음컵·케이터링류·쇼핑백·초 등) — 매출 합계엔 포함 */
+const NOSKU_L=['소모품','소모','장비,기타','재료','케이터링'],OPT_RE=/추가$|변경\)?$|사이즈업|^해피오더\)옵션|얼음컵|케이터링G/;
+const isOpt=i=>{const p=DS.p[i];return NOSKU_L.includes(p[0])||OPT_RE.test(p[3]||'')||/_(체인지|추가)$/.test(p[2]||'')};
+const skuOK=(i,lo,hi)=>{if(isOpt(i))return false;const o=gmq().get(i)||{},a=lo.slice(0,7),b=hi.slice(0,7);for(const m in o)if(m>=a&&m<=b&&o[m]>MIS_MAX)return true;return false};
 function skuCalc(d0,d1,Ls){const D=DS,days=D.days,lo=d0||'2026-01-01',hi=d1||S_END,py=x=>(+x.slice(0,4)-1)+x.slice(4),plo=py(lo),phi=py(hi);
   const cur=new Map(),prv=new Map(),ok=i=>{const p=D.p[i];return !Ls||Ls.includes(p[0])},mq=new Map(),add=(M,i,m,q)=>{const o=M.get(i)||{};o[m]=(o[m]||0)+q;M.set(i,o)},pmq=new Map();
   let allAmt=0,allPAmt=0;
@@ -2265,16 +2268,16 @@ function skuCalc(d0,d1,Ls){const D=DS,days=D.days,lo=d0||'2026-01-01',hi=d1||S_E
 function skuNow(Ls){const D=DS,end=S_END,st=new Date(end);st.setDate(st.getDate()-6);const lo=st.toISOString().slice(0,10),py=x=>(+x.slice(0,4)-1)+x.slice(4),ok=i=>!Ls||Ls.includes(D.p[i][0]);
   const a=new Set(),b=new Set(),t=new Set(),pt=new Set(),sz=new Set(),q28=new Map(),pq28=new Map(),s28=new Date(end);s28.setDate(s28.getDate()-27);const lo28=s28.toISOString().slice(0,10);
   for(const r of D.r){if(!ok(r[1])||!(r[3]>0))continue;const d=D.days[r[0]];if(d>=lo28&&d<=end)q28.set(r[1],(q28.get(r[1])||0)+r[2]);if(d>=py(lo28)&&d<=py(end))pq28.set(r[1],(pq28.get(r[1])||0)+r[2])}
-  const v=i=>(q28.get(i)||0)>MIS_MAX,pv=i=>(pq28.get(i)||0)>MIS_MAX;
+  const v=i=>skuOK(i,lo,end),pv=i=>skuOK(i,py(lo),py(end));/* 현재 SKU = 최근 1주 판매, 그 달 1~3개 펀칭 실수는 뺌 */
   for(const r of D.r){if(!ok(r[1])||!(r[3]>0))continue;const d=D.days[r[0]];if(d>=lo&&d<=end&&v(r[1])){a.add(r[1]);if(isSeason(D.p[r[1]][3]))sz.add(r[1])}if(d===end&&v(r[1]))t.add(r[1]);if(d>=py(lo)&&d<=py(end)&&pv(r[1]))b.add(r[1]);if(d===py(end)&&pv(r[1]))pt.add(r[1])}
-  return{n:a.size,p:b.size,day:t.size,pday:pt.size,sn:sz.size,lo,end}}
+  return{n:a.size,p:b.size,day:t.size,pday:pt.size,sn:sz.size,lo,end,ids:a}}
 function skuMonthly(Ls){const D=DS,days=D.days,q={},ok=i=>!Ls||Ls.includes(D.p[i][0]);
   for(const r of D.r){if(!ok(r[1])||!(r[3]>0))continue;const m=days[r[0]].slice(0,7);const o=q[m]||(q[m]=new Map());o.set(r[1],(o.get(r[1])||0)+r[2])}
-  const c={};for(const m in q)c[m]=new Set([...q[m]].filter(([,v])=>v>MIS_MAX).map(([i])=>i));return c}
+  const c={};for(const m in q)c[m]=new Set([...q[m]].filter(([i,v])=>v>MIS_MAX&&!isOpt(i)).map(([i])=>i));return c}
 function renderSku(){if(!DS)return;const v=UI.sku,[d0,d1]=rangeOf(v);const [pk,pl,Ls]=partOf(PART);
   partBar($('#skuPart'),renderSku);seg($('#skuPer'),perOpts(11),v,x=>{UI.sku=x;renderSku()});
   const R=skuCalc(d0,d1,Ls),sg=x=>(x>0?'+':'')+x,per=v==='ytd'?'1~11월':v==='yday'?'어제':v+'월';
-  $('#skuT').textContent=(Ls?pl+' ':'전체 매장 ')+'SKU 현황';$('#skuS').textContent=`26년 ${per} vs 25년 같은 기간 · 한 달에 1~3개만 찍힌 상품은 펀칭 실수로 보고 뺌 (매출 합계에는 포함)`;
+  $('#skuT').textContent=(Ls?pl+' ':'전체 매장 ')+'SKU 현황';$('#skuS').textContent=`26년 ${per} vs 25년 같은 기간 · 한 달에 1~3개만 찍힌 상품(펀칭 실수)과 옵션(샷추가·사이즈업·오트변경 등)·케이터링류·소모품은 SKU에서 뺌 (매출 합계에는 포함)`;
   const dn=R.n-R.pn,ap=R.n?R.allAmt/R.n:0,pap=R.pn?R.allPAmt/R.pn:0,dap=pap?(ap-pap)/pap*100:null,top20=R.it.slice(0,Math.max(1,Math.ceil(R.n*.2))).reduce((a,x)=>a+x.amt,0),t20=R.tot?top20/R.tot*100:0;
   const cell=(lab,val,sub,good)=>`<div class="kpi"><b${good==null?'':` class="${good?'up':'dn'}"`}>${val}</b><span>${lab}${sub?' · '+sub:''}</span></div>`;
   const NW=skuNow(Ls),f=d=>+d.slice(5,7)+'/'+ +d.slice(8);
@@ -2298,8 +2301,8 @@ function renderLoss(){if(!LS)return;const v=UI.loss,[d0,d1]=rangeOf(v),t=UI.ltyp
   let main=localLoss(q,xf,Ls?pl:'');
   if(t==='기타'){const r=T.loss_query({group:'product',date_from:d0,date_to:d1,filter:{...xf,type:'기타'},limit:10});main=`<p><b>${esc((v==='ytd'?'1~11월':qOf(v).trim())+(Ls?' '+pl:''))} 기타 로스 ${esc(won(r.total.loss_amt))}</b></p><p>전년 ${esc(won(r.total.prev_loss_amt))} 대비 ${lyH(r.total.loss_amt,r.total.prev_loss_amt)}</p>`+lbars(r.items,x=>x.key)}
   $('#lossMain').innerHTML=main+(t==='간식'?'<p class="s" style="margin-top:8px">간식(직원)도 로스 합계·로스율에 들어가요.</p>':'<p class="s" style="margin-top:8px">로스에는 폐기·기부·간식·고객증정 등이 들어가고, 기타(재베이킹·가공)만 뺐어요.</p>');
-  {const pr=prodLists(Ls),cr=pr.cut;$('#cutCard').hidden=!cr.length||!!UI.ltype;$('#cutBox').innerHTML=cr.length?`<p style="color:var(--sub);font-size:13px;margin:0 0 6px">${esc(Ls?pl:'전체 매장')} · 최근 4주(11/02~11/29) · ${cr.length}개 · 시즌 상품 제외</p>`+cutHtml(cr)+seasonNote(pr.cutSeason):'';
-   const prodOK=!(Ls&&Ls.every(l=>NOPROD_L.includes(l)));$('#upCard').hidden=!prodOK||!!UI.ltype;if(prodOK)$('#upBox').innerHTML=`<p style="color:var(--sub);font-size:13px;margin:0 0 6px">${esc(Ls?pl:'전체 매장')} · 최근 4주(11/02~11/29) · 시즌 상품 포함</p>`+upHtml(pr)}
+  {const pr=prodLists(Ls),cr=pr.cut;$('#cutCard').hidden=!cr.length||!!UI.ltype;$('#cutBox').innerHTML=cr.length?`<p style="color:var(--sub);font-size:13px;margin:0 0 6px">${esc(Ls?pl:'전체 매장')} · 최근 4주(11/02~11/29) · ${cr.length}개 · 시즌·이벤트 포함</p>`+cutHtml(cr)+seasonNote(pr.cutSeason):'';
+   const prodOK=!(Ls&&Ls.every(l=>NOPROD_L.includes(l)));$('#upCard').hidden=!prodOK||!!UI.ltype;if(prodOK)$('#upBox').innerHTML=`<p style="color:var(--sub);font-size:13px;margin:0 0 6px">${esc(Ls?pl:'전체 매장')} · 최근 4주(11/02~11/29) · 시즌·이벤트 포함</p>`+upHtml(pr)}
   const f={...xf,...(t?{type:t}:{})};$('#lossLT').textContent=Ls?`${pl} 중분류별 로스`:'대분류별 로스';
   {const LI=T.loss_query({group:Ls?'mid':'L',date_from:d0,date_to:d1,filter:f}).items.filter(x=>x.loss_amt>0);$('#lossL').innerHTML=donutPair(LI.map(x=>({key:x.key,amt:x.loss_amt,prev_amt:x.prev_loss_amt||0})),'')+lbars(LI,x=>x.key)}
   $('#lossWd').innerHTML=d0&&d0===d1?'<p class="s">하루만 선택돼서 요일별은 생략했어요.</p>':lbars(T.loss_query({group:'weekday',date_from:d0,date_to:d1,filter:f}).items,x=>x.key+'요일');
@@ -2379,9 +2382,10 @@ function renderProd(){if(!DS||!LS)return;
   if(Ls&&Ls.every(l=>NOPROD_L.includes(l))){$('#prodHead').innerHTML=`<p><b>${esc(pl)}</b>는 주문 후 만들거나 완제품이라 생산 수량 관리 대상이 아니에요.</p>`;$('#prodList').innerHTML='';return}
   const r=prodLists(Ls),cutM=new Map(r.cut.slice(0,10).map(x=>[x.name,x.action])),upS=new Set([...r.up,...r.soldout].slice(0,10).map(x=>x.name));const rng=`${r.range[0].slice(5).replace('-','/')}~${r.range[1].slice(5).replace('-','/')}`;
   const md=PRODV.mode,V=x=>md==='wk'?x.wk:md==='we'?x.we:{made:x.per_day_made,sold:x.per_day_sold,lr:x.left_rate,days:x.active_days};
-  const it=r.items.filter(x=>!x.stopped&&V(x).days>0&&(x.sold>MIS_MAX||x.left>0&&x.sold>0&&x.sold+x.left>MIS_MAX)).sort((a,b)=>(V(b).lr??-1)-(V(a).lr??-1)||b.left_amt-a.left_amt);
+  const NW=skuNow(Ls),nwN=new Set([...NW.ids].map(i=>DS.p[i][3])),cur=r.items.filter(x=>nwN.has(x.name)),fw=d=>+d.slice(5,7)+'/'+ +d.slice(8);/* 현재 SKU = 최근 1주 판매 상품 */
+  const it=cur.filter(x=>V(x).days>0).sort((a,b)=>(V(b).lr??-1)-(V(a).lr??-1)||b.left_amt-a.left_amt);
   const ml=md==='wk'?'평일(월~금)':md==='we'?'주말(토·일)':'전체';
-  $('#prodHead').innerHTML=`<p style="margin:0 0 6px"><b style="font-size:18px">${esc(Ls?pl:'전체 매장')} 생산 현황 · ${ml} <span class="sku">SKU ${it.length}개</span></b><br><span class="s">최근 4주(${rng}) ${ml} 하루 평균 · 로스율 높은 순 · 지금 판매 중인 시즌·이벤트 상품 포함</span></p>`;
+  $('#prodHead').innerHTML=`<p style="margin:0 0 6px"><b style="font-size:18px">${esc(Ls?pl:'전체 매장')} 생산 현황 · ${ml} <span class="sku">현재 SKU ${cur.length}개</span></b><br><span class="s">현재 SKU = 최근 1주(${fw(NW.lo)}~${fw(NW.end)}) 판매 상품 (시즌·이벤트 포함) · 숫자는 최근 4주(${rng}) ${ml} 하루 평균 · 로스율 높은 순</span></p>`;
   const tag=x=>{const a=cutM.get(x.name);return (isSeason(x.name)?' <span class="pdt h24">시즌</span>':'')+(x.is_new?` <span class="nb">신규 ${esc(x.first_sale.slice(5).replace('-','/'))}~</span>`:'')+(a?` <span class="pdt ${a==='감산'?'dn2':'cut'}">${a} 추천</span>`:'')+(upS.has(x.name)?' <span class="pdt upt">증산 추천</span>':'')+(isSlow(x)?` <span class="pdt h24">${slowTag(x)}</span>`:'')};
   const rows=it.map((x,i)=>{const z=V(x),lr=z.lr??0,c=lr>=30?'bad':lr>=15?'mid':lr<=3?'good':'';return `<tr class="${c}"><td class="pn"><span class="pi">${i+1}</span>${esc(x.name)}${tag(x)}</td><td class="n">${z.made}</td><td class="n">${z.sold}</td><td class="n lr"><b>${lr}%</b></td></tr>`}).join('');
   /* 이미 컷오프된 상품(최근 1주 이상 판매 없음): 표 아래쪽에 빨간 가로줄 + 컷오프 (날짜부) */
@@ -2625,8 +2629,8 @@ function prodLists(Ls){const r=prodCalc({Ls});const it=r.items.filter(x=>!x.stop
   for(const x of it){if(!(x.sold>0))continue;const k=partOfL(x.L);if(!G.has(k))G.set(k,[]);G.get(k).push(x)}
   for(const L of G.values()){L.sort((a,b)=>b.sold-a.sold);const n=Math.max(CUT.topMin,Math.ceil(L.length*CUT.topPct));L.forEach((x,i)=>{x.sold_rank=i+1;x.top_n=n})}/* 판매 순위는 항상 '파트 안' 기준 */
   const bad=x=>slowLeft(x)>=CUT.minLeft&&slowRate(x)>=(isSlow(x)?CUT.h24Rate:CUT.minRate);
-  const cutSeason=it.filter(x=>isSeason(x.name)&&bad(x));
-  const cut=it.filter(x=>!isSeason(x.name)&&bad(x)).map(x=>({...x,urgency:+cutScore(x).toFixed(2),action:x.sold_rank&&x.sold_rank<=x.top_n?'감산':'컷오프'})).sort((a,b)=>b.urgency-a.urgency);
+  const cutSeason=[];/* 시즌·이벤트도 추천에 넣고 '시즌' 표시만 */
+  const cut=it.filter(x=>bad(x)).map(x=>({...x,urgency:+cutScore(x).toFixed(2),action:x.sold_rank&&x.sold_rank<=x.top_n?'감산':'컷오프'})).sort((a,b)=>b.urgency-a.urgency);
   return{...r,down,up,soldout,cut,cutSeason}}
 const CUT={minRate:10,minLeft:5,top:5,topPct:.2,topMin:10,h24Rate:30};/* 판매 상위권은 컷오프 대신 감산 추천 *//* 위급도 = 남은 비율(%) × 4주 남은 금액(만원) */
 const cutScore=x=>x.left_rate*(x.left_amt/10000)/100;
@@ -2636,20 +2640,20 @@ const isSeason=n=>SEASON_RE.test(n||'');
 T.production_check=function({part,Ls,weeks=4}={}){const P=part?PARTS.find(x=>x[1].startsWith(part)||x[0]===part):null;const L=Ls||(P?P[2]:null);
   const r=prodLists(L);const sl=x=>{const{wd,...o}=x;return o};
   return{basis:`최근 ${weeks}주 ${r.range[0]}~${r.range[1]} vs 직전 ${weeks}주 ${r.prev[0]}~${r.prev[1]}, 전년 동요일 ${r.yoy[0]}~${r.yoy[1]}. 남은 수량=로스 중 ${LEFT.join('·')}`,
-    cutoff:r.cut.slice(0,CUT.top).map(sl),cutoff_rule:`위급도(남은 비율×남은 금액) 높은 순 상위 ${CUT.top}개. 대상: 남은 비율 ${CUT.minRate}% 이상 & 4주 남음 ${CUT.minLeft}개 이상, 시즌·주문제조·완제품 제외. 파트 판매 상위권(action=감산)은 컷오프 대신 감산 추천, 신규는 출시일 표시`,season_excluded:r.cutSeason.map(x=>x.name),
+    cutoff:r.cut.slice(0,CUT.top).map(sl),cutoff_rule:`위급도(남은 비율×남은 금액) 높은 순 상위 ${CUT.top}개. 대상: 남은 비율 ${CUT.minRate}% 이상 & 4주 남음 ${CUT.minLeft}개 이상, 주문제조·완제품 제외(시즌·이벤트는 포함, 시즌 표시). 파트 판매 상위권(action=감산)은 컷오프 대신 감산 추천, 신규는 출시일 표시`,season_excluded:r.cutSeason.map(x=>x.name),
     reduce:r.down.slice(0,15).map(sl),increase:r.up.slice(0,15).map(sl),zero_left_bestsellers:r.soldout.slice(0,10).map(sl)}};
 const pPart=Ls=>PARTS.find(x=>x[2]&&Ls&&x[2].join()===Ls.join());
 function prodTable(rows,cols){return `<div class="tw"><table><tr>${cols.map(c=>`<th${c[2]?' class="n"':''}>${c[0]}</th>`).join('')}</tr>`+rows.map(x=>`<tr>${cols.map(c=>`<td${c[2]?' class="n"':''}>${c[1](x)}</td>`).join('')}</tr>`).join('')+'</table></div>'}
 const trendH=v=>v==null?'<span class="up">신규</span>':`<span class="${v>=0?'up':'dn'}">${v>=0?'+':''}${v}%</span>`;
-const newBadge=x=>x.is_new?` <span class="nb">신규 ${esc(x.first_sale.slice(5).replace('-','/'))}~</span>`:'';
+const newBadge=x=>(x.is_new?` <span class="nb">신규 ${esc(x.first_sale.slice(5).replace('-','/'))}~</span>`:'')+(isSeason(x.name)?' <span class="nb">시즌</span>':'');
 const relNote=x=>{if(!x.is_new||!x.first_sale)return '';const d=Math.round((new Date(P_END)-new Date(x.first_sale))/864e5)+1;return `<br><span class="cs" style="color:#b5542f">🆕 신규 · 출시 ${+x.first_sale.slice(5,7)}/${+x.first_sale.slice(8)} (${d}일째) — 아직 자리 잡는 중일 수 있어요. ${x.action==='감산'?'수량부터 줄여 보며':'1~2주 더 보며'} 판단해 보세요.</span>`};
 function cutHtml(list,limit=CUT.top){const top=list.slice(0,limit);
   const lv=u=>u>=15?['높음','#d4503a']:u>=8?['중간','#e09a2f']:['낮음','#8a9a5b'];
   const tag=x=>x.action==='감산'?'<span class="ug" style="background:#e09a2f">감산 추천</span>':'<span class="ug" style="background:#c0392b">컷오프 추천</span>';
   return `<p style="font-size:14px">${CUT.minRate}% 이상 남는 상품 중 <b>위급한 순서 ${top.length}개</b>예요. 위급도 = 남은 비율 × 남은 금액.<br><b style="color:#c0392b">컷오프 추천</b> = 판매도 적고 많이 남는 상품 · <b style="color:#e09a2f">감산 추천</b> = 판매 상위권(파트 안 상위 20%, 최소 10위까지)이라 없애기보다 수량을 줄일 상품.</p><ol class="cutl">`+
   top.map((x,i)=>{const [l,c]=lv(x.urgency);return `<li><span class="cr">${i+1}</span><div><b>${esc(x.name)}</b>${newBadge(x)} ${tag(x)} <span class="ug" style="background:${c}">위급 ${l}</span>${isSlow(x)?` <span class="ug" style="background:#8a7a66">${slowTag(x)} · 남은 비율 30% 넘음</span>`:''}<br><span class="cs">하루 ${x.per_day_made}개 만들어 <b>${(x.active_days?(x.sold/x.active_days):0).toFixed(1)}개</b> 팔림 · 파트 판매 ${x.sold_rank||'-'}위 · 남은 비율 <b class="dn">${x.left_rate}%</b> · 4주 남은 금액 <b>${esc(won(x.left_amt))}</b> · 판매 추세 ${trendH(x.trend)}</span>${x.action==='감산'?`<br><span class="cs">→ 하루 약 <b>${Math.max(1,Math.round(x.per_day_left||0))}개</b> 줄여 보세요 (남는 만큼)</span>`:''}${relNote(x)}</div></li>`}).join('')+'</ol>'+
-  (list.length>limit?`<p style="font-size:13px;margin:4px 0 2px"><b>다음 후보</b> · ${list.slice(limit,limit+5).map((x,k)=>`${limit+k+1}. ${esc(x.name)}${x.is_new?' <span class="nb">신규</span>':''} <span style="color:${x.action==='감산'?'#e09a2f':'#c0392b'}">${x.action}</span> (남은 ${x.left_rate}%)`).join(' · ')}</p>`:'')+(list.length>limit+5?`<details style="font-size:13px;color:var(--sub)"><summary>그 밖의 후보 ${list.length-limit-5}개 더 보기</summary>${list.slice(limit+5,limit+15).map(x=>esc(x.name)+(x.is_new?' [신규]':'')+` (${x.action} · 남은 ${x.left_rate}%, ${won(x.left_amt)})`).join(', ')}</details>`:'')+
-  '<p style="font-size:12px;color:var(--sub);margin-top:6px">하루 생산 = (판매+남음)÷판매·로스가 있던 날 수(추정). 남음 = 폐기·기부(간식·기타 재베이킹 제외). 신상품도 실적이 안 좋으면 넣고 <b>신규</b>·출시일을 같이 적어요.</p>'}
+  (list.length>limit?`<p style="font-size:13px;margin:4px 0 2px"><b>다음 후보</b> · ${list.slice(limit,limit+5).map((x,k)=>`${limit+k+1}. ${esc(x.name)}${x.is_new?' <span class="nb">신규</span>':''}${isSeason(x.name)?' <span class="nb">시즌</span>':''} <span style="color:${x.action==='감산'?'#e09a2f':'#c0392b'}">${x.action}</span> (남은 ${x.left_rate}%)`).join(' · ')}</p>`:'')+(list.length>limit+5?`<details style="font-size:13px;color:var(--sub)"><summary>그 밖의 후보 ${list.length-limit-5}개 더 보기</summary>${list.slice(limit+5,limit+15).map(x=>esc(x.name)+(x.is_new?' [신규]':'')+` (${x.action} · 남은 ${x.left_rate}%, ${won(x.left_amt)})`).join(', ')}</details>`:'')+
+  '<p style="font-size:12px;color:var(--sub);margin-top:6px">하루 생산 = (판매+남음)÷판매·로스가 있던 날 수(추정). 남음 = 폐기·기부(간식·기타 재베이킹 제외). 신상품·시즌 상품도 실적이 안 좋으면 넣고 <b>신규</b>·<b>시즌</b> 표시를 같이 적어요.</p>'}
 function upHtml(r,limit=CUT.top){const all=[...r.up.map(x=>({...x,why:'up'})),...r.soldout.map(x=>({...x,why:'so'}))];if(!all.length)return '<p>지금은 증산할 상품이 없어요. (기타까지 합쳐 거의 안 남으면서 판매가 늘거나, 4주 동안 하나도 안 남은 인기 상품이 없어요)</p>';
   const top=all.slice(0,limit),plus=x=>Math.max(1,Math.round((x.per_day_sold||0)*.1));
   return `<p style="font-size:14px">폐기·기부에 <b>기타(남아서 재생산)</b>까지 합쳐도 거의 안 남는 상품이에요. <b>판매가 늘고 있는 상품</b>과 <b>4주 동안 하나도 안 남은 인기 상품</b>을 모았어요. 마감 전에 품절됐을 수 있어요.</p><ol class="cutl upl">`+
@@ -2662,7 +2666,7 @@ function localProd(kind,Ls,pl){
   const mtoNote='<p style="font-size:12px;color:var(--sub);margin:4px 0 0">브런치·음료·케이터링·옵션처럼 주문 후 만드는 상품과 선물류·OEM 같은 완제품은 제외했어요.</p>';
   const head=`<p><b>${esc(pl)} · ${kind==='cut'?'컷오프·감산 추천':kind==='down'?'줄일 상품':kind==='up'?'증산 추천':kind==='wd'?'요일별 남는 수량':kind==='trend'?'뜨는·지는 상품':'요일별 생산 참고표'}</b> <span style="color:var(--sub);font-size:13px">${esc(per)}</span></p>`+mtoNote;
   const nm=x=>esc(x.name)+newBadge(x);
-  if(kind==='cut'){if(!r.cut.length)return head+`<p>${CUT.minRate}% 이상 남는 상품이 없어요(시즌 제외).</p>`+seasonNote(r.cutSeason);
+  if(kind==='cut'){if(!r.cut.length)return head+`<p>${CUT.minRate}% 이상 남는 상품이 없어요.</p>`+seasonNote(r.cutSeason);
     return head+cutHtml(r.cut)+seasonNote(r.cutSeason)}
   if(kind==='down'){if(!r.down.length)return head+'<p>남는 비율 15% 넘는 상품이 없어요.</p>';
     return head+'<p style="font-size:14px">남은 비율(남은÷(판매+남은))이 15% 이상인 상품이에요. <b>하루 남은 수량</b>만큼 줄이는 걸 먼저 검토해보세요.</p>'+
