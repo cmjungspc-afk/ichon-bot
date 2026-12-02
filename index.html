@@ -3840,9 +3840,13 @@ try{decorate()}catch(e){}
     return vs.sort((a,b)=>sc(b)-sc(a))[0]};
   if(VO.ok){VO.v=pickVoice();try{speechSynthesis.addEventListener('voiceschanged',()=>{VO.v=pickVoice()})}catch(e){speechSynthesis.onvoiceschanged=()=>{VO.v=pickVoice()}}}
   /* 읽기 좋게: 기호·상품번호를 말로 바꿈 */
-  const speakText=t=>String(t).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,'').replace(/(\d+)~(\d+)월/g,'$1월부터 $2월')
+  const KD='영일이삼사오육칠팔구';
+  const kInt=n=>{n=Math.floor(+n);if(!n)return '영';const U=['','만','억','조'],S=['','십','백','천'];let out='',g=0;while(n>0){const q=n%10000;n=Math.floor(n/10000);if(q){let w='';const ds=String(q).padStart(4,'0');for(let i=0;i<4;i++){const d=+ds[i];if(!d)continue;w+=(d===1&&i<3?'':KD[d])+S[3-i]}out=w+U[g]+out}g++}return out};
+  /* 소수는 '오 점 삼'처럼 읽기 (5.3% → 오 점 삼 퍼센트) */
+  const kDec=t=>t.replace(/(\d[\d,]*)\.(\d+)/g,(m,a,b)=>{const f=b.replace(/0+$/,'');return kInt(a.replace(/,/g,''))+(f?' 점 '+[...f].map(d=>KD[+d]).join(''):'')});
+  const speakText=t=>kDec(String(t).replace(/([+])(?=\d)/g,'플러스 ').replace(/(^|[\s(])-(?=\d)/g,'$1마이너스 ')).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,'').replace(/(\d+)~(\d+)월/g,'$1월부터 $2월')
     .replace(/(\d+)\/(\d+)~(\d+)\/(\d+)/g,'$1월 $2일부터 $3월 $4일').replace(/(\d+)\/(\d+)일/g,'$1월 $2일').replace(/(\d+)\/(\d+)/g,'$1월 $2일').replace(/→/g,', ').replace(/·/g,', ')
-    .replace(/([+])(\d)/g,'플러스 $2').replace(/(^|[\s(])-(\d)/g,'$1마이너스 $2').replace(/%p/g,'퍼센트포인트').replace(/%/g,'퍼센트')
+    .replace(/([+])(\d)/g,'플러스 $2').replace(/(^|[\s(])-(\d)/g,'$1마이너스 $2').replace(/%p/g,' 퍼센트포인트').replace(/%/g,' 퍼센트')
     .replace(/(^|[\s,])\d{2}[가-힣A-Za-z]{0,3}\)(?=[가-힣A-Za-z])/g,'$1').replace(/(^|[\s,])(?:N|PC|RB일|LAG)\)(?=[가-힣A-Za-z])/g,'$1').replace(/_(제과기타|제과|쇼트|홀)/g,' ').replace(/_/g,' ')
     .replace(/SKU/g,'에스케이유').replace(/PC이촌점/g,'피씨 이촌점').replace(/\bst/g,'스타일').replace(/[()]/g,', ').replace(/\s+,/g,',').replace(/,(\s*,)+/g,',').replace(/,\s*([.!?])/g,'$1').replace(/,\s*(?=(입니다|이에요|예요|는 |은 |는$))/g,' ').replace(/\s+/g,' ').trim();
   function showPick(){run++;try{if(VO.ok)speechSynthesis.cancel()}catch(e){}Q('.bpick').hidden=false;Q('.bshow').hidden=true;cnt.textContent='';Q('.bttl').textContent='보고받기'}
