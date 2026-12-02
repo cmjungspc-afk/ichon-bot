@@ -642,6 +642,14 @@ html.dark .dnwrap{background:#2a231c;border-color:#5a4a3a}html.dark .dnc2{fill:#
 .lgp{fill:none;stroke:#b8a990;stroke-width:2.5;stroke-dasharray:6 5}.lgc{fill:none;stroke:#6f9650;stroke-width:3.5;stroke-linejoin:round}
 .lga{font-family:"Jua",sans-serif;font-size:12px}.lgx{font-family:"Jua",sans-serif;font-size:12px;fill:#5b4636}.lgx.on{fill:#c27a12;font-size:14px}
 html.dark .lgw{background:#2a231c;border-color:#5a4a3a}html.dark .lgx{fill:#f3e9da}html.dark .lgg{stroke:#4a3d30}
+
+/* 지금 보는 파트 배너 */
+.pbanner{display:flex;align-items:center;gap:10px;margin:2px 0 10px;padding:10px 14px;border-radius:16px;border:3px solid #5b4636;background:#fff3d6;font-family:"Jua",sans-serif;font-size:18px;color:#3a281c;box-shadow:0 3px 0 rgba(58,40,28,.25)}
+.pbanner b{font-size:22px;font-weight:400}.pbanner em{font-style:normal;font-size:13px;color:#7a6450;font-family:"Noto Sans KR",sans-serif}
+.pbanner .pbi svg{width:30px;height:30px}
+.pbanner.p-all{background:#f3ead9}.pbanner.p-bread{background:#fde6cf;border-color:#c27a12}.pbanner.p-sand{background:#e6f2da;border-color:#3f5f2c}
+.pbanner.p-drink{background:#fde3ea;border-color:#b0506e}.pbanner.p-cake{background:#e1ecfa;border-color:#2b6cb0}.pbanner.p-hall{background:#fbf0c9;border-color:#a8841c}
+html.dark .pbanner{background:#3a2f25!important;color:#f3e9da}html.dark .pbanner em{color:#c9b59a}
 .lock{position:fixed;inset:0;z-index:9999;background:#f3ead9;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#fffaf1;border:3px solid #5b4636;border-radius:22px 18px 24px 17px;box-shadow:3px 4px 0 #5b4636;padding:26px 22px;max-width:340px;width:100%;text-align:center;font-family:"Jua",sans-serif;color:#5b4636}
 .lockm{font-size:44px}.lockc h2{margin:4px 0 8px;font-size:26px}.lockc>*{max-width:100%}.lockc p{width:100%;font-family:"Noto Sans KR",sans-serif;font-size:14px;color:#7a6450;margin:0 0 14px}
@@ -1106,10 +1114,14 @@ const PARTS=[['','전체 매장',null],['bread','제빵',['제빵']],['sand','�
 const partOf=k=>PARTS.find(x=>x[0]===k)||PARTS[0];
 let PART='';try{PART=localStorage.getItem('part')||''}catch(e){}
 const PICON={'':'all',bread:'bread',sand:'sand',drink:'drink',cake:'cake',hall:'hall'};
-function partBar(el,rerender){seg(el,PARTS.map(x=>[x[0],x[1],ICON[PICON[x[0]]]]),PART,v=>{PART=v;try{localStorage.setItem('part',v)}catch(e){}rerender()})}
+function partBar(el,rerender){seg(el,PARTS.map(x=>[x[0],x[1],ICON[PICON[x[0]]]]),PART,v=>{PART=v;try{localStorage.setItem('part',v)}catch(e){}rerender()});
+  /* 지금 어느 파트 데이터인지 크게 표시 (데이터 카드 바로 위) */
+  try{const sec=el.closest&&el.closest('section');if(!sec||!sec.querySelector)return;let b=sec.querySelector(':scope > .pbanner');
+    if(!b){const c=sec.querySelector(':scope > .cards');b=document.createElement('div');b.className='pbanner';if(c&&c.parentNode===sec)sec.insertBefore(b,c);else sec.appendChild(b)}
+    const P=PARTS.find(x=>x[0]===PART)||PARTS[0];b.className='pbanner p-'+(P[0]||'all');b.innerHTML=`<span class="pbi">${ICON[PICON[P[0]]]||''}</span><span><b>${esc(P[0]?P[1]:'전체 매장')}</b> 데이터를 보고 있어요${P[2]?` <em>(${esc(P[2].join('·'))})</em>`:''}</span>`}catch(e){}}
 function renderSales(){if(!DS)return;const v=UI.sales,[d0,d1]=rangeOf(v);const [pk,pl,Ls]=partOf(PART);const xf=Ls?{Ls}:{};
   partBar($('#salesPart'),renderSales);seg($('#salesPer'),perOpts(11),v,x=>{UI.sales=x;renderSales()});
-  $('#salesMain').innerHTML=salesLine(xf,/^\d+$/.test(v)?+v:null)+(v==='ytd'?localSales('월별 매출',xf,Ls?pl:''):localSales(qOf(v)+'매출',xf,Ls?pl:''));
+  $('#salesMain').innerHTML=salesLine(xf,/^\d+$/.test(v)?+v:null,Ls?pl:'전체 매장')+(v==='ytd'?localSales('월별 매출',xf,Ls?pl:''):localSales(qOf(v)+'매출',xf,Ls?pl:''));
   const gk=Ls?'M':'L';$('#catsT').textContent=Ls?`${pl} 중분류별`:'대분류별';
   const L=T.sales_daily({group:gk,date_from:d0,date_to:d1,filter:xf}).items.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt);$('#cats').innerHTML=donutPair(L,'')+ybars(L,x=>x.key);
   const w=T.sales_daily({group:'weekday',date_from:d0,date_to:d1,filter:xf}).items;$('#salesWd').innerHTML=d0&&d0===d1?'<p class="s">하루만 선택돼서 요일별은 생략했어요.</p>':ybars(w.map(x=>({...x,amt:Math.round(x.amt/x.days),prev_amt:x.prev_days?Math.round(x.prev_amt/x.prev_days):0})),x=>x.key+'요일');
@@ -1215,7 +1227,7 @@ function donutPair(rows,lab){/* rows: [{key,amt,prev_amt}] → 올해·전년 �
   const lg=L.map((x,i)=>{const c=t?x.amt/t*100:0,p=pt?(x.prev_amt||0)/pt*100:0,d=Math.round((c-p)*10)/10;return `<li><i style="background:${DPAL[i]}"></i><span>${esc(x.key)}</span><b>${c.toFixed(1)}%</b>${pt?`<em class="${Math.abs(d)<0.05?'':d>0?'up':'dn'}">${d>0?'+':''}${d.toFixed(1)}%p</em>`:''}</li>`}).join('');
   return `<div class="dnwrap"><div class="dnpair">${cur}${prv}</div><ul class="dnlg">${lg}</ul></div>`}
 /* ---------- 월별 매출 꺾은선 (올해 vs 전년, 화살표=전년 대비) ---------- */
-function salesLine(xf,sel){const R=T.sales_daily({group:'month',date_from:'2026-01-01',date_to:S_END,filter:xf,limit:99}).items.filter(x=>x.key>='2026-01').sort((a,b)=>a.key.localeCompare(b.key));if(!R.length)return '';
+function salesLine(xf,sel,pname){const R=T.sales_daily({group:'month',date_from:'2026-01-01',date_to:S_END,filter:xf,limit:99}).items.filter(x=>x.key>='2026-01').sort((a,b)=>a.key.localeCompare(b.key));if(!R.length)return '';
   const W=640,H=230,pl=44,pr=14,pt=34,pb=30,mx=Math.max(...R.map(x=>Math.max(x.amt,x.prev_amt||0)))*1.08,mn=Math.min(...R.map(x=>Math.min(x.amt,x.prev_amt||x.amt)))*.85;
   const X=i=>pl+(W-pl-pr)*(R.length===1?.5:i/(R.length-1)),Y=v=>pt+(H-pt-pb)*(1-(v-mn)/(mx-mn||1));
   const path=k=>R.map((x,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(x[k]||0).toFixed(1)}`).join(' ');
@@ -1224,7 +1236,7 @@ function salesLine(xf,sel){const R=T.sales_daily({group:'month',date_from:'2026-
     return `<circle cx="${X(i).toFixed(1)}" cy="${Y(x.amt).toFixed(1)}" r="${on?6:4}" fill="${on?'#f6c56b':'#6f9650'}" stroke="#5b4636" stroke-width="1.5"><title>${+x.key.slice(5)}월 ${won(x.amt)} (전년 ${won(x.prev_amt||0)})</title></circle>
       <text x="${X(i).toFixed(1)}" y="${(Y(x.amt)-10).toFixed(1)}" text-anchor="middle" class="lga" fill="${c}">${up?'▲':'▼'}${x.prev_amt?Math.abs(x.yoy).toFixed(0)+'%':''}</text>
       <text x="${X(i).toFixed(1)}" y="${H-10}" text-anchor="middle" class="lgx${on?' on':''}">${+x.key.slice(5)}월</text>`}).join('');
-  return `<div class="lgw"><p class="sixt" style="margin:0 0 2px">월별 매출 흐름 <span>초록 실선 = 올해 · 회색 점선 = 전년 · ▲▼ = 전년 같은 달 대비</span></p><svg viewBox="0 0 ${W} ${H}" class="lgs" role="img" aria-label="월별 매출 올해와 전년">${g}<path d="${path('prev_amt')}" class="lgp"/><path d="${path('amt')}" class="lgc"/>${pts}</svg></div>`}
+  return `<div class="lgw"><p class="sixt" style="margin:0 0 2px">${pname?esc(pname)+' · ':''}월별 매출 흐름 <span>초록 실선 = 올해 · 회색 점선 = 전년 · ▲▼ = 전년 같은 달 대비</span></p><svg viewBox="0 0 ${W} ${H}" class="lgs" role="img" aria-label="월별 매출 올해와 전년">${g}<path d="${path('prev_amt')}" class="lgp"/><path d="${path('amt')}" class="lgc"/>${pts}</svg></div>`}
 /* 점유비 탭 */
 const SHUI={per:'ytd'};
 function shTable(L,tot,ptot,lab,top){const r1=v=>Math.round(v*10)/10;const rows=L.filter(x=>x.amt>0||x.prev_amt>0).sort((a,b)=>b.amt-a.amt).slice(0,top||99);const mx=Math.max(...rows.map(x=>x.amt/tot*100),1);
@@ -1236,14 +1248,14 @@ function renderShare(){if(!DS)return;const v=SHUI.per,[d0,d1]=rangeOf(v);const [
   const A=T.sales_daily({group:'L',date_from:d0,date_to:d1,limit:99});const tot=A.total.amt,ptot=A.total.prev_amt;
   const byL=Object.fromEntries(A.items.map(x=>[x.key,x]));
   const parts=PARTS.slice(1).map(([k,l,Lz])=>({key:l,amt:Lz.reduce((s,n)=>s+(byL[n]?.amt||0),0),prev_amt:Lz.reduce((s,n)=>s+(byL[n]?.prev_amt||0),0)}));
-  let h=`<p class="sixt">${esc(per)} 매출 점유비 <span>전체 ${esc(won(tot))} · 전년 같은 ${d0&&d0===d1?'요일':'기간'} 대비</span></p>`;
-  h+='<h4 class="shh">파트별</h4>'+donutPair(parts,'파트')+shTable(parts,tot,ptot,'파트');
+  let h=Ls?`<p class="sixt">${esc(pl)} · ${esc(per)} 매출 점유비 <span>${esc(pl)} 매출 = 100% · 전년 같은 ${d0&&d0===d1?'요일':'기간'} 대비</span></p>`:`<p class="sixt">${esc(per)} 매출 점유비 <span>전체 ${esc(won(tot))} · 전년 같은 ${d0&&d0===d1?'요일':'기간'} 대비</span></p>`;
+  if(!Ls)h+='<h4 class="shh">파트별</h4>'+donutPair(parts,'파트')+shTable(parts,tot,ptot,'파트');
   if(!Ls)h+='<h4 class="shh">대분류별</h4>'+donutPair(A.items,'대분류')+shTable(A.items,tot,ptot,'대분류');
   else{const M=T.sales_daily({group:'M',date_from:d0,date_to:d1,filter:{Ls},limit:99});const pt=M.total.amt,ppt=M.total.prev_amt;
     h+=`<h4 class="shh">${esc(pl)} 안 중분류별 <span>${esc(pl)} 매출 ${esc(won(pt))} = 100%</span></h4>`+donutPair(M.items,'중분류')+shTable(M.items,pt,ppt,'중분류');
     const P=T.sales_daily({group:'product',date_from:d0,date_to:d1,filter:{Ls},limit:15});
     h+=`<h4 class="shh">${esc(pl)} 안 상품 TOP 15</h4>`+shTable(P.items,pt,ppt,'상품',15)}
-  h+='<p class="s">점유비 = 해당 매출 ÷ 전체(또는 파트) 매출 · 매출은 부가세 제외. 파트를 누르면 그 파트 안의 중분류·상품 점유비가 나와요.</p>';
+  h+=`<p class="s">점유비 = 해당 매출 ÷ ${Ls?esc(pl)+' 매출':'전체 매출'} · 매출은 부가세 제외. ${Ls?'전체 파트 점유비는 <b>전체 매장</b>을 누르면 나와요.':'파트를 누르면 그 파트 안의 중분류·상품 점유비만 나와요.'}</p>`;
   $('#shMain').innerHTML=h}
 /* 손익 탭: 6가지 핵심 (매출·로스·원가·인건비·소모품·점포이익) */
 function plSix(m0,m1){const p0=(+m0.slice(0,4)-1)+m0.slice(4),p1=(+m1.slice(0,4)-1)+m1.slice(4);const S=plVal(['순매출액'],m0,m1),PS=plVal(['순매출액'],p0,p1);const r1=v=>Math.round(v*10)/10,f1=v=>Number(v).toFixed(1);
