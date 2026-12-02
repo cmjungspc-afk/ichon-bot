@@ -717,9 +717,13 @@ html.dark .pbanner{background:#3a2f25!important;color:#f3e9da}html.dark .pbanner
   <div class="tabin">
     <button type="button" class="tab" data-v="bot">파트별 질문하기</button>
     <button type="button" class="tab" data-v="share">점유비</button>
-    <button type="button" class="tab" data-v="sales">매출</button>
     <button type="button" class="tab" data-v="prod">생산</button>
+    <button type="button" class="tab" data-v="sales">매출</button>
     <button type="button" class="tab" data-v="loss">로스</button>
+    <button type="button" class="tab" data-v="cost">원가</button>
+    <button type="button" class="tab" data-v="labor">인건비</button>
+    <button type="button" class="tab" data-v="supply">소모품비</button>
+    <button type="button" class="tab" data-v="profit">점포이익</button>
     <button type="button" class="tab" data-v="pl">손익종합</button>
     <button type="button" class="tab" data-v="sheet">월 마감표</button>
   </div>
@@ -777,7 +781,7 @@ html.dark .pbanner{background:#3a2f25!important;color:#f3e9da}html.dark .pbanner
     <div class="card wide"><div id="lossMain"></div></div>
     <div class="card"><h3 id="lossLT">대분류별 로스</h3><p class="s">오른쪽은 전년 대비 (줄면 초록)</p><div id="lossL"></div></div>
     <div class="card"><h3>요일별 로스</h3><p class="s">요일 합계 · 전년 동요일 대비</p><div id="lossWd"></div></div>
-    <div class="card"><h3 id="lossMT">월별 매출 · 로스율</h3><p class="s">26년 · 괄호는 전년 같은 달 로스율</p><div class="bars" id="lossM"></div></div>
+    <div class="card wide"><h3 id="lossMT">월별 로스 흐름</h3><p class="s">26년 vs 25년 같은 달 · 간식·기타 제외</p><div id="lossM"></div></div>
   </div>
 </section>
 
@@ -788,6 +792,23 @@ html.dark .pbanner{background:#3a2f25!important;color:#f3e9da}html.dark .pbanner
     <div class="card wide"><div id="plMain"></div></div>
     <div class="card"><h3 id="plBoxT">손익 누적</h3><p class="s">전년 같은 기간 대비 · 괄호는 매출비</p><div id="plBox"></div></div>
   </div>
+</section>
+
+<section class="view" id="v-cost" hidden>
+  <div class="seg" id="kxPer-cost" role="group" aria-label="원가 기간"></div>
+  <div class="cards"><div class="card wide"><div id="kxMain-cost"></div></div></div>
+</section>
+<section class="view" id="v-labor" hidden>
+  <div class="seg" id="kxPer-labor" role="group" aria-label="인건비 기간"></div>
+  <div class="cards"><div class="card wide"><div id="kxMain-labor"></div></div></div>
+</section>
+<section class="view" id="v-supply" hidden>
+  <div class="seg" id="kxPer-supply" role="group" aria-label="소모품비 기간"></div>
+  <div class="cards"><div class="card wide"><div id="kxMain-supply"></div></div></div>
+</section>
+<section class="view" id="v-profit" hidden>
+  <div class="seg" id="kxPer-profit" role="group" aria-label="점포이익 기간"></div>
+  <div class="cards"><div class="card wide"><div id="kxMain-profit"></div></div></div>
 </section>
 
 <section class="view sheet" id="v-sheet" hidden>
@@ -1163,8 +1184,11 @@ function renderLoss(){if(!LS)return;const v=UI.loss,[d0,d1]=rangeOf(v),t=UI.ltyp
   {const LI=T.loss_query({group:Ls?'mid':'L',date_from:d0,date_to:d1,filter:f}).items.filter(x=>x.loss_amt>0);$('#lossL').innerHTML=donutPair(LI.map(x=>({key:x.key,amt:x.loss_amt,prev_amt:x.prev_loss_amt||0})),'')+lbars(LI,x=>x.key)}
   $('#lossWd').innerHTML=d0&&d0===d1?'<p class="s">하루만 선택돼서 요일별은 생략했어요.</p>':lbars(T.loss_query({group:'weekday',date_from:d0,date_to:d1,filter:f}).items,x=>x.key+'요일');
   const lq=T.loss_query({group:'month',filter:xf});const lr=Object.fromEntries(lq.items.map(x=>[x.key,x]));const mo=T.sales_daily({group:'month',filter:xf}).items;const mx=Math.max(...mo.map(x=>x.amt),1);
-  $('#lossMT').textContent=(Ls?pl+' ':'')+'월별 매출 · 로스율';
-  $('#lossM').innerHTML=mo.map(x=>{const l=lr[x.key]||{};return `<div class="br"><span>${+x.key.slice(5)}월 ${esc(won(x.amt))}</span><span class="t"><i style="width:${(x.amt/mx*100).toFixed(1)}%"></i></span><span class="v">로스 ${esc(won(l.loss_amt||0))} · ${l.loss_rate_vs_sales??'-'}% <span style="color:var(--sub)">(전년 ${l.prev_loss_rate_vs_sales??'-'}%)</span></span></div>`}).join('')}
+  $('#lossMT').textContent=(Ls?pl+' ':'')+'월별 로스 흐름';
+  {const R=lq.items.filter(x=>x.key>='2026-01').sort((a,b)=>a.key.localeCompare(b.key)),lb=R.map(x=>+x.key.slice(5)+'월');
+   $('#lossM').innerHTML=trendChart({title:'월별 로스율 (매출 대비)',labels:lb,cur:R.map(x=>x.loss_rate_vs_sales),prev:R.map(x=>x.prev_loss_rate_vs_sales),fmt:v=>v.toFixed(1)+'%',lowerBetter:true,unit:'%p'})+
+     trendChart({title:'월별 로스 금액',labels:lb,cur:R.map(x=>x.loss_amt),prev:R.map(x=>x.prev_loss_amt),fmt:v=>won(v),lowerBetter:true})+
+     '<div class="tw"><table><tr><th>월</th><th class="n">매출</th><th class="n">로스</th><th class="n">로스율</th><th class="n">전년 로스율</th></tr>'+R.map(x=>{const m=mo.find(z=>z.key===x.key);return `<tr><td>${+x.key.slice(5)}월</td><td class="n">${esc(won(m?m.amt:0))}</td><td class="n">${esc(won(x.loss_amt||0))}</td><td class="n"><b>${x.loss_rate_vs_sales??'-'}%</b></td><td class="n">${x.prev_loss_rate_vs_sales??'-'}%</td></tr>`}).join('')+'</table></div>'}}
 /* 이번달 누계 요약: 위쪽 '이번년도' 6줄과 같은 모양으로 이번 달만 */
 function monthKpis(){try{
   const mm=(PG&&PG.month)||S_END.slice(0,7),m=+mm.slice(5),d0=mm+'-01',dl=mm+'-'+String(new Date(+mm.slice(0,4),m,0).getDate()).padStart(2,'0'),d1=dl<S_END?dl:S_END;
@@ -1336,17 +1360,22 @@ function plItemBar(it){const el=$('#plItem');const stop=PLROWS.findIndex(x=>x[0]
   const G=[['매출원가',(()=>{const L=PLROWS.slice(1,ic).map(r=>[key(r),r[0]]);const k=L.findIndex(x=>x[0]==='실금액');L.splice(k+1,0,['본사출하분','└ 본사 출하분'],['점포구매분','└ 식유통·직사입']);return L})()],['점포비용',PLROWS.slice(ic,ik+1).map(r=>[key(r),r[0]])],['기타 세부',PLROWS.slice(ik+1,io).map(r=>[key(r),r[0]])],['영업외',PLROWS.slice(io,stop).map(r=>[key(r),r[0]])]];
   if(UI.plGrp==null){const g=G.find(([n,L])=>it&&!CORE.some(c=>c[0]===it)&&L.some(x=>x[0]===it));UI.plGrp=g?g[0]:''}
   const open=G.find(g=>g[0]===UI.plGrp);
-  el.innerHTML=`<div class="plcore"><span class="pigl">핵심</span>${CORE.map(([v,l])=>b(v,l)).join('')}</div>`+
-   `<div class="plgrp"><span class="pigl">더 보기</span>${G.map(([g])=>`<button type="button" class="sb grp" data-plg="${esc(g)}" aria-pressed="${g===UI.plGrp}">${esc(g)} <i>${g===UI.plGrp?'▲':'▼'}</i></button>`).join('')}</div>`+
+  el.innerHTML=`<div class="plgrp"><span class="pigl">더 보기</span>${G.map(([g])=>`<button type="button" class="sb grp" data-plg="${esc(g)}" aria-pressed="${g===UI.plGrp}">${esc(g)} <i>${g===UI.plGrp?'▲':'▼'}</i></button>`).join('')}</div>`+
    (open?`<div class="plsub"><span class="pigl">${esc(open[0])}</span>${open[1].map(([v,l])=>b(v,l)).join('')}</div>`:'');
   if(!el._pb){el._pb=1;el.addEventListener('click',e=>{const g=e.target.closest('[data-plg]');if(g){UI.plGrp=UI.plGrp===g.dataset.plg?'':g.dataset.plg;plItemBar(UI.plItem);return}
     const x=e.target.closest('[data-pli]');if(!x)return;UI.plItem=x.dataset.pli;renderPL()})}}
 const PLITEMS=[['','요약'],['제상품원가','원가'],['인건비','인건비'],['소모품비','소모품비'],['점포이익','점포이익'],['제조기사','제조기사'],['제조지원','제조지원'],['임차료','임차료'],['지급수수료','지급수수료'],['물류비','물류비'],['전력비','전력비']];
-let plBound=false;function renderPL(){if(!PL)return;if(!plBound&&$('#plMain').addEventListener){plBound=true;$('#plMain').addEventListener('click',e=>{const r=e.target.closest('[data-pli]');if(!r)return;UI.plItem=r.dataset.pli;renderPL();try{$('#plMain').scrollIntoView({behavior:'smooth',block:'start'})}catch(err){}})}const ms=PL.months.filter(m=>m.startsWith('2026')),last=+ms[ms.length-1].slice(5);const v=UI.pl,it=UI.plItem;
+/* 원가·인건비·소모품비·점포이익 각자 탭 */
+const KX={cost:['제상품원가','원가'],labor:['인건비','인건비'],supply:['소모품비','소모품비'],profit:['점포이익','점포이익']},KXGO={제상품원가:'cost',인건비:'labor',소모품비:'supply',점포이익:'profit',순매출액:'sales',__loss:'loss'},KXUI={cost:'ytd',labor:'ytd',supply:'ytd',profit:'ytd'};
+function renderKX(k){if(!PL||!KX[k])return;const ms=PL.months.filter(m=>m.startsWith('2026')),last=+ms[ms.length-1].slice(5),v=KXUI[k];
+  const o=[['ytd',`누적 1~${last}월`]];for(let m=last;m>=1;m--)o.push([String(m),`${m}월`]);
+  seg($('#kxPer-'+k),o,v,x=>{KXUI[k]=x;renderKX(k)});
+  $('#kxMain-'+k).innerHTML=localPL((v==='ytd'?`1~${last}월 `:`${v}월 `)+KX[k][0])}
+let plBound=false;function renderPL(){if(!PL)return;if(!plBound&&$('#plMain').addEventListener){plBound=true;$('#plMain').addEventListener('click',e=>{const r=e.target.closest('[data-pli]');if(!r)return;{const go=KXGO[r.dataset.pli];if(go){if(UI.pl!=='ytd')KXUI[go]=UI.pl;showView(go);try{history.replaceState(null,'','#'+go)}catch(err){}return}}UI.plItem=r.dataset.pli;renderPL();try{$('#plMain').scrollIntoView({behavior:'smooth',block:'start'})}catch(err){}})}const ms=PL.months.filter(m=>m.startsWith('2026')),last=+ms[ms.length-1].slice(5);const v=UI.pl,it=UI.plItem;
   const o=[['ytd',`누적 1~${last}월`]];for(let m=last;m>=1;m--)o.push([String(m),`${m}월`]);
   seg($('#plPer'),o,v,x=>{UI.pl=x;renderPL()});plItemBar(it);
   const per=v==='ytd'?`1~${last}월 `:`${v}월 `;
-  {const mm=v==='ytd'?[`2026-01`,ms[ms.length-1]]:[`2026-${v.padStart(2,'0')}`,`2026-${v.padStart(2,'0')}`];$('#plMain').innerHTML=it?'<button type="button" class="sb mini" data-pli="">← 핵심 6가지로</button>'+(it==='__loss'||it==='순매출액'?plItemCharts(it):'')+(it==='__loss'?localLoss(per+'로스',{},'',v==='ytd'?['2026-01-01',S_END]:[`2026-${v.padStart(2,'0')}-01`,`2026-${v.padStart(2,'0')}-${String(new Date(2026,+v,0).getDate()).padStart(2,'0')}`]):localPL(per+it)):plSix(mm[0],mm[1])+plSumCharts()+'<p class="s">아래 <b>항목 버튼</b>을 누르면 통신비·수선비 같은 세부 항목도 월별로 볼 수 있어요. 보고용 복사(악화·개선 목록)는 <b>월 마감표</b> 탭에 있어요.</p>'}
+  {const mm=v==='ytd'?[`2026-01`,ms[ms.length-1]]:[`2026-${v.padStart(2,'0')}`,`2026-${v.padStart(2,'0')}`];$('#plMain').innerHTML=it?'<button type="button" class="sb mini" data-pli="">← 요약으로</button>'+(it==='__loss'||it==='순매출액'?plItemCharts(it):'')+(it==='__loss'?localLoss(per+'로스',{},'',v==='ytd'?['2026-01-01',S_END]:[`2026-${v.padStart(2,'0')}-01`,`2026-${v.padStart(2,'0')}-${String(new Date(2026,+v,0).getDate()).padStart(2,'0')}`]):localPL(per+it)):plSix(mm[0],mm[1])+plSumCharts()+'<p class="s">위 <b>더 보기</b>를 누르면 통신비·수선비 같은 세부 항목도 월별로 볼 수 있어요. 보고용 복사(악화·개선 목록)는 <b>월 마감표</b> 탭에 있어요.</p>'}
   const r=v==='ytd'?T.pl_query({}):T.pl_query({month_from:`2026-${v.padStart(2,'0')}`,month_to:`2026-${v.padStart(2,'0')}`});
   $('#plBoxT').textContent=`손익 ${v==='ytd'?`26년 1~${last}월 누적`:`26년 ${v}월`}`;
   $('#plBox').innerHTML='<div class="tw"><table>'+['순매출액','제상품원가','인건비','소모품비','점포이익'].map(k=>{const x=r.items.find(z=>z.name===k);if(!x)return '';return `<tr><td>${esc(k==='일반관리비'?'점포비용':k==='제상품원가'?'원가(제상품원가)':k)}</td><td class="n">${esc(won(x.cur))} <span style="color:var(--sub)">(${x.ratio_cur}%)</span></td><td class="n"><span class="${plGood(k,x.diff)}">${esc(dWon(x.diff))}</span></td></tr>`}).join('')+'</table></div>'}
@@ -1386,10 +1415,10 @@ function drawQuick(){const sel=!!QP,P=partOf(QP);
   seg($('#qPart'),PARTS.filter(x=>x[0]).map(x=>[x[0],x[1],ICON[PICON[x[0]]]]),QP,v=>{QP=QP===v?'':v;drawQuick()})}
 
 
-function showView(v){if(v!=='prog'){const mb=$('#mkBox');if(mb)mb.hidden=true}if(v==='closed'){{const c=$('#ctaProg');if(c&&c.classList){c.classList.remove('on');c.setAttribute('aria-expanded','false');const t=c.querySelector('.tgi');if(t)t.innerHTML='<b>열기</b>▼'}}for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-pressed','false');for(const x of document.querySelectorAll('.view'))x.hidden=true;return}if(!['prog','bot','share','prod','sales','loss','pl','sheet'].includes(v))v='prog';
+function showView(v){if(v!=='prog'){const mb=$('#mkBox');if(mb)mb.hidden=true}if(v==='closed'){{const c=$('#ctaProg');if(c&&c.classList){c.classList.remove('on');c.setAttribute('aria-expanded','false');const t=c.querySelector('.tgi');if(t)t.innerHTML='<b>열기</b>▼'}}for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-pressed','false');for(const x of document.querySelectorAll('.view'))x.hidden=true;return}if(!['prog','bot','share','prod','sales','loss','pl','sheet','cost','labor','supply','profit'].includes(v))v='prog';
   for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-pressed',b.dataset.v===v);{const c=$('#ctaProg');if(c&&c.classList){c.classList.toggle('on',v==='prog');c.setAttribute('aria-expanded',v==='prog');const t=c.querySelector('.tgi');if(t)t.innerHTML=v==='prog'?'<b>닫기</b>▲':'<b>열기</b>▼'}}
   for(const x of document.querySelectorAll('.view'))x.hidden=x.id!=='v-'+v;
-  if(D){if(v==='prog'){if(window.__kpiSet)window.__kpiSet(false);{const mb=$('#mkBox');if(mb){mb.innerHTML=monthKpis();mb.hidden=false}}$('#progBox').innerHTML=progReport();try{decorate()}catch(e){}}if(v==='sales')renderSales();if(v==='loss')renderLoss();if(v==='pl')renderPL();if(v==='sheet')renderPLSheet();if(v==='share')renderShare();if(v==='prod')renderProd()}}
+  if(D){if(v==='prog'){if(window.__kpiSet)window.__kpiSet(false);{const mb=$('#mkBox');if(mb){mb.innerHTML=monthKpis();mb.hidden=false}}$('#progBox').innerHTML=progReport();try{decorate()}catch(e){}}if(v==='sales')renderSales();if(v==='loss')renderLoss();if(v==='pl')renderPL();if(KX[v])renderKX(v);if(v==='sheet')renderPLSheet();if(v==='share')renderShare();if(v==='prod')renderProd()}}
 /* ---------- 생산 조정(늘릴/줄일) 엔진 ---------- */
 const LEFT=['폐기·기부'];
 /* 주문 후 만드는 상품(미리 만들지 않음) → 생산 조정 대상에서 제외 */
