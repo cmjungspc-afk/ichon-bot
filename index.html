@@ -1762,6 +1762,7 @@ html.tech.report .pbanner>span:last-child::before{font-family:"Noto Serif KR",se
   <div class="cards">
     <div class="card wide"><div id="salesMain"></div></div>
     <div class="card"><h3 id="catsT">대분류별</h3><p class="s">오른쪽은 전년 대비</p><div id="cats"></div></div>
+    <div class="card"><h3 id="salesTopT">상품 TOP 10</h3><p class="s">매출 금액 순 · 오른쪽은 전년 대비</p><div id="salesTop"></div></div>
     <div class="card"><h3>요일별 일평균</h3><p class="s">전년 동요일 대비</p><div id="salesWd"></div></div>
     <div class="card"><h3>시간대별 매출</h3><p class="s" id="hrSub">금년 vs 전년</p><div class="fig"><svg id="hr" role="img" aria-label="시간대별 매출 막대 그래프"></svg></div>
       <div class="legend"><span><i style="background:#6f9650"></i>금년</span><span><i style="background:#e3d5bd"></i>전년</span></div></div>
@@ -1983,7 +1984,7 @@ function localLoss(q,xf={},xlab='',rng=null){
   else if(d0&&d0!==d1&&!name){const dd=T.loss_query({group:'day',date_from:d0,date_to:d1,filter}).items;const mx=[...dd].sort((a,b)=>b.loss_amt-a.loss_amt)[0];if(mx)h+=`<p>가장 많은 날: <b>${esc(mx.key.slice(5).replace('-','/'))}</b> ${esc(won(mx.loss_amt))}</p>`}
   if(name){const mo=T.loss_query({group:'month',date_from:d0,date_to:d1,filter}).items;h+='<p><b>월별</b></p>'+lb(mo,x=>(+x.key.slice(5))+'월')}
   if(!type){const ty=T.loss_query({group:'type',date_from:d0,date_to:d1,filter}).items.filter(x=>x.loss_amt);h+='<p><b>유형별</b></p>'+lb(ty)}
-  if(!name||r.items.length>1)h+=`<p><b>상품 TOP ${Math.min(10,r.items.length)}</b> · 오른쪽은 전년 대비</p>`+lb(r.items);
+  if(!name||r.items.length>1)h+=`<p><b>로스 많은 상품 TOP ${Math.min(10,r.items.length)}</b> · 오른쪽은 전년 대비</p>`+lb(r.items);
   return h;
 }
 
@@ -2208,6 +2209,7 @@ function renderSales(){if(!DS)return;const v=UI.sales,[d0,d1]=rangeOf(v);const [
   $('#salesMain').innerHTML=salesLine(xf,/^\d+$/.test(v)?+v:null,Ls?pl:'전체 매장')+(v==='ytd'?localSales('월별 매출',xf,Ls?pl:''):localSales(qOf(v)+'매출',xf,Ls?pl:''));
   const gk=Ls?'M':'L';$('#catsT').textContent=Ls?`${pl} 중분류별`:'대분류별';
   const L=T.sales_daily({group:gk,date_from:d0,date_to:d1,filter:xf}).items.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt);$('#cats').innerHTML=donutPair(L,'')+ybars(L,x=>x.key);
+  {const tp=T.sales_daily({group:'product',date_from:d0,date_to:d1,filter:xf,limit:10}).items.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt).slice(0,10);$('#salesTopT').textContent=(Ls?pl+' ':'')+'상품 TOP '+tp.length;$('#salesTop').innerHTML=tp.length?ybars(tp,x=>x.key):'<p class="s">판매 내역이 없어요.</p>'}
   const w=T.sales_daily({group:'weekday',date_from:d0,date_to:d1,filter:xf}).items;$('#salesWd').innerHTML=d0&&d0===d1?'<p class="s">하루만 선택돼서 요일별은 생략했어요.</p>':ybars(w.map(x=>({...x,amt:Math.round(x.amt/x.days),prev_amt:x.prev_days?Math.round(x.prev_amt/x.prev_days):0})),x=>x.key+'요일');
   HR=[d0,d1];HRF=xf;$('#hrSub').textContent=(Ls?pl+' · ':'')+(d0&&d0===d1?'금년 vs 전년 동요일':'금년 vs 전년 동기간');drawHours()}
 function renderLoss(){if(!LS)return;const v=UI.loss,[d0,d1]=rangeOf(v),t=UI.ltype;const [pk,pl,Ls]=partOf(PART);const xf=Ls?{Ls}:{};
