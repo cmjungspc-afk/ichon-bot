@@ -2201,7 +2201,8 @@ html.tech.report #brief .bsay p{font-family:"Courier New",ui-monospace,monospace
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const won=n=>{const a=Math.abs(n),s=n<0?'-':'';if(a>=1e8)return s+(a/1e8).toFixed(2)+'억';if(a>=1e4)return s+Math.round(a/1e4).toLocaleString()+'만';return s+a.toLocaleString()+'원'};
+/* 회사 단위: 억 / 백만 / 천 (1억 이상 = 억, 100만 이상 = 백만, 그 아래 = 천) */
+const won=n=>{const a=Math.abs(n),s=n<0?'-':'';if(a>=1e8)return s+(a/1e8).toFixed(2)+'억';if(a>=1e6)return s+(a/1e6).toFixed(1)+'백만';if(a>=1e3)return s+Math.round(a/1e3).toLocaleString()+'천';return s+Math.round(a).toLocaleString()+'원'};
 const pct=(c,p)=>p?((c-p)/p*100):null;
 const prog=(c,p)=>p?c/p*100:null;
 const pctH=(c,p)=>{const v=prog(c,p);if(v===null)return c?'<span class="up">신규</span>':'';return `<span class="${v>=100?'up':'pg'}">진행 ${v.toFixed(1)}%</span>`};
@@ -3394,7 +3395,7 @@ function qbRun(k){const P=partOf(QB.part),Ls=P[2],pl=Ls?P[1]:'',xf=Ls?{Ls}:{};co
    case 'l_disp':h=lbars(T.loss_query({date_from:d0||undefined,date_to:d1||undefined,group:'product',filter:{...f,type:'폐기·기부'},limit:10}).items,x=>x.key);break;
    case 'l_don':h=lbars(T.loss_query({date_from:d0||undefined,date_to:d1||undefined,group:'product',filter:{...f,type:'기부'},limit:10}).items,x=>x.key);break;
    case 'l_rate':{const it=lq({group:'product',limit:60}).items.filter(x=>x.loss_rate_vs_sales!=null&&x.loss_amt>=10000).sort((a,b)=>b.loss_rate_vs_sales-a.loss_rate_vs_sales).slice(0,10);
-     h=prodTable(it,[['상품',x=>esc(x.key)],['로스',x=>esc(won(x.loss_amt)),1],['매출',x=>esc(won(x.sales_amt)),1],['로스율',x=>`<b class="dn">${P1(x.loss_rate_vs_sales)}%</b>`,1],['전년 로스율',x=>(x.prev_loss_rate_vs_sales??'-')+'%',1]])+note('로스 1만원 이상 상품 중 로스율(로스÷매출) 높은 순');break}
+     h=prodTable(it,[['상품',x=>esc(x.key)],['로스',x=>esc(won(x.loss_amt)),1],['매출',x=>esc(won(x.sales_amt)),1],['로스율',x=>`<b class="dn">${P1(x.loss_rate_vs_sales)}%</b>`,1],['전년 로스율',x=>(x.prev_loss_rate_vs_sales??'-')+'%',1]])+note('로스 10천원 이상 상품 중 로스율(로스÷매출) 높은 순');break}
    case 'l_cat':h=lbars(lq({group:Ls?'mid':'L'}).items.filter(x=>x.loss_amt>0),x=>x.key);break;
    case 'p_sum':h=Ls?partSummary(QB.part):PARTS.filter(x=>x[0]&&!x[2].every(l=>NOPROD_L.includes(l))).map(x=>partSummary(x[0])).join('');break;
    case 'p_cut':h=localProd('cut',Ls,P[1]);break;case 'p_down':h=localProd('down',Ls,P[1]);break;case 'p_up':h=localProd('up',Ls,P[1]);break;
@@ -3475,7 +3476,7 @@ function local(q){
   const rng=hf!=null?` (${hf}~${ht}시)`:'';
   const scope=(M||L||'전체')+rng;
   if(/진행/.test(q)&&/감소|줄|빠진|떨어|부진|낮은/.test(q)){const r=T.ranking({metric:'rate',order:'asc',level:'product',filter:filt,hour_from:hf,hour_to:ht,limit:10});
-    return `<p><b>${esc(scope)} 진행률 낮은 상품 TOP 10</b></p><p style="color:var(--sub);font-size:14px">금년 누적 ÷ 25년 연간 · 25년 연간 매출 30만원 이상 상품만${r.discontinued_excluded?` · 올해 판매 0원(단종 추정) ${r.discontinued_excluded}개 제외`:''}</p>`+bars(r.items)}
+    return `<p><b>${esc(scope)} 진행률 낮은 상품 TOP 10</b></p><p style="color:var(--sub);font-size:14px">금년 누적 ÷ 25년 연간 · 25년 연간 매출 300천원 이상 상품만${r.discontinued_excluded?` · 올해 판매 0원(단종 추정) ${r.discontinued_excluded}개 제외`:''}</p>`+bars(r.items)}
   if(/진행/.test(q)||/초과/.test(q)){const r=T.ranking({metric:'rate',order:'desc',level:'product',filter:filt,hour_from:hf,hour_to:ht,limit:10});
     return `<p><b>${esc(scope)} 진행률 높은 상품 TOP 10</b></p><p style="color:var(--sub);font-size:14px">100% 넘으면 이미 25년 연간 매출 초과 · 25년 연간 30만원 이상 상품만</p>`+bars(r.items)}
   if(hits.length){
@@ -3516,7 +3517,7 @@ const INSTR=`너는 '이촌봇'. PC이촌점(베이커리 직영점) 점장을 �
 주방 질문(뭘 늘리고 줄일지, 품절, 생산량, 컷오프·단종)은 production_check로 답하고(cutoff=적게 만드는데 많이 남는 컷오프·감산 추천 상품(is_new=true면 판매 시작 2주 이내 신규 → 반드시 '신규'라고 표시하고 판단 보류 권고. 2주 지나면 신규 아님), 시즌 상품은 이미 제외됨). 브런치·음료·케이터링·옵션처럼 주문 후 만드는 상품과 선물류·OEM·주류 같은 완제품은 매장에서 미리 만들지 않으므로 늘리기/줄이기/컷오프 대상이 아니다(production_check에서 이미 제외됨), 상품마다 '하루 몇 개' 단위로 구체적으로 제안하라. 남은 수량 데이터는 로스 기록 기준이라 실제 생산량과 다를 수 있다고 한 줄 덧붙여라.
 매장 파트: 제빵=대분류 제빵, 샌드=델리+케이터링, 음료=음료, 케익=케이크, 홀(선물)=선물류+OEM+주류+와인+소모품+소모+재료. 파트를 물으면 sales_daily/loss_query의 filter.Ls에 대분류 배열을 넣어라(예: {Ls:['델리','케이터링']}).
 시간대는 6~23시(정수). 상품명이 애매하면 search_products로 찾아라.
-답변은 한국어, 짧고 바로 쓸 수 있게: 핵심 한 줄 → 필요하면 표(마크다운)나 목록 → 시사점/액션 1~2줄. 금액은 '1,234만원'·'1.23억'처럼.`;
+답변은 한국어, 짧고 바로 쓸 수 있게: 핵심 한 줄 → 필요하면 표(마크다운)나 목록 → 시사점/액션 1~2줄. 금액은 회사 단위로: 1억 이상은 '1.23억', 100만~1억은 '12.3백만', 그 아래는 '930천'처럼.`;
 const tools=[
   {name:'overview',description:'매장 전체 합계, 대분류별, 시간대별 매출(금년 누적/25년 연간)',inputSchema:{type:'object',properties:{}},execute:()=>T.overview()},
   {name:'categories',description:'대분류>중분류>소분류 목록',inputSchema:{type:'object',properties:{}},execute:()=>T.categories()},
@@ -3530,14 +3531,14 @@ const tools=[
    inputSchema:{type:'object',properties:{part:{type:'string'},weeks:{type:'integer'}}},execute:a=>T.production_check(a)},
   {name:'loss_query',description:'로스 조회. group=month|day|weekday|type|L(대분류)|mid(중분류)|product. date_from/date_to=YYYY-MM-DD. filter={L,Ls(대분류 배열=파트),mid,name_contains,type(로스 유형명)}. order=desc|asc. 반환 total(loss_q,loss_amt,share,loss_rate_vs_sales) + items.',
    inputSchema:{type:'object',properties:{group:{type:'string'},date_from:{type:'string'},date_to:{type:'string'},filter:{type:'object'},order:{type:'string'},limit:{type:'integer'}}},execute:a=>T.loss_query(a)},
-  {name:'ranking',description:'순위. level=product|L(대분류)|M(중분류)|S(소분류). metric=amt|qty|rate(진행률 %=금년÷25년 연간, 25년 연간 30만원 이상만)|prev_amt. order=desc|asc. filter={L,M,S,name_contains}. hour_from/hour_to로 시간대 제한(포함).',
+  {name:'ranking',description:'순위. level=product|L(대분류)|M(중분류)|S(소분류). metric=amt|qty|rate(진행률 %=금년÷25년 연간, 25년 연간 300천원 이상만)|prev_amt. order=desc|asc. filter={L,M,S,name_contains}. hour_from/hour_to로 시간대 제한(포함).',
    inputSchema:{type:'object',properties:{metric:{type:'string'},order:{type:'string'},level:{type:'string'},filter:{type:'object'},hour_from:{type:'integer'},hour_to:{type:'integer'},limit:{type:'integer'}}},execute:T.ranking}
 ];
 function md(t){
   const lines=esc(t).split('\n');let out='',ul=false,tb=[];
   const inl=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
   const flushT=()=>{if(!tb.length)return;const r=tb.filter(l=>!/^\|?\s*:?-{2,}/.test(l)).map(l=>l.replace(/^\||\|$/g,'').split('|').map(c=>c.trim()));
-    out+='<div class="tw"><table>'+r.map((c,i)=>'<tr>'+c.map(x=>{const n=/^[+\-]?[\d,.]+(%|원|만원|억|개)?$/.test(x.replace(/<[^>]+>/g,''));return `<${i?'td':'th'}${n?' class="n"':''}>${inl(x)}</${i?'td':'th'}>`}).join('')+'</tr>').join('')+'</table></div>';tb=[]};
+    out+='<div class="tw"><table>'+r.map((c,i)=>'<tr>'+c.map(x=>{const n=/^[+\-]?[\d,.]+(%|원|만원|억|백만|천|개)?$/.test(x.replace(/<[^>]+>/g,''));return `<${i?'td':'th'}${n?' class="n"':''}>${inl(x)}</${i?'td':'th'}>`}).join('')+'</tr>').join('')+'</table></div>';tb=[]};
   for(const l of lines){
     if(/^\s*\|/.test(l)){if(ul){out+='</ul>';ul=false}tb.push(l.trim());continue}flushT();
     if(/^\s*[-*•]\s+/.test(l)){if(!ul){out+='<ul>';ul=true}out+='<li>'+inl(l.replace(/^\s*[-*•]\s+/,''))+'</li>';continue}
@@ -3843,7 +3844,7 @@ try{decorate()}catch(e){}
   const KD='영일이삼사오육칠팔구';
   const kInt=n=>{n=Math.floor(+n);if(!n)return '영';const U=['','만','억','조'],S=['','십','백','천'];let out='',g=0;while(n>0){const q=n%10000;n=Math.floor(n/10000);if(q){let w='';const ds=String(q).padStart(4,'0');for(let i=0;i<4;i++){const d=+ds[i];if(!d)continue;w+=(d===1&&i<3?'':KD[d])+S[3-i]}out=w+U[g]+out}g++}return out};
   /* 소수는 '오 점 삼'처럼 읽기 (5.3% → 오 점 삼 퍼센트) */
-  const kDec=t=>t.replace(/(\d[\d,]*)\.(\d+)/g,(m,a,b)=>{const f=b.replace(/0+$/,'');return kInt(a.replace(/,/g,''))+(f?' 점 '+[...f].map(d=>KD[+d]).join(''):'')});
+  const kDec=t=>t.replace(/(\d[\d,]*)\.(\d+)/g,(m,a,b)=>{const f=b.replace(/0+$/,'');return kInt(a.replace(/,/g,''))+(f?' 점 '+[...f].map(d=>KD[+d]).join(''):'')+' '});
   const speakText=t=>kDec(String(t).replace(/([+])(?=\d)/g,'플러스 ').replace(/(^|[\s(])-(?=\d)/g,'$1마이너스 ')).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,'').replace(/(\d+)~(\d+)월/g,'$1월부터 $2월')
     .replace(/(\d+)\/(\d+)~(\d+)\/(\d+)/g,'$1월 $2일부터 $3월 $4일').replace(/(\d+)\/(\d+)일/g,'$1월 $2일').replace(/(\d+)\/(\d+)/g,'$1월 $2일').replace(/→/g,', ').replace(/·/g,', ')
     .replace(/([+])(\d)/g,'플러스 $2').replace(/(^|[\s(])-(\d)/g,'$1마이너스 $2').replace(/%p/g,' 퍼센트포인트').replace(/%/g,' 퍼센트')
