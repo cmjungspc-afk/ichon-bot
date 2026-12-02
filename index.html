@@ -1646,7 +1646,7 @@ html.tech.report .card h3{text-decoration:underline;text-decoration-color:var(--
     <div class="card wide"><div id="lossMain"></div></div>
     <div class="card"><h3 id="lossLT">대분류별 로스</h3><p class="s">오른쪽은 전년 대비 (줄면 초록)</p><div id="lossL"></div></div>
     <div class="card"><h3>요일별 로스</h3><p class="s">요일 합계 · 전년 동요일 대비</p><div id="lossWd"></div></div>
-    <div class="card wide"><h3 id="lossMT">월별 로스 흐름</h3><p class="s">26년 vs 25년 같은 달 · 간식·기타 제외</p><div id="lossM"></div></div>
+    <div class="card wide"><h3 id="lossMT">월별 로스 흐름</h3><p class="s">26년 vs 25년 같은 달 · 기타(재베이킹) 제외</p><div id="lossM"></div></div>
   </div>
 </section>
 
@@ -1766,7 +1766,8 @@ let LS=null,LSEX=new Set();
 /* 폐기+기부는 한 유형(폐기·기부)으로 합쳐서 봄 */
 function mergeDispDon(){const a=LS.types.indexOf('폐기'),b=LS.types.indexOf('기부');if(a<0||b<0)return;LS.types[a]='폐기·기부';LS.types[b]='(기부→폐기·기부)';
   for(const r of LS.r){let ia=-1,ib=-1;for(let i=6;i<r.length;i+=3){if(r[i]===a)ia=i;if(r[i]===b)ib=i}if(ib<0)continue;if(ia<0){r[ib]=a}else{r[ia+1]+=r[ib+1];r[ia+2]+=r[ib+2];r.splice(ib,3)}}}/* 로스 분석 제외 유형: 간식(직원), 기타(재베이킹·가공) */
-const LOSS_EXCLUDE=['간식','기타'];
+const LOSS_EXCLUDE=['기타'];
+const P1=v=>v==null||v===''||isNaN(v)?'-':Number(v).toFixed(1);
 const WD=['일','월','화','수','목','금','토'];
 function lossRows({date_from,date_to,filter={}}={}){
   const f=filter||{},nq=f.name_contains?norm(f.name_contains):null,ti=f.type?LS.types.indexOf(f.type):-1;
@@ -1834,11 +1835,11 @@ function localLoss(q,xf={},xlab='',rng=null){
   const scope=[d0?perLabel(d0,d1):'1~11월',xlab,(L===xlab?'':L)||mid||'',name?`'${name}'`:'',type||'로스'].filter(Boolean).join(' ');
   const r=T.loss_query({group:'product',date_from:d0,date_to:d1,filter,limit:10});const t=r.total;
   if(!t.loss_amt)return `<p><b>${esc(scope)}</b> 내역이 없어요.</p>`;
-  let h=STAMP(t.loss_rate_vs_sales!=null&&t.prev_loss_rate_vs_sales!=null?stDn(t.loss_rate_vs_sales-t.prev_loss_rate_vs_sales):stDn(t.loss_yoy,5))+`<p><b>${esc(scope)}</b> ${esc(won(t.loss_amt))} · ${t.loss_q.toLocaleString()}개${t.loss_rate_vs_sales!=null?` · 매출 대비 <b>${t.loss_rate_vs_sales}%</b>`:''}${t.share!=null&&!type?` <span style="color:var(--sub)">(로스점유비 ${t.share}%)</span>`:''}</p>`+
-    `<p>전년 ${esc(won(t.prev_loss_amt))} 대비 ${lyH(t.loss_amt,t.prev_loss_amt)} (${esc(dWon(t.loss_diff))})${t.prev_loss_rate_vs_sales!=null?` · 전년 로스율 ${t.prev_loss_rate_vs_sales}%`:''} <span style="color:var(--sub);font-size:13px">${esc(r.compare.basis)}</span></p>`;
+  let h=STAMP(t.loss_rate_vs_sales!=null&&t.prev_loss_rate_vs_sales!=null?stDn(t.loss_rate_vs_sales-t.prev_loss_rate_vs_sales):stDn(t.loss_yoy,5))+`<p><b>${esc(scope)}</b> ${esc(won(t.loss_amt))} · ${t.loss_q.toLocaleString()}개${t.loss_rate_vs_sales!=null?` · 매출 대비 <b>${P1(t.loss_rate_vs_sales)}%</b>`:''}${t.share!=null&&!type?` <span style="color:var(--sub)">(로스점유비 ${t.share}%)</span>`:''}</p>`+
+    `<p>전년 ${esc(won(t.prev_loss_amt))} 대비 ${lyH(t.loss_amt,t.prev_loss_amt)} (${esc(dWon(t.loss_diff))})${t.prev_loss_rate_vs_sales!=null?` · 전년 로스율 ${P1(t.prev_loss_rate_vs_sales)}%`:''} <span style="color:var(--sub);font-size:13px">${esc(r.compare.basis)}</span></p>`;
   const lb=(items,lab=x=>x.key)=>lbars(items,lab);
   if(/요일/.test(q)){const w=T.loss_query({group:'weekday',date_from:d0,date_to:d1,filter}).items;return h+'<p><b>요일별</b> (요일 합계, 전년 동요일 대비)</p>'+lb(w,x=>x.key+'요일')}
-  if(!d0&&!name&&!/top|순위|상품/i.test(q)){const mo=T.loss_query({group:'month',filter}).items;h+=`<p><b>월별</b></p><div class="tw"><table><tr><th>월</th><th class="n">로스</th><th class="n">전년</th><th class="n">증감</th><th class="n">로스율</th><th class="n">전년</th></tr>`+mo.map(x=>`<tr><td>${+x.key.slice(5)}월</td><td class="n">${esc(won(x.loss_amt))}</td><td class="n">${esc(won(x.prev_loss_amt))}</td><td class="n">${lyH(x.loss_amt,x.prev_loss_amt)}</td><td class="n">${x.loss_rate_vs_sales??'-'}%</td><td class="n">${x.prev_loss_rate_vs_sales??'-'}%</td></tr>`).join('')+'</table></div>'}
+  if(!d0&&!name&&!/top|순위|상품/i.test(q)){const mo=T.loss_query({group:'month',filter}).items;h+=`<p><b>월별</b></p><div class="tw"><table><tr><th>월</th><th class="n">로스</th><th class="n">전년</th><th class="n">증감</th><th class="n">로스율</th><th class="n">전년</th></tr>`+mo.map(x=>`<tr><td>${+x.key.slice(5)}월</td><td class="n">${esc(won(x.loss_amt))}</td><td class="n">${esc(won(x.prev_loss_amt))}</td><td class="n">${lyH(x.loss_amt,x.prev_loss_amt)}</td><td class="n">${P1(x.loss_rate_vs_sales)}%</td><td class="n">${P1(x.prev_loss_rate_vs_sales)}%</td></tr>`).join('')+'</table></div>'}
   else if(d0&&d0!==d1&&!name){const dd=T.loss_query({group:'day',date_from:d0,date_to:d1,filter}).items;const mx=[...dd].sort((a,b)=>b.loss_amt-a.loss_amt)[0];if(mx)h+=`<p>가장 많은 날: <b>${esc(mx.key.slice(5).replace('-','/'))}</b> ${esc(won(mx.loss_amt))}</p>`}
   if(name){const mo=T.loss_query({group:'month',date_from:d0,date_to:d1,filter}).items;h+='<p><b>월별</b></p>'+lb(mo,x=>(+x.key.slice(5))+'월')}
   if(!type){const ty=T.loss_query({group:'type',date_from:d0,date_to:d1,filter}).items.filter(x=>x.loss_amt);h+='<p><b>유형별</b></p>'+lb(ty)}
@@ -2072,11 +2073,11 @@ function renderSales(){if(!DS)return;const v=UI.sales,[d0,d1]=rangeOf(v);const [
   HR=[d0,d1];HRF=xf;$('#hrSub').textContent=(Ls?pl+' · ':'')+(d0&&d0===d1?'금년 vs 전년 동요일':'금년 vs 전년 동기간');drawHours()}
 function renderLoss(){if(!LS)return;const v=UI.loss,[d0,d1]=rangeOf(v),t=UI.ltype;const [pk,pl,Ls]=partOf(PART);const xf=Ls?{Ls}:{};
   partBar($('#lossPart'),renderLoss);seg($('#lossPer'),perOpts(11),v,x=>{UI.loss=x;renderLoss()});
-  seg($('#lossType'),[['','전체 로스'],['폐기·기부','폐기·기부'],['간식','간식 (따로 보기)'],['고객증정','고객증정']],t,x=>{UI.ltype=x;renderLoss()});
+  seg($('#lossType'),[['','전체 로스'],['폐기·기부','폐기·기부'],['간식','간식 (직원)'],['고객증정','고객증정']],t,x=>{UI.ltype=x;renderLoss()});
   const q=qOf(v)+(t&&t!=='기타'?t+' ':'')+'로스';
   let main=localLoss(q,xf,Ls?pl:'');
   if(t==='기타'){const r=T.loss_query({group:'product',date_from:d0,date_to:d1,filter:{...xf,type:'기타'},limit:10});main=`<p><b>${esc((v==='ytd'?'1~11월':qOf(v).trim())+(Ls?' '+pl:''))} 기타 로스 ${esc(won(r.total.loss_amt))}</b></p><p>전년 ${esc(won(r.total.prev_loss_amt))} 대비 ${lyH(r.total.loss_amt,r.total.prev_loss_amt)}</p>`+lbars(r.items,x=>x.key)}
-  $('#lossMain').innerHTML=main+(t==='간식'?'<p class="s" style="margin-top:8px">간식(직원)은 로스 합계·로스율에는 넣지 않고, 여기서만 따로 보여줘요.</p>':'<p class="s" style="margin-top:8px">로스에서 간식(직원)·기타(재베이킹·가공)는 제외했어요. 간식은 [간식] 버튼에서 따로 볼 수 있어요.</p>');
+  $('#lossMain').innerHTML=main+(t==='간식'?'<p class="s" style="margin-top:8px">간식(직원)도 로스 합계·로스율에 들어가요.</p>':'<p class="s" style="margin-top:8px">로스에는 폐기·기부·간식·고객증정 등이 들어가고, 기타(재베이킹·가공)만 뺐어요.</p>');
   {const pr=prodLists(Ls),cr=pr.cut;$('#cutCard').hidden=!cr.length;$('#cutBox').innerHTML=cr.length?`<p style="color:var(--sub);font-size:13px;margin:0 0 6px">${esc(Ls?pl:'전체 매장')} · 최근 4주(11/02~11/29) · ${cr.length}개 · 시즌 상품 제외</p>`+cutHtml(cr)+seasonNote(pr.cutSeason):'';
    const prodOK=!(Ls&&Ls.every(l=>NOPROD_L.includes(l)));$('#upCard').hidden=!prodOK;if(prodOK)$('#upBox').innerHTML=`<p style="color:var(--sub);font-size:13px;margin:0 0 6px">${esc(Ls?pl:'전체 매장')} · 최근 4주(11/02~11/29) · 시즌 상품 포함</p>`+upHtml(pr)}
   const f={...xf,...(t?{type:t}:{})};$('#lossLT').textContent=Ls?`${pl} 중분류별 로스`:'대분류별 로스';
@@ -2087,7 +2088,7 @@ function renderLoss(){if(!LS)return;const v=UI.loss,[d0,d1]=rangeOf(v),t=UI.ltyp
   {const R=lq.items.filter(x=>x.key>='2026-01').sort((a,b)=>a.key.localeCompare(b.key)),lb=R.map(x=>+x.key.slice(5)+'월');
    $('#lossM').innerHTML=trendChart({title:'월별 로스율 (매출 대비)',labels:lb,cur:R.map(x=>x.loss_rate_vs_sales),prev:R.map(x=>x.prev_loss_rate_vs_sales),fmt:v=>v.toFixed(1)+'%',lowerBetter:true,unit:'%p'})+
      trendChart({title:'월별 로스 금액',labels:lb,cur:R.map(x=>x.loss_amt),prev:R.map(x=>x.prev_loss_amt),fmt:v=>won(v),lowerBetter:true})+
-     '<div class="tw"><table><tr><th>월</th><th class="n">매출</th><th class="n">로스</th><th class="n">로스율</th><th class="n">전년 로스율</th></tr>'+R.map(x=>{const m=mo.find(z=>z.key===x.key);return `<tr><td>${+x.key.slice(5)}월</td><td class="n">${esc(won(m?m.amt:0))}</td><td class="n">${esc(won(x.loss_amt||0))}</td><td class="n"><b>${x.loss_rate_vs_sales??'-'}%</b></td><td class="n">${x.prev_loss_rate_vs_sales??'-'}%</td></tr>`}).join('')+'</table></div>'}}
+     '<div class="tw"><table><tr><th>월</th><th class="n">매출</th><th class="n">로스</th><th class="n">로스율</th><th class="n">전년 로스율</th></tr>'+R.map(x=>{const m=mo.find(z=>z.key===x.key);return `<tr><td>${+x.key.slice(5)}월</td><td class="n">${esc(won(m?m.amt:0))}</td><td class="n">${esc(won(x.loss_amt||0))}</td><td class="n"><b>${P1(x.loss_rate_vs_sales)}%</b></td><td class="n">${P1(x.prev_loss_rate_vs_sales)}%</td></tr>`}).join('')+'</table></div>'}}
 /* 제조 인건비 = 제조기사 + 제조지원 */
 const MFG=['제조기사','제조지원'];
 function mfgData(m0,m1){const py=m=>(+m.slice(0,4)-1)+m.slice(4),p0=py(m0),p1=py(m1),c=plVal(MFG,m0,m1),p=plVal(MFG,p0,p1),S=plVal(['순매출액'],m0,m1),PS=plVal(['순매출액'],p0,p1);if(c==null)return null;
@@ -2098,7 +2099,7 @@ function mfgRow(x,perTxt,cmpTxt){if(!x)return '';const f1=v=>Number(v).toFixed(1
 function heroStrip(){const mm=(PG&&PG.month)||S_END.slice(0,7),m=+mm.slice(5),d0=mm+'-01',dl=mm+'-'+String(new Date(+mm.slice(0,4),m,0).getDate()).padStart(2,'0'),d1=dl<S_END?dl:S_END;
   const sg=v=>(v>0?'+':'')+v,f1=v=>Number(v).toFixed(1),r1=v=>Math.round(v*10)/10,C=[];
   if(DS){const a=T.sales_daily({group:'L',date_from:d0,date_to:d1}).total;C.push(['매출',won(a.amt),`${sg(a.yoy)}% · ${dWon(a.diff)}`,a.diff>=0])}
-  if(LS){const l=T.loss_query({group:'L',date_from:d0,date_to:d1}).total,rp=r1(l.loss_rate_vs_sales-l.prev_loss_rate_vs_sales);C.push(['로스율',l.loss_rate_vs_sales+'%',`${sg(f1(rp))}%p · ${won(l.loss_amt)}`,rp<=0])}
+  if(LS){const l=T.loss_query({group:'L',date_from:d0,date_to:d1}).total,rp=r1(l.loss_rate_vs_sales-l.prev_loss_rate_vs_sales);C.push(['로스율',f1(l.loss_rate_vs_sales)+'%',`${sg(f1(rp))}%p · ${won(l.loss_amt)}`,rp<=0])}
   if(PL&&PL.months.includes(mm)){const r=T.pl_query({month_from:mm,month_to:mm,items:['제상품원가','점포이익']}).items,g=k=>r.find(x=>x.name===k),c=g('제상품원가'),op=g('점포이익');
     if(c){const dp=r1(c.ratio_cur-c.ratio_prev);C.push(['원가율',c.ratio_cur+'%',`${sg(f1(dp))}%p · ${won(c.cur)}`,dp<=0])}
     if(op){C.push(['점포이익',won(op.cur),`${dWon(op.diff)} · 이익률 ${f1(op.ratio_cur)}%`,op.diff>=0])}}
@@ -2111,7 +2112,7 @@ function monthKpis(){try{
   const row=(cls,lab,ic,big,sub,mid,midSub,right,rightSub)=>`<div class="krow ${cls}"><span class="krl">${lab}</span><div class="kpi" data-ic="${ic}"><b>${big}</b><span>${sub}</span></div><div class="kpi" data-ic="up">${mid}<span>${midSub}</span></div><div class="kpi" data-ic="${ic==='coin'&&cls==='ks'?'sales':ic}">${right}<span>${rightSub}</span></div></div>`;
   const B=(v,good)=>`<b class="${good?'up':'dn'}">${v}</b>`;let h='';
   if(DS){const a=T.sales_daily({group:'L',date_from:d0,date_to:d1}).total;h+=row('ks','매출','coin',esc(won(a.amt)),`${m}월 매출 (${+d0.slice(8)}~${+d1.slice(8)}일)`,B(sg(a.yoy)+'%',a.diff>=0),'전년 같은 기간 대비',B(esc(dWon(a.diff)),a.diff>=0),'전년 같은 기간 증감액')}
-  if(LS){const l=T.loss_query({group:'L',date_from:d0,date_to:d1}).total,rp=r1(l.loss_rate_vs_sales-l.prev_loss_rate_vs_sales);h+=row('kl','로스','loss',esc(won(l.loss_amt)),`${m}월 로스 · 매출 대비 ${l.loss_rate_vs_sales}%`,B(sg(l.loss_yoy)+'%',l.loss_diff<=0),`전년 같은 기간 대비 (로스율 ${sg(f1(rp))}%p)`,B(esc(dWon(l.loss_diff)),l.loss_diff<=0),'전년 같은 기간 증감액')}
+  if(LS){const l=T.loss_query({group:'L',date_from:d0,date_to:d1}).total,rp=r1(l.loss_rate_vs_sales-l.prev_loss_rate_vs_sales);h+=row('kl','로스','loss',esc(won(l.loss_amt)),`${m}월 로스 · 매출 대비 ${f1(l.loss_rate_vs_sales)}%`,B(sg(l.loss_yoy)+'%',l.loss_diff<=0),`전년 같은 기간 대비 (로스율 ${sg(f1(rp))}%p)`,B(esc(dWon(l.loss_diff)),l.loss_diff<=0),'전년 같은 기간 증감액')}
   if(PL&&PL.months.includes(mm)){const r=T.pl_query({month_from:mm,month_to:mm,items:['제상품원가','인건비','소모품비','점포이익']}).items,g=k=>r.find(x=>x.name===k);const c=g('제상품원가'),lb=g('인건비'),sm=g('소모품비'),op=g('점포이익');
     const cost=(cls,lab,ic,x,isRate)=>{const dp=r1(x.ratio_cur-x.ratio_prev);return row(cls,lab,ic,isRate?x.ratio_cur+'%':esc(won(x.cur)),isRate?`${m}월 원가율 · ${esc(won(x.cur))}`:`${m}월 ${lab==='소모품'?'소모품비':lab==='판매 인건비'?'판매 인건비':lab} · 매출비 ${f1(x.ratio_cur)}%`,B(isRate?sg(dp)+'%p':sg(x.yoy)+'%',isRate?dp<=0:x.diff<=0),isRate?`원가율 전년 대비 (전년 ${f1(x.ratio_prev)}%)`:`전년 같은 달 대비 (매출비 ${sg(dp)}%p)`,B(esc(dWon(x.diff)),x.diff<=0),isRate?`원가 금액 증감 (${sg(x.yoy)}%)`:'전년 같은 달 증감액')};
     h+=cost('kc','원가','cost',c,1)+cost('kb','판매 인건비','labor',lb)+mfgRow(mfgData(mm,mm),m+'월','전년 같은 달')+cost('ksm','소모품','box',sm);
@@ -2259,7 +2260,7 @@ function plSix(m0,m1){const p0=(+m0.slice(0,4)-1)+m0.slice(4),p1=(+m1.slice(0,4)
    ${row('kl','로스','loss',esc(won(L.loss_amt)),`${per} 로스 · 매출 대비 ${lr??'-'}%`,cl(sg(ld)+'%p',ld<=0),`로스율 전년 대비 (전년 ${plr??'-'}%)`,cl(esc(dWon(L.loss_diff)),L.loss_diff<=0),`증감액 (${L.loss_yoy==null?'-':sg(L.loss_yoy)+'%'})`,ld==null?'flat':Math.abs(ld)<0.1?'flat':ld<0?'good':'bad')}
    ${cost('kc','원가','cost',cg,1)}${cost('kb','판매 인건비','labor',lb)}${mfgRow(mfgData(m0,m1),per,'전년 같은 '+(m0===m1?'달':'기간'),1)}${cost('ksm','소모품','box',sm)}
    ${row('kop','점포이익','coin',esc(won(op.c)),`${per} · 이익률 ${f1(op.sh)}%`,cl(sg(f1(r1(r1(op.sh)-r1(op.psh))))+'%p',op.sh>=op.psh),`이익률 전년 대비 (전년 ${f1(op.psh)}%)`,cl(esc(dWon(op.d)),op.d>=0),`증감액 (${op.g==null?'-':sg(r1(op.g))+'%'})`,op.d>0?'good':op.d<0?'bad':'flat')}
-   <p class="s">매출·원가·인건비·소모품·점포이익은 손익(순매출 기준), 로스는 일자별 로스(매출 대비, 간식·기타 제외)예요.</p></div>`}
+   <p class="s">매출·원가·인건비·소모품·점포이익은 손익(순매출 기준), 로스는 일자별 로스(매출 대비, 기타(재베이킹) 제외)예요.</p></div>`}
 /* 손익 탭: 전체 항목 표 (행을 누르면 그 항목 월별 추이) */
 function plAll(m0,m1){const p0=(+m0.slice(0,4)-1)+m0.slice(4),p1=(+m1.slice(0,4)-1)+m1.slice(4);const S=plVal(['순매출액'],m0,m1),PS=plVal(['순매출액'],p0,p1);const r1=v=>Math.round(v*10)/10;
   const stop=PLROWS.findIndex(x=>x[0]==='점포이익');const rows=PLROWS.slice(0,stop+1),more=PLROWS.slice(stop+1);
@@ -2343,7 +2344,7 @@ function partSummary(k){const [pk,pl,Ls]=partOf(k);if(!DS||!Ls)return '';
   if(wd[0]&&wd[0].g<-5)lines.push(['dn','약한 요일',`${wd[0].k}요일 (${wd[0].g.toFixed(0)}%)`,`${pl} ${m}월 요일별 매출`]);
   const verdict=(s.yoy??0)>=0&&(lrD??0)<=0?['good','순항 중']:(s.yoy??0)<0&&(lrD??0)>0?['bad','점검 필요']:['mid','일부 점검'];
   return `<div class="psum">${STAMP(verdict[0]==='good'?'good':verdict[0]==='bad'?'bad':'mid',1)}<p class="psh">${ICON[PICON[k]]}${esc(pl)} 현황 <span class="vd ${verdict[0]}">${verdict[1]}</span><span class="pd">${m}/1~${m}/${+d1.slice(8)}</span></p>
-   <div class="psk"><div><span>매출</span><b>${yo(s.yoy)}</b></div><div><span>최근 7일</span><b>${yo(w.yoy)}</b></div><div><span>로스율</span><b>${l.loss_rate_vs_sales??'-'}%</b>${lrD==null?'':`<span class="${lrD<=0?'up':'dn'}">${lrD>0?'+':''}${lrD.toFixed(1)}%p</span>`}</div></div>
+   <div class="psk"><div><span>매출</span><b>${yo(s.yoy)}</b></div><div><span>최근 7일</span><b>${yo(w.yoy)}</b></div><div><span>로스율</span><b>${P1(l.loss_rate_vs_sales)}%</b>${lrD==null?'':`<span class="${lrD<=0?'up':'dn'}">${lrD>0?'+':''}${lrD.toFixed(1)}%p</span>`}</div></div>
    <div class="pl3">${lines.slice(0,4).map(([c,t,h,a])=>`<button type="button" class="pli ${c}" data-ask="${esc(a)}"><em>${t}</em><span>${h}</span><i>›</i></button>`).join('')||'<p class="s">특이사항 없어요.</p>'}</div>
    <p class="s" style="margin:6px 0 0">전년 같은 기간 대비 · 줄을 누르면 자세히 보여줘요</p></div>`}
 function drawQuick(){const sel=!!QP,P=partOf(QP);
@@ -2481,14 +2482,14 @@ function plReport(m0,m1){
     `· ${profTxt('점포이익',op)} → ${verdict}`,
     `· 인건비 비중 ${pc(plVal(['인건비'],p0,p1),PS).toFixed(1)}% → ${pc(plVal(['인건비'],m0,m1),S).toFixed(1)}%`,
     `· 원가율(제상품원가) ${cg.psh.toFixed(1)}% → ${cg.sh.toFixed(1)}% (${pp(cg.sh-cg.psh)})`,
-    ...(LS?[(()=>{const ld=`${m1}-${String(new Date(+m1.slice(0,4),+m1.slice(5),0).getDate()).padStart(2,'0')}`;const L=T.loss_query({group:'L',date_from:m0+'-01',date_to:ld}).total;return `· 로스 ${won(L.loss_amt)} (전년비 ${L.loss_yoy>=0?'+':''}${L.loss_yoy}%), 로스율 ${L.prev_loss_rate_vs_sales}% → ${L.loss_rate_vs_sales}%`})()]:[]),
+    ...(LS?[(()=>{const ld=`${m1}-${String(new Date(+m1.slice(0,4),+m1.slice(5),0).getDate()).padStart(2,'0')}`;const L=T.loss_query({group:'L',date_from:m0+'-01',date_to:ld}).total;return `· 로스 ${won(L.loss_amt)} (전년비 ${L.loss_yoy>=0?'+':''}${L.loss_yoy}%), 로스율 ${P1(L.prev_loss_rate_vs_sales)}% → ${P1(L.loss_rate_vs_sales)}%`})()]:[]),
     worse.length?`▼ 악화 (매출 대비 비중 증가)\n`+worse.slice(0,5).map(x=>'  - '+lineOf(x)).join('\n'):'▼ 악화 항목 없음',
     better.length?`▲ 개선 (매출 대비 비중 감소)\n`+better.slice(0,5).map(x=>'  - '+lineOf(x)).join('\n'):'▲ 개선 항목 없음'];
   const text=lines.join('\n');
   const li=(x,cls)=>`<li><b>${esc(x.lab)}</b> ${x.psh.toFixed(1)}% → ${x.sh.toFixed(1)}% <span class="${cls}"><b>${esc(pp(x.dp))}</b></span> <span style="color:var(--sub)">(금액 ${x.g==null?'-':esc(f1(x.g))+'%'}, ${esc(k1(x.p))} → ${esc(k1(x.c))}천원)</span></li>`;
   const big=(n,o)=>`<div class="rk"><span>${esc(n)}</span><b class="${o.c<0?'red':''}">${esc(k1(o.c))}</b><em>이익률 ${o.sh.toFixed(1)}% <span class="${o.sh>=o.psh?'up':'dn'}">${esc(pp(o.sh-o.psh))}</span></em></div>`;
   const html=`<div class="rpt"><div class="rhead"><p class="rt"><b>${esc(per)} 손익 분석</b> · 전년 같은 ${m0===m1?'달':'기간'} 대비 점포이익 <span class="${verdict==='개선'?'up':'dn'}"><b>${verdict}</b></span></p><button type="button" class="sb rcopy">보고용 복사</button></div>
-    <div class="rks"><div class="rk"><span>순매출</span><b>${esc(k1(S))}</b><em>전년비 <span class="${sg>=0?'up':'dn'}">${esc(f1(sg))}%</span></em></div>${big('점포이익',op)}${(()=>{const ra=k=>{const c=plVal([k],m0,m1),p=plVal([k],p0,p1);return{sh:Math.round(pc(c,S)*10)/10,psh:Math.round(pc(p,PS)*10)/10}};const card=(n,o)=>`<div class="rk"><span>${n} 비중</span><b>${o.sh.toFixed(1)}%</b><em>전년 ${o.psh.toFixed(1)}% <span class="${o.sh<=o.psh?'up':'dn'}">${esc(pp(o.sh-o.psh))}</span></em></div>`;return card('인건비',ra('인건비'))+card('소모품비',ra('소모품비'))})()}${(()=>{if(!LS)return '';const ld=`${m1}-${String(new Date(+m1.slice(0,4),+m1.slice(5),0).getDate()).padStart(2,'0')}`;const L=T.loss_query({group:'L',date_from:m0+'-01',date_to:ld}).total;const d=Math.round((L.loss_rate_vs_sales-L.prev_loss_rate_vs_sales)*10)/10;return `<div class="rk"><span>로스율</span><b>${L.loss_rate_vs_sales}%</b><em>전년 ${L.prev_loss_rate_vs_sales}% <span class="${d<=0?'up':'dn'}">${d>0?'+':''}${d.toFixed(1)}%p</span></em><em>로스 ${esc(won(L.loss_amt))} <span class="${L.loss_diff<=0?'up':'dn'}">${L.loss_yoy>=0?'+':''}${L.loss_yoy}%</span></em></div>`})()}<div class="rk"><span>원가율</span><b>${cg.sh.toFixed(1)}%</b><em>전년 ${cg.psh.toFixed(1)}% <span class="${cg.sh<=cg.psh?'up':'dn'}">${esc(pp(cg.sh-cg.psh))}</span></em></div></div>
+    <div class="rks"><div class="rk"><span>순매출</span><b>${esc(k1(S))}</b><em>전년비 <span class="${sg>=0?'up':'dn'}">${esc(f1(sg))}%</span></em></div>${big('점포이익',op)}${(()=>{const ra=k=>{const c=plVal([k],m0,m1),p=plVal([k],p0,p1);return{sh:Math.round(pc(c,S)*10)/10,psh:Math.round(pc(p,PS)*10)/10}};const card=(n,o)=>`<div class="rk"><span>${n} 비중</span><b>${o.sh.toFixed(1)}%</b><em>전년 ${o.psh.toFixed(1)}% <span class="${o.sh<=o.psh?'up':'dn'}">${esc(pp(o.sh-o.psh))}</span></em></div>`;return card('인건비',ra('인건비'))+card('소모품비',ra('소모품비'))})()}${(()=>{if(!LS)return '';const ld=`${m1}-${String(new Date(+m1.slice(0,4),+m1.slice(5),0).getDate()).padStart(2,'0')}`;const L=T.loss_query({group:'L',date_from:m0+'-01',date_to:ld}).total;const d=Math.round((L.loss_rate_vs_sales-L.prev_loss_rate_vs_sales)*10)/10;return `<div class="rk"><span>로스율</span><b>${P1(L.loss_rate_vs_sales)}%</b><em>전년 ${P1(L.prev_loss_rate_vs_sales)}% <span class="${d<=0?'up':'dn'}">${d>0?'+':''}${d.toFixed(1)}%p</span></em><em>로스 ${esc(won(L.loss_amt))} <span class="${L.loss_diff<=0?'up':'dn'}">${L.loss_yoy>=0?'+':''}${L.loss_yoy}%</span></em></div>`})()}<div class="rk"><span>원가율</span><b>${cg.sh.toFixed(1)}%</b><em>전년 ${cg.psh.toFixed(1)}% <span class="${cg.sh<=cg.psh?'up':'dn'}">${esc(pp(cg.sh-cg.psh))}</span></em></div></div>
     <div class="rcols"><div><p class="rh dn">악화 (매출 대비 비중 증가)</p><ul>${worse.slice(0,6).map(x=>li(x,'dn')).join('')||'<li>없음</li>'}</ul></div>
     <div><p class="rh up">개선 (매출 대비 비중 감소)</p><ul>${better.slice(0,6).map(x=>li(x,'up')).join('')||'<li>없음</li>'}</ul></div></div>
     <p class="s" style="margin:6px 0 0">비용 항목의 순매출 대비 비중(점유비) 변화 기준, 0.1%p 미만은 생략 · 금액 단위 천원</p><textarea hidden class="rtext">${esc(text)}</textarea></div>`;
@@ -2565,13 +2566,13 @@ function progReport(asOf=S_END){
   <div class="rks"><div class="rk"><span>${m}월 누적 매출</span><b>${esc(won(t.amt))}</b><em>전년 같은 기간 <span class="${t.yoy>=0?'up':'dn'}">${esc(ylab)}</span></em></div>
   <div class="rk"><span>월말 예상 매출</span><b>${proj?esc(won(proj)):'-'}</b><em>전년 ${m}월 ${esc(won(lyFull))} 기준 흐름</em></div>
   <div class="rk"><span>최근 7일</span><b>${esc(won(W.amt))}</b><em>전년 동요일 <span class="${W.yoy>=0?'up':'dn'}">${W.yoy>=0?'+':''}${W.yoy}%</span></em></div>
-  <div class="rk"><span>로스율</span><b>${L.loss_rate_vs_sales}%</b><em>전년 ${L.prev_loss_rate_vs_sales}% <span class="${L.loss_rate_vs_sales<=L.prev_loss_rate_vs_sales?'up':'dn'}">${(L.loss_rate_vs_sales-L.prev_loss_rate_vs_sales>=0?'+':'')+(L.loss_rate_vs_sales-L.prev_loss_rate_vs_sales).toFixed(1)}%p</span></em></div></div>
+  <div class="rk"><span>로스율</span><b>${P1(L.loss_rate_vs_sales)}%</b><em>전년 ${P1(L.prev_loss_rate_vs_sales)}% <span class="${L.loss_rate_vs_sales<=L.prev_loss_rate_vs_sales?'up':'dn'}">${(L.loss_rate_vs_sales-L.prev_loss_rate_vs_sales>=0?'+':'')+(L.loss_rate_vs_sales-L.prev_loss_rate_vs_sales).toFixed(1)}%p</span></em></div></div>
   ${progCostHtml()}
   <div class="pcols"><div class="pbox bad"><p class="ph">이것부터 개선해요 <span>${todo.length}개</span></p><ol>${todo.slice(0,7).map(x=>`<li>${x.html}<button type="button" class="sb mini" data-ask="${esc(x.ask)}">${esc(x.btn)}</button></li>`).join('')||'<li>눈에 띄게 나빠진 게 없어요. 잘하고 있어요!</li>'}</ol></div>
   <div class="pbox good"><p class="ph">잘하고 있어요</p><ul>${good.slice(0,6).map(x=>`<li>${x}</li>`).join('')||'<li>아직 눈에 띄는 개선은 없어요.</li>'}</ul></div></div>
   ${progForecastHtml()}
   <p class="ph2">파트별 진행</p><div class="tw"><table><tr><th>파트</th><th class="n">매출</th><th class="n">전년비</th><th class="n">로스율</th><th class="n">전년 로스율</th></tr>${parts.map(p=>`<tr><td>${ICON[PICON[p.k]]}${esc(p.n)}</td><td class="n">${esc(won(p.amt))}</td><td class="n"><span class="${(p.yoy??0)>=0?'up':'dn'}">${p.yoy==null?'-':(p.yoy>=0?'+':'')+p.yoy+'%'}</span></td><td class="n"><span class="${p.lr!=null&&p.plr!=null&&p.lr>p.plr?'dn':'up'}">${p.lr??'-'}%</span></td><td class="n">${p.plr??'-'}%</td></tr>`).join('')}</table></div>
-  <p class="s">매출·로스는 ${m}/${d}까지 일자별 데이터(전년 같은 날짜 비교, 로스는 간식·기타 제외). ${PL&&PL.months.includes(`${String(d1).slice(0,7)}`)?`원가·인건비 같은 비용은 ${m}월 마감 손익(점장 마감표 기준)이에요.`:`${m}월 손익은 마감 후 나와서, 원가·인건비 같은 비용은 직전 마감월 손익을 참고로 넣었어요.`}</p></div>`}
+  <p class="s">매출·로스는 ${m}/${d}까지 일자별 데이터(전년 같은 날짜 비교, 로스는 기타(재베이킹) 제외). ${PL&&PL.months.includes(`${String(d1).slice(0,7)}`)?`원가·인건비 같은 비용은 ${m}월 마감 손익(점장 마감표 기준)이에요.`:`${m}월 손익은 마감 후 나와서, 원가·인건비 같은 비용은 직전 마감월 손익을 참고로 넣었어요.`}</p></div>`}
 
 /* ---------- 후속 버튼: 왜? 원인 분석 ---------- */
 const ro=w=>{w=String(w);const c=w.charCodeAt(w.length-1);if(c>=0xAC00&&c<=0xD7A3){const j=(c-0xAC00)%28;return j&&j!==8?'으로':'로'}return '로'};
@@ -2613,7 +2614,7 @@ function whyL(Ls,pl,d0,d1){const f=Ls?{Ls}:{};const q=o=>T.loss_query({date_from
   return lead+`<div class="why-grid"><div><p class="why-h">유형별 증감</p>${prodTable(ty,[['유형',x=>esc(x.key)],['올해',x=>esc(won(x.loss_amt)),1],['증감',x=>`<b class="${x.loss_diff<=0?'up':'dn'}">${esc(dWon(x.loss_diff))}</b>`,1]])}</div>
    <div><p class="why-h">로스가 늘어난 상품</p>${prodTable(up,[['상품',x=>nm(x)],['올해',x=>esc(won(x.loss_amt)),1],['증감',x=>`<b class="dn">${esc(dWon(x.loss_diff))}</b>`,1]])}</div>
    <div><p class="why-h">로스가 줄어든 상품</p>${prodTable(dn,[['상품',x=>nm(x)],['올해',x=>esc(won(x.loss_amt)),1],['증감',x=>`<b class="up">${esc(dWon(x.loss_diff))}</b>`,1]])}</div></div>
-   <p class="s">간식·기타(재베이킹) 제외 · 로스는 줄면 초록이에요</p>`}
+   <p class="s">기타(재베이킹) 제외 · 로스는 줄면 초록이에요</p>`}
 function whyCost(){let h='';const c=progCostData();
   if(c){const dr=c.real-c.preal,dm=c.mg-c.pmg;h+=STAMP(stDn(c.rate-c.prate))+`<p class="why-lead">이번 달 원가율은 <b>${c.rate}%</b>로 전년 ${+PG.month.slice(5)}월 ${c.prate}%보다 <b class="${c.rate>c.prate?'dn':'up'}">${(c.rate-c.prate>0?'+':'')+(c.rate-c.prate).toFixed(1)}%p</b>예요. 
    ${Math.abs(dr)>=Math.abs(dm)?`주원인은 <b>실금액</b>(본사출하·식유통·직사입·재고차이) 비중이 ${c.preal}% → ${c.real}%로 ${(dr>0?'+':'')+dr.toFixed(1)}%p 변한 거예요.`:`주원인은 <b>출하마진</b>이 ${c.pmg}% → ${c.mg}%로 변한 거예요.`} 출하마진은 ${(dm>0?'+':'')+dm.toFixed(1)}%p라 ${dm<0?'일부 상쇄했어요':'오히려 부담을 키웠어요'}.</p>`;
@@ -2661,11 +2662,11 @@ function qbRun(k){const P=partOf(QB.part),Ls=P[2],pl=Ls?P[1]:'',xf=Ls?{Ls}:{};co
    case 's_inc':h=ybars(ss({group:'product',order:'diff_desc',limit:60}).items.filter(x=>x.diff>0).slice(0,10),x=>x.key)+note('금액 증가 순 · 오른쪽은 전년 대비');break;
    case 's_dec':h=ybars(ss({group:'product',order:'diff_asc',limit:60}).items.filter(x=>x.diff<0&&x.amt>0).slice(0,10),x=>x.key)+note('금액 감소 순 · 올해 판매가 없는 단종 상품은 뺐어요');break;
    case 'l_sum':h=localLoss('로스',xf,pl,[d0,d1]);break;
-   case 'l_type':h=lbars(lq({group:'type'}).items.filter(x=>x.loss_amt>0),x=>x.key)+note('간식·기타(재베이킹) 제외 · 오른쪽은 전년 대비');break;
+   case 'l_type':h=lbars(lq({group:'type'}).items.filter(x=>x.loss_amt>0),x=>x.key)+note('기타(재베이킹) 제외 · 간식 포함 · 오른쪽은 전년 대비');break;
    case 'l_disp':h=lbars(T.loss_query({date_from:d0||undefined,date_to:d1||undefined,group:'product',filter:{...f,type:'폐기·기부'},limit:10}).items,x=>x.key);break;
    case 'l_don':h=lbars(T.loss_query({date_from:d0||undefined,date_to:d1||undefined,group:'product',filter:{...f,type:'기부'},limit:10}).items,x=>x.key);break;
    case 'l_rate':{const it=lq({group:'product',limit:60}).items.filter(x=>x.loss_rate_vs_sales!=null&&x.loss_amt>=10000).sort((a,b)=>b.loss_rate_vs_sales-a.loss_rate_vs_sales).slice(0,10);
-     h=prodTable(it,[['상품',x=>esc(x.key)],['로스',x=>esc(won(x.loss_amt)),1],['매출',x=>esc(won(x.sales_amt)),1],['로스율',x=>`<b class="dn">${x.loss_rate_vs_sales}%</b>`,1],['전년 로스율',x=>(x.prev_loss_rate_vs_sales??'-')+'%',1]])+note('로스 1만원 이상 상품 중 로스율(로스÷매출) 높은 순');break}
+     h=prodTable(it,[['상품',x=>esc(x.key)],['로스',x=>esc(won(x.loss_amt)),1],['매출',x=>esc(won(x.sales_amt)),1],['로스율',x=>`<b class="dn">${P1(x.loss_rate_vs_sales)}%</b>`,1],['전년 로스율',x=>(x.prev_loss_rate_vs_sales??'-')+'%',1]])+note('로스 1만원 이상 상품 중 로스율(로스÷매출) 높은 순');break}
    case 'l_cat':h=lbars(lq({group:Ls?'mid':'L'}).items.filter(x=>x.loss_amt>0),x=>x.key);break;
    case 'p_sum':h=Ls?partSummary(QB.part):PARTS.filter(x=>x[0]&&!x[2].every(l=>NOPROD_L.includes(l))).map(x=>partSummary(x[0])).join('');break;
    case 'p_cut':h=localProd('cut',Ls,P[1]);break;case 'p_down':h=localProd('down',Ls,P[1]);break;case 'p_up':h=localProd('up',Ls,P[1]);break;
@@ -2680,7 +2681,7 @@ function qbRun(k){const P=partOf(QB.part),Ls=P[2],pl=Ls?P[1]:'',xf=Ls?{Ls}:{};co
    case 's_price':{const it=ss({group:'product',limit:400}).items.filter(x=>x.q>=10).map(x=>({...x,pr:Math.round(x.amt/x.q),ppr:x.prev_q?Math.round(x.prev_amt/x.prev_q):null})).sort((a,b)=>b.amt-a.amt).slice(0,15);h=prodTable(it,[['상품',x=>esc(x.key)],['1개당',x=>x.pr.toLocaleString()+'원',1],['전년 1개당',x=>x.ppr?x.ppr.toLocaleString()+'원':'-',1],['판매',x=>x.q.toLocaleString()+'개',1]])+note('매출 많은 상품 15개 · 1개당 = 매출÷판매 개수(할인 포함, 부가세 제외)');break}
    case 's_best':case 't_best':{if(d0&&d0===d1){h='<p>기간을 하루보다 길게 골라 주세요.</p>';break}const dd=ss({group:'day'}).items.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt);const row=x=>`<tr><td>${x.key.slice(5).replace('-','/')} (${wdOf(x.key)})</td><td class="n">${esc(won(x.amt))}</td><td class="n">${yoyH(x.amt,x.prev_amt)}</td></tr>`;
      h=`<h4 class="shh">매출 좋은 날 TOP 5</h4><div class="tw"><table><tr><th>날짜</th><th class="n">매출</th><th class="n">전년 같은 요일 대비</th></tr>${dd.slice(0,5).map(row).join('')}</table></div><h4 class="shh"> 매출 안 좋은 날 TOP 5</h4><div class="tw"><table><tr><th>날짜</th><th class="n">매출</th><th class="n">전년 같은 요일 대비</th></tr>${dd.slice(-5).reverse().map(row).join('')}</table></div>`;break}
-   case 'l_month':{const mo=lq({group:'month'}).items;h=prodTable(mo,[['월',x=>(+x.key.slice(5))+'월'],['로스',x=>esc(won(x.loss_amt)),1],['로스율',x=>`<b>${x.loss_rate_vs_sales??'-'}%</b>`,1],['전년 로스율',x=>(x.prev_loss_rate_vs_sales??'-')+'%',1],['전년 대비',x=>lyH(x.loss_amt,x.prev_loss_amt),1]])+note('로스율 = 로스÷매출 · 간식·기타 제외');break}
+   case 'l_month':{const mo=lq({group:'month'}).items;h=prodTable(mo,[['월',x=>(+x.key.slice(5))+'월'],['로스',x=>esc(won(x.loss_amt)),1],['로스율',x=>`<b>${P1(x.loss_rate_vs_sales)}%</b>`,1],['전년 로스율',x=>(x.prev_loss_rate_vs_sales??'-')+'%',1],['전년 대비',x=>lyH(x.loss_amt,x.prev_loss_amt),1]])+note('로스율 = 로스÷매출 · 간식·기타 제외');break}
    case 'l_inc':case 'l_dec':{const it=lq({group:'product',limit:600}).items.map(x=>({...x,dl:x.loss_amt-(x.prev_loss_amt||0)})).filter(x=>k==='l_inc'?x.dl>0:x.dl<0&&x.loss_amt>0).sort((a,b)=>k==='l_inc'?b.dl-a.dl:a.dl-b.dl).slice(0,10);
      h=it.length?prodTable(it,[['상품',x=>esc(x.key)],['로스',x=>esc(won(x.loss_amt)),1],['전년 로스',x=>esc(won(x.prev_loss_amt||0)),1],['증감',x=>`<b class="${x.dl>0?'dn':'up'}">${esc(dWon(x.dl))}</b>`,1]])+note('로스 금액 '+(k==='l_inc'?'증가':'감소')+' 순 · 간식·기타 제외'):'<p>해당 상품이 없어요.</p>';break}
    case 'l_snack':case 'l_etc':case 'l_gift':{const ty=k==='l_snack'?'간식':k==='l_etc'?'기타':'고객증정';const r=T.loss_query({date_from:d0||undefined,date_to:d1||undefined,group:'product',filter:{...f,type:ty},limit:10});h=`<p><b>${ty} 합계 ${esc(won(r.total.loss_amt))}</b> · 전년 ${esc(won(r.total.prev_loss_amt||0))}</p>`+lbars(r.items,x=>x.key)+note(ty==='기타'?'기타 = 남은 빵을 재생산·가공한 것 (로스율 계산에서는 빼요)':ty==='간식'?'간식 = 직원 간식 (로스율 계산에서는 빼요)':'고객증정 = 손님께 드린 상품');break}
@@ -2782,7 +2783,7 @@ const INSTR=`너는 '이촌봇'. PC이촌점(베이커리 직영점) 점장을 �
 [용어] 답변에서 '리포트'라는 말 대신 매장 용어(진행 점검, 현황, 손익 분석, 보고)를 써라.
 [손익 분석] '어디가 몇% 악화/개선' 같은 질문은 비용 항목의 순매출 대비 비중(점유비) 변화(%p)와 금액 증감률로 설명하라. 점포이익률 변화도 같이.
 [손익] pl_query: 월별 손익(진행 실적) 2025-01~2026-10. 중요: 이 매장에서 '원가'는 '제상품원가'(= 본사·식유통·직사입 실금액 + 출하마진)를 그달 원가로 본다. '원가'·'원가율'을 물으면 제상품원가와 제상품원가÷순매출액으로 답하라(매출원가 아님). 항목=순매출액(부가세 제외, 다차원 총매출액과 다름), 매출원가(제상품원가·출하마진변경·제조기사), 일반관리비(인건비·제조지원·소모품비·감가상각비·임차료·전력비·지급수수료·기타경비(물류비·제휴카드 등)), 직접영업외수지, 점포이익, 본부경비, 사업부이익, 지원비용 합계, 영업이익, 영업외수지, 경상이익 등 95개. month_from/month_to=YYYY-MM, items=항목명 배열(하나만 주면 월별 추이 포함). 결과: cur/prev(전년 같은 달)/diff/yoy/ratio(매출비 %)/progress(25년 연간 대비). 비용 항목은 증가가 부담 증가라는 점을 고려해 해석하라. 11월 손익은 아직 없다.
-[로스 기준] 로스 분석에서 '간식'(직원 간식)과 '기타'(재베이킹·가공)는 로스가 아니므로 제외한다(loss_query 결과에 이미 빠져 있음).
+[로스 기준] 로스에는 폐기·기부·간식(직원)·고객증정 등을 넣고, '기타'(재베이킹·가공)만 로스가 아니므로 제외한다(loss_query 결과에 이미 빠져 있음).
 [로스] loss_query: 판매로스 2025-01-01~2026-11-30 일자별·상품별(기본 조회는 26년, 전년 자동 비교). 유형=시식,비매,서비스,고객증정,간식,교육,기부,폐기,폐기원료,기타,군장병 교환쿠폰,행사. share=로스점유비(로스÷로스발생상품 판매, 본사 기준). loss_rate_vs_sales=로스÷매출. 로스도 25년 1~12월 데이터가 있어 자동으로 전년 비교(prev_loss_amt, loss_yoy, prev_loss_rate_vs_sales)가 온다. 비교 기준은 compare.basis. 로스는 증가가 나쁜 것이다.
 주방 질문(뭘 늘리고 줄일지, 품절, 생산량, 컷오프·단종)은 production_check로 답하고(cutoff=적게 만드는데 많이 남는 컷오프·감산 추천 상품(is_new=true면 판매 시작 2주 이내 신규 → 반드시 '신규'라고 표시하고 판단 보류 권고. 2주 지나면 신규 아님), 시즌 상품은 이미 제외됨). 브런치·음료·케이터링·옵션처럼 주문 후 만드는 상품과 선물류·OEM·주류 같은 완제품은 매장에서 미리 만들지 않으므로 늘리기/줄이기/컷오프 대상이 아니다(production_check에서 이미 제외됨), 상품마다 '하루 몇 개' 단위로 구체적으로 제안하라. 남은 수량 데이터는 로스 기록 기준이라 실제 생산량과 다를 수 있다고 한 줄 덧붙여라.
 매장 파트: 제빵=대분류 제빵, 샌드=델리+케이터링, 음료=음료, 케익=케이크, 홀(선물)=선물류+OEM+주류+와인+소모품+소모+재료. 파트를 물으면 sales_daily/loss_query의 filter.Ls에 대분류 배열을 넣어라(예: {Ls:['델리','케이터링']}).
@@ -2994,7 +2995,7 @@ new ResizeObserver(drawHours).observe($('#hr'));
   if(!st)$('#cats').innerHTML=o.by_category.filter(c=>c.amt>0).map(c=>`<div class="br"><span>${esc(c.name)}</span><span class="t"><i style="width:${(c.amt/o.by_category[0].amt*100).toFixed(1)}%"></i></span><span class="v">${esc(won(c.amt))} (${pctH(c.amt,c.pamt)})</span></div>`).join('');
   drawHours();
   if(LS){const lq=T.loss_query({group:'month'});const lt=lq.total;
-    {const rp=lt.loss_rate_vs_sales-lt.prev_loss_rate_vs_sales;$('#kpis').insertAdjacentHTML('beforeend',`<div class="krow kl"><span class="krl">로스</span><div class="kpi" data-ic="loss"><b>${esc(won(lt.loss_amt))}</b><span>1~11월 로스 · 매출 대비 ${lt.loss_rate_vs_sales}%</span></div><div class="kpi" data-ic="up"><b class="${lt.loss_diff<=0?'up':'dn'}">${lt.loss_yoy>=0?'+':''}${lt.loss_yoy}%</b><span>전년 동기간 대비 (로스율 ${rp>=0?'+':''}${rp.toFixed(1)}%p)</span></div><div class="kpi" data-ic="loss"><b class="${lt.loss_diff<=0?'up':'dn'}">${esc(dWon(lt.loss_diff))}</b><span>전년 동기간 증감액</span></div></div>`)}
+    {const rp=lt.loss_rate_vs_sales-lt.prev_loss_rate_vs_sales;$('#kpis').insertAdjacentHTML('beforeend',`<div class="krow kl"><span class="krl">로스</span><div class="kpi" data-ic="loss"><b>${esc(won(lt.loss_amt))}</b><span>1~11월 로스 · 매출 대비 ${P1(lt.loss_rate_vs_sales)}%</span></div><div class="kpi" data-ic="up"><b class="${lt.loss_diff<=0?'up':'dn'}">${lt.loss_yoy>=0?'+':''}${lt.loss_yoy}%</b><span>전년 동기간 대비 (로스율 ${rp>=0?'+':''}${rp.toFixed(1)}%p)</span></div><div class="kpi" data-ic="loss"><b class="${lt.loss_diff<=0?'up':'dn'}">${esc(dWon(lt.loss_diff))}</b><span>전년 동기간 증감액</span></div></div>`)}
   if(PL){const lm=PL.months[PL.months.length-1],m0=lm.slice(0,4)+'-01',L=+lm.slice(5);const r=T.pl_query({month_from:m0,month_to:lm,items:['제상품원가','인건비','소모품비','점포이익']}).items;
     const c=r.find(x=>x.name==='제상품원가'),l=r.find(x=>x.name==='인건비'),sm=r.find(x=>x.name==='소모품비'),op=r.find(x=>x.name==='점포이익');const f1=v=>Number(v).toFixed(1);const r1=v=>Math.round(v*10)/10;
     const cd=r1(c.ratio_cur-c.ratio_prev),ld=r1(l.ratio_cur-l.ratio_prev);const pc=progCostData();
