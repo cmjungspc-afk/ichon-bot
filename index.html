@@ -1514,6 +1514,25 @@ html:not(.tech) .hc::before{border-radius:14px 0 0 14px}
 html:not(.tech) .sndbar button.pill em{background:#8a7a66!important;color:#fff!important}
 html:not(.tech) .sndbar button.pill.on em{background:#4f7a35!important;color:#fff!important}
 html.dark:not(.tech) #instBtn .it b{background:none!important;-webkit-text-fill-color:#ffd9a0!important;color:#ffd9a0!important}
+
+/* ===== 보고서: 종이 질감 · 넘기는 느낌 ===== */
+html.tech.report{--paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .22  0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+html.tech.report.tdark{--paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .85  0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+html.tech.report body{background:var(--bg) var(--paper)!important;background-size:220px 220px!important}
+html.tech.report .card,html.tech.report .six,html.tech.report .cutcard,html.tech.report header .top{background:var(--surf) var(--paper)!important;background-size:220px 220px!important;
+ box-shadow:0 1px 0 rgba(0,0,0,.05),0 3px 10px -4px rgba(40,30,10,.22),0 10px 24px -14px rgba(40,30,10,.25)!important}
+html.tech.report.tdark .card,html.tech.report.tdark .six,html.tech.report.tdark .cutcard,html.tech.report.tdark header .top{box-shadow:0 3px 12px -4px rgba(0,0,0,.6)!important}
+/* 종이 한 귀퉁이 접힘 */
+html.tech.report .card{position:relative}
+html.tech.report .card::after{content:""!important;display:block!important;position:absolute;right:0;bottom:0;width:18px;height:18px;background:linear-gradient(315deg,var(--bg) 50%,var(--surf3) 50%)!important;box-shadow:-1px -1px 2px rgba(0,0,0,.08)!important;pointer-events:none}
+/* 화면 바꿀 때 종이 넘기듯 */
+@keyframes pageTurn{0%{opacity:0;transform:perspective(1200px) rotateY(-14deg) translateX(24px);transform-origin:left center}100%{opacity:1;transform:none}}
+html.tech.report .view:not([hidden]),html.tech.report #mkBox:not([hidden]),html.tech.report #kpis:not([hidden]){animation:pageTurn .42s cubic-bezier(.2,.7,.2,1) both!important}
+@media(prefers-reduced-motion:reduce){html.tech.report .view:not([hidden]),html.tech.report #mkBox:not([hidden]),html.tech.report #kpis:not([hidden]){animation:none!important}}
+/* 눌린 버튼 = 도장 찍힌 듯 */
+html.tech.report .sb:active,html.tech.report .tab:active{transform:translateY(1px)!important}
+/* 손글씨 같은 밑줄 (섹션 제목) */
+html.tech.report .card h3{text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:5px;border-bottom:0!important}
 .lock{position:fixed;inset:0;z-index:9999;background:#0b0d10;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#111418;border:1px solid #262c34;border-radius:3px;padding:28px 22px;max-width:340px;width:100%;text-align:left;font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;color:#ecebe6;
  border-radius:10px}
@@ -2868,7 +2887,15 @@ initBuilder();
   const popCute=()=>{try{if(!ensure())return;const t=ac.currentTime;[[880,1320,.07],[1320,1760,.035]].forEach(([f0,f1,v],k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=k?'sine':'triangle';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+.06);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+.13);o.connect(g);g.connect(master);o.start(t);o.stop(t+.15)})}catch(e){}};
   /* 오피스 효과음: 아주 작은 '톡' (부드러운 사인파) */
   const popOffice=()=>{try{if(!ensure())return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(1050,t);o.frequency.exponentialRampToValueAtTime(760,t+.05);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.04,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.08);o.connect(g);g.connect(master);o.start(t);o.stop(t+.1)}catch(e){}};
-  const pop=THEME==='cute'?popCute:THEME==='report'?popOffice:popTech;
+  /* 보고서 효과음: 종이 넘기는 '촤락' (잡음을 띠 필터로 훑어서 만듦) */
+  let NB=null;const noise=()=>{if(!NB){NB=ac.createBuffer(1,Math.floor(ac.sampleRate*.5),ac.sampleRate);const d=NB.getChannelData(0);let b=0;for(let k=0;k<d.length;k++){b=b*.6+(Math.random()*2-1)*.4;d[k]=b}}return NB};
+  const swish=(t,dur,f0,f1,v)=>{const n=ac.createBufferSource(),bp=ac.createBiquadFilter(),hp=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise();n.playbackRate.value=.9+Math.random()*.25;
+    bp.type='bandpass';bp.Q.value=.8;bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(f1,t+dur);hp.type='highpass';hp.frequency.value=500;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+dur*.25);g.gain.linearRampToValueAtTime(v*.55,t+dur*.6);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    n.connect(bp);bp.connect(hp);hp.connect(g);g.connect(master);n.start(t,Math.random()*.2);n.stop(t+dur+.02)};
+  const popReport=()=>{try{if(!ensure())return;const t=ac.currentTime;swish(t,.16,1400,4200,.22);swish(t+.05,.2,3200,1800,.12);
+      for(let k=0;k<3;k++){const tt=t+.03+Math.random()*.15;swish(tt,.025,5000,7000,.06)}}catch(e){}};
+  const pop=THEME==='cute'?popCute:THEME==='report'?popReport:popTech;
   document.addEventListener('click',e=>{if(!sfx)return;if(e.target.closest('button,.sb,.tab,[data-pli],[data-plg],summary,a'))pop()},true);
   /* 배경음은 기본 켜짐: 브라우저 규칙상 화면을 처음 누를 때 시작돼요 */
   if(music){const kick=()=>{if(music&&start()){['pointerdown','touchstart','keydown'].forEach(t=>document.removeEventListener(t,kick,true))}};['pointerdown','touchstart','keydown'].forEach(t=>document.addEventListener(t,kick,true))}
@@ -2888,7 +2915,7 @@ initBuilder();
   try{const tb=document.createElement('button');tb.type='button';tb.id='bTheme';tb.className='pill';tb.innerHTML='테마 <em></em>';const NM={tech:'관제실',report:'보고서',cute:'손그림'};tb.querySelector('em').textContent=NM[THEME];
    const pr=bar.querySelector('.prow');pr.insertBefore(tb,pr.firstChild);
    const mn=document.createElement('div');mn.className='thmenu';mn.hidden=true;
-   mn.innerHTML='<p>테마 고르기</p>'+[['tech','관제실','어두운 계기판 · 형광 포인트'],['report','보고서','종이 · 명조 제목 · 재무제표 표'],['cute','손그림','아기자기 · 눈 내리는 매장']].map(([k,n,d])=>`<button type="button" data-th="${k}" aria-pressed="${k===THEME}"><span class="sw sw-${k}"></span><b>${n}</b><small>${d}</small></button>`).join('');
+   mn.innerHTML='<p>테마 고르기</p>'+[['tech','관제실','어두운 계기판 · 형광 포인트'],['report','보고서','종이 질감 · 넘기는 소리 · 재무제표'],['cute','손그림','아기자기 · 눈 내리는 매장']].map(([k,n,d])=>`<button type="button" data-th="${k}" aria-pressed="${k===THEME}"><span class="sw sw-${k}"></span><b>${n}</b><small>${d}</small></button>`).join('');
    bar.appendChild(mn);
    tb.addEventListener('click',e=>{e.stopPropagation();mn.hidden=!mn.hidden});
    document.addEventListener('click',e=>{if(!mn.hidden&&!e.target.closest('.thmenu')&&e.target!==tb)mn.hidden=true});
