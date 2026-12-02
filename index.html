@@ -650,6 +650,20 @@ html.dark .lgw{background:#2a231c;border-color:#5a4a3a}html.dark .lgx{fill:#f3e9
 .pbanner.p-all{background:#f3ead9}.pbanner.p-bread{background:#fde6cf;border-color:#c27a12}.pbanner.p-sand{background:#e6f2da;border-color:#3f5f2c}
 .pbanner.p-drink{background:#fde3ea;border-color:#b0506e}.pbanner.p-cake{background:#e1ecfa;border-color:#2b6cb0}.pbanner.p-hall{background:#fbf0c9;border-color:#a8841c}
 html.dark .pbanner{background:#3a2f25!important;color:#f3e9da}html.dark .pbanner em{color:#c9b59a}
+
+/* 월 말고 고르는 버튼 = 눈에 띄게 */
+#lossType,#shSel,.plcore{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:10px 12px;margin:0 0 12px;border:2.5px solid #d9a35c;border-radius:18px;background:#fff6e6;overflow:visible}
+#lossType::before{content:'유형';font-family:"Jua",sans-serif;color:#b0702a;font-size:16px;margin-right:4px;align-self:center}
+#shSel::before{content:'보기';font-family:"Jua",sans-serif;color:#b0702a;font-size:16px;margin-right:4px;align-self:center}
+.plcore .pigl{color:#b0702a!important;font-size:16px!important}
+#lossType .sb,#shSel .sb,.plcore .sb{font-family:"Jua",sans-serif;font-size:16px!important;min-height:42px!important;padding:4px 15px!important;background:#fff!important;border:2.5px solid var(--brown,#5b4636)!important;color:var(--ink)!important;box-shadow:0 3px 0 rgba(58,40,28,.25)!important}
+#lossType .sb[aria-pressed="true"],#shSel .sb[aria-pressed="true"],.plcore .sb[aria-pressed="true"]{background:#e08a3c!important;color:#fff!important;box-shadow:0 2px 0 #5b4636!important;transform:translateY(1px)}
+.plgrp .sb.grp{font-family:"Jua",sans-serif;font-size:15px!important;min-height:40px!important;border-width:2.5px!important;box-shadow:0 3px 0 rgba(58,40,28,.2)}
+.plgrp .pigl{color:#3f5f2c!important;font-size:16px!important}
+.plsub .sb{font-size:15px!important;min-height:40px!important;border-width:2px!important}
+.dark #lossType,.dark #shSel,.dark .plcore{background:#3a2e22;border-color:#a8743a}
+.dark #lossType .sb,.dark #shSel .sb,.dark .plcore .sb{background:#2a221a!important;color:#f3e6d3!important;border-color:#a8743a!important}
+.dark #lossType .sb[aria-pressed="true"],.dark #shSel .sb[aria-pressed="true"],.dark .plcore .sb[aria-pressed="true"]{background:#e08a3c!important;color:#fff!important}
 .lock{position:fixed;inset:0;z-index:9999;background:#f3ead9;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#fffaf1;border:3px solid #5b4636;border-radius:22px 18px 24px 17px;box-shadow:3px 4px 0 #5b4636;padding:26px 22px;max-width:340px;width:100%;text-align:center;font-family:"Jua",sans-serif;color:#5b4636}
 .lockm{font-size:44px}.lockc h2{margin:4px 0 8px;font-size:26px}.lockc>*{max-width:100%}.lockc p{width:100%;font-family:"Noto Sans KR",sans-serif;font-size:14px;color:#7a6450;margin:0 0 14px}
