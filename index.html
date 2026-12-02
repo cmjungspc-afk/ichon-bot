@@ -664,6 +664,15 @@ html.dark .pbanner{background:#3a2f25!important;color:#f3e9da}html.dark .pbanner
 .dark #lossType,.dark #shSel,.dark .plcore{background:#3a2e22;border-color:#a8743a}
 .dark #lossType .sb,.dark #shSel .sb,.dark .plcore .sb{background:#2a221a!important;color:#f3e6d3!important;border-color:#a8743a!important}
 .dark #lossType .sb[aria-pressed="true"],.dark #shSel .sb[aria-pressed="true"],.dark .plcore .sb[aria-pressed="true"]{background:#e08a3c!important;color:#fff!important}
+
+/* 표 따로 확대·축소 */
+.tzbar{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:4px 0 2px;font-size:13px;color:var(--sub)}
+.tzbar span.tzl{margin-right:auto;font-size:12px}
+.tzbar button{font-family:"Jua",sans-serif;font-size:17px;min-width:38px;height:34px;padding:0 10px;border-radius:99px;border:2px solid var(--brown,#5b4636);background:#fff;color:var(--ink);box-shadow:0 2px 0 rgba(58,40,28,.25);cursor:pointer}
+.tzbar button.tz0{font-size:13px}
+.tzbar b{min-width:46px;text-align:center;font-variant-numeric:tabular-nums;color:var(--ink)}
+.dark .tzbar button{background:#2a221a;color:#f3e6d3;border-color:#a8743a}
+.tzw{touch-action:pan-x pan-y}
 .lock{position:fixed;inset:0;z-index:9999;background:#f3ead9;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#fffaf1;border:3px solid #5b4636;border-radius:22px 18px 24px 17px;box-shadow:3px 4px 0 #5b4636;padding:26px 22px;max-width:340px;width:100%;text-align:center;font-family:"Jua",sans-serif;color:#5b4636}
 .lockm{font-size:44px}.lockc h2{margin:4px 0 8px;font-size:26px}.lockc>*{max-width:100%}.lockc p{width:100%;font-family:"Noto Sans KR",sans-serif;font-size:14px;color:#7a6450;margin:0 0 14px}
@@ -1984,6 +1993,28 @@ new ResizeObserver(drawHours).observe($('#hr'));
 /* 데이터 불러오기 전에도 버튼 모양(아이콘·날짜·크기)을 미리 맞춰 둠 */
 try{decorate()}catch(e){}
 }
+</script>
+<script>
+/* 가로로 넘기는 표: 표만 따로 확대·축소 (버튼 + 두 손가락) */
+(function(){if(typeof MutationObserver==='undefined')return;
+  let Z=1;try{Z=+localStorage.getItem('ib_tz')||1}catch(e){}
+  const cl=z=>Math.min(2,Math.max(.5,Math.round(z*20)/20));
+  function apply(){document.querySelectorAll('.tzw').forEach(w=>{const t=w.querySelector('table');if(t)t.style.zoom=Z;const b=w.previousElementSibling;if(b&&b.classList.contains('tzbar'))b.querySelector('b').textContent=Math.round(Z*100)+'%'});try{localStorage.setItem('ib_tz',String(Z))}catch(e){}}
+  function scan(){document.querySelectorAll('.scroll,.tw').forEach(w=>{if(w.dataset.tz)return;const t=w.querySelector('table');if(!t)return;
+    if(!(w.scrollWidth>w.clientWidth+4||Z!==1))return;w.dataset.tz='1';w.classList.add('tzw');t.style.zoom=Z;
+    const bar=document.createElement('div');bar.className='tzbar';bar.innerHTML='<span class="tzl">↔ 옆으로 넘겨 보기 · 표만 확대/축소</span><button type="button" data-tzb="-" aria-label="표 축소">−</button><b>'+Math.round(Z*100)+'%</b><button type="button" data-tzb="+" aria-label="표 확대">+</button><button type="button" class="tz0" data-tzb="0">원래대로</button>';
+    w.parentNode.insertBefore(bar,w)})}
+  let q=0;const mo=new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;scan()})});
+  function start(){mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','open']});scan()}
+  if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+  addEventListener('resize',()=>scan());
+  document.addEventListener('toggle',()=>scan(),true);
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-tzb]');if(!b)return;const k=b.dataset.tzb;Z=k==='0'?1:cl(Z+(k==='+'?.1:-.1));apply()});
+  let p0=0,z0=1,pw=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  document.addEventListener('touchstart',e=>{const w=e.target.closest&&e.target.closest('.tzw');if(w&&e.touches.length===2){pw=w;p0=dist(e.touches);z0=Z}},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!pw||e.touches.length!==2)return;e.preventDefault();const z=cl(z0*dist(e.touches)/p0);if(z!==Z){Z=z;apply()}},{passive:false});
+  document.addEventListener('touchend',e=>{if(e.touches.length<2)pw=null},{passive:true});
+})();
 </script>
 <script src="inapp.js"></script>
 </body>
