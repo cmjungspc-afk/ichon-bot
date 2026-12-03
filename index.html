@@ -2006,6 +2006,12 @@ html.tech.report #brief .bsay p{font-family:"Courier New",ui-monospace,monospace
 .topmore{margin-top:10px}.topmore summary{font-weight:700;padding:4px 0;list-style:none}.topmore summary::-webkit-details-marker{display:none}
 .topmore summary::before{content:"▸ ";color:var(--acc,#6f9650)}.topmore[open] summary::before{content:"▾ "}
 .topmore>div,.topmore .br{max-width:100%}
+
+.view table th{cursor:pointer;-webkit-user-select:none;user-select:none;position:relative}
+.view table th[data-sort]{color:var(--acc,#6f9650)!important}
+.view table th[data-sort=desc]::after{content:" ▼";font-size:.8em}
+.view table th[data-sort=asc]::after{content:" ▲";font-size:.8em}
+html.tech:not(.report):not(.tdark) .view table th[data-sort]{color:var(--acct,#4f6e00)!important}
 .lock{position:fixed;inset:0;z-index:9999;background:#0b0d10;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#111418;border:1px solid #262c34;border-radius:3px;padding:28px 22px;max-width:340px;width:100%;text-align:left;font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;color:#ecebe6;
  border-radius:10px}
@@ -2129,7 +2135,7 @@ html.tech.report #brief .bsay p{font-family:"Courier New",ui-monospace,monospace
   <div class="seg sub" id="plItem" role="group" aria-label="손익 항목"></div>
   <div class="cards">
     <div class="card wide"><div id="plMain"></div></div>
-    <div class="card"><h3 id="plBoxT">손익 누적</h3><p class="s">전년 같은 기간 대비 · 괄호는 매출비</p><div id="plBox"></div></div>
+    <div class="card" hidden style="display:none"><h3 id="plBoxT">손익 누적</h3><p class="s">전년 같은 기간 대비 · 괄호는 매출비</p><div id="plBox"></div></div>
   </div>
 </section>
 
@@ -2321,7 +2327,7 @@ function localLoss(q,xf={},xlab='',rng=null){
   let name=null;for(const w of words){const k=norm(w);if(LS.p.some(p=>norm(p[1]).includes(k))){name=w;break}}
   const filter={...xf,...(L?{L}:{}),...(mid?{mid}:{}),...(type?{type}:{}),...(name?{name_contains:name}:{})};
   const scope=[d0?perLabel(d0,d1):'1~11월',xlab,(L===xlab?'':L)||mid||'',name?`'${name}'`:'',type||'로스'].filter(Boolean).join(' ');
-  const r=T.loss_query({group:'product',date_from:d0,date_to:d1,filter,limit:10});const t=r.total;
+  const r=T.loss_query({group:'product',date_from:d0,date_to:d1,filter,limit:5000});const t=r.total;
   if(!t.loss_amt)return `<p><b>${esc(scope)}</b> 내역이 없어요.</p>`;
   let h=STAMP(t.loss_rate_vs_sales!=null&&t.prev_loss_rate_vs_sales!=null?stDn(t.loss_rate_vs_sales-t.prev_loss_rate_vs_sales):stDn(t.loss_yoy,5))+`<p><b>${esc(scope)}</b> ${esc(won(t.loss_amt))} · ${t.loss_q.toLocaleString()}개${t.loss_rate_vs_sales!=null?` · 매출 대비 <b>${P1(t.loss_rate_vs_sales)}%</b>`:''}${t.share!=null&&!type?` <span style="color:var(--sub)">(로스점유비 ${t.share}%)</span>`:''}</p>`+
     `<p>전년 ${esc(won(t.prev_loss_amt))} 대비 ${lyH(t.loss_amt,t.prev_loss_amt)} (${esc(dWon(t.loss_diff))})${t.prev_loss_rate_vs_sales!=null?` · 전년 로스율 ${P1(t.prev_loss_rate_vs_sales)}%`:''} <span style="color:var(--sub);font-size:13px">${esc(r.compare.basis)}</span></p>`;
@@ -2331,7 +2337,7 @@ function localLoss(q,xf={},xlab='',rng=null){
   else if(d0&&d0!==d1&&!name){const dd=T.loss_query({group:'day',date_from:d0,date_to:d1,filter}).items;const mx=[...dd].sort((a,b)=>b.loss_amt-a.loss_amt)[0];if(mx)h+=`<p>가장 많은 날: <b>${esc(mx.key.slice(5).replace('-','/'))}</b> ${esc(won(mx.loss_amt))}</p>`}
   if(name){const mo=T.loss_query({group:'month',date_from:d0,date_to:d1,filter}).items;h+='<p><b>월별</b></p>'+lb(mo,x=>(+x.key.slice(5))+'월')}
   if(!type){const ty=T.loss_query({group:'type',date_from:d0,date_to:d1,filter}).items.filter(x=>x.loss_amt);h+='<p><b>유형별</b></p>'+lb(ty)}
-  if(!name||r.items.length>1)h+=`<p><b>로스 많은 상품 TOP ${Math.min(10,r.items.length)}</b> · 오른쪽은 전년 대비</p>`+lb(r.items);
+  if(!name||r.items.length>1)h+=`<p><b>로스 많은 상품 TOP ${Math.min(10,r.items.length)}</b> · 오른쪽은 전년 대비</p>`+MORE(r.items.filter(x=>x.loss_amt>0),10,a=>lb(a));
   return h;
 }
 
@@ -2380,9 +2386,11 @@ T.sales_daily=function({group='month',date_from,date_to,filter={},order='desc',l
     items:items.slice(0,group==='day'?400:limit)}};
 const yoyH=(c,p)=>{if(!p)return c?'<span class="up">신규</span>':'';const v=(c-p)/p*100;return `<span class="${v>=0?'up':'dn'}">${v>=0?'+':''}${v.toFixed(1)}%</span>`};
 const yoyLine=(t,cmp)=>`전년 ${esc(won(t.prev_amt))} 대비 ${yoyH(t.amt,t.prev_amt)} (${esc(dWon(t.amt-t.prev_amt))}) <span style="color:var(--sub);font-size:13px">${esc(cmp.basis)} ${esc(cmp.range[0]===cmp.range[1]?cmp.range[0].slice(2).replace(/-/g,'/')+'('+wdOf(cmp.range[0])+')':cmp.range[0].slice(2).replace(/-/g,'/')+'~'+cmp.range[1].slice(5).replace('-','/'))}</span>`;
+/* 목록 더 보기: 앞 n개 + 나머지는 접어서 */
+function MORE(arr,n,render){arr=arr||[];if(arr.length<=n)return render(arr);return render(arr.slice(0,n))+`<details class="abcd topmore"><summary>나머지 ${arr.length-n}개 더 보기 (${n+1}위~)</summary>${render(arr.slice(n),arr)}</details>`}
 function ybars(items,lab,mx){const max=mx||Math.max(...items.map(x=>x.amt),1);
   return '<div class="bars">'+items.map(x=>`<div class="br"><span title="${esc(lab(x))}" style="white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3">${esc(lab(x))}</span><span class="t"><i style="width:${(x.amt/max*100).toFixed(1)}%"></i></span><span class="v">${esc(won(x.amt))} ${yoyH(x.amt,x.prev_amt)}</span></div>`).join('')+'</div>'}
-function localSales(q,xf={},xlab='',rng=null){
+function localSales(q,xf={},xlab='',rng=null,opt={}){
   const [d0,d1]=rng||lossDates(q);const n=norm(q);
   const L=DS.L.find(l=>n.includes(norm(l)));
   const words=q.replace(/[?!.,~\/]/g,' ').split(/\s+/).map(w=>w.replace(/(이랑|하고|에서|으로|은|는|이|가|을|를|의|에|도|랑|로)$/,'')).filter(w=>w.length>=2&&!/^\d/.test(w)&&!/매출|얼마|어제|오늘|월별|일별|요일|추이|top|순위|상품|전체|알려줘|보여줘|팔린|판매|시간대|많이|제일|전년|작년|대비|감소|증가/i.test(w)&&w!==L);
@@ -2390,7 +2398,7 @@ function localSales(q,xf={},xlab='',rng=null){
   const filter={...xf,...(L?{L}:{}),...(name?{name_contains:name}:{})};
   const per=d0?perLabel(d0,d1):'1~11월';
   const scope=[...new Set([per,xlab,L===xlab?'':L||'',name?`'${name}'`:''].filter(Boolean))].join(' ');
-  const r=T.sales_daily({group:'product',date_from:d0,date_to:d1,filter,limit:10,order:/감소/.test(q)?'diff_asc':/증가/.test(q)?'diff_desc':'desc'});const t=r.total;
+  const r=T.sales_daily({group:'product',date_from:d0,date_to:d1,filter,limit:5000,order:/감소/.test(q)?'diff_asc':/증가/.test(q)?'diff_desc':'desc'});const t=r.total;
   if(!t.amt&&!t.prev_amt)return `<p><b>${esc(scope)}</b> 매출 내역이 없어요.</p>`;
   const avg=t.days>1?` · 일평균 ${esc(won(Math.round(t.amt/t.days)))}`:'';
   let h=STAMP(stUp(t.yoy))+`<p><b>${esc(scope)} 매출 ${esc(won(t.amt))}</b> · ${t.q.toLocaleString()}개${avg}</p><p>${yoyLine(t,r.compare)}</p>${t.loss_amt!=null?`<p>로스 ${esc(won(t.loss_amt))} · 매출 대비 ${t.loss_rate}%</p>`:''}`;
@@ -2403,7 +2411,7 @@ function localSales(q,xf={},xlab='',rng=null){
     if(dd.length<=31)h+='<p><b>일별</b> (전년 동요일 대비)</p>'+ybars(dd,x=>x.key.slice(5).replace('-','/')+' '+wdOf(x.key))}
   if(d0&&d0===d1&&!name){const hr=T.sales_daily({group:'hour',date_from:d0,date_to:d1,filter}).items;const pk=[...hr].sort((a,b)=>b.amt-a.amt)[0];if(pk)h+=`<p>피크 시간 <b>${esc(pk.key)}</b> ${esc(won(pk.amt))}</p>`;
     if(!L&&!xf.Ls)h+='<p><b>대분류별</b></p>'+ybars(T.sales_daily({group:'L',date_from:d0,date_to:d1}).items.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt),x=>x.key)}
-  if(!name||r.items.length>1)h+=`<p><b>상품 ${/감소/.test(q)?'감소폭 ':/증가/.test(q)?'증가폭 ':''}TOP ${Math.min(10,r.items.length)}</b></p>`+ybars(r.items,x=>x.key);
+  if((!name||r.items.length>1)&&!opt.noTop)h+=`<p><b>상품 ${/감소/.test(q)?'감소폭 ':/증가/.test(q)?'증가폭 ':''}TOP ${Math.min(10,r.items.length)}</b></p>`+MORE(r.items.filter(x=>/감소/.test(q)?x.diff<0:/증가/.test(q)?x.diff>0:x.amt>0),10,(a,all)=>ybars(a,x=>x.key,all?r.items[0].amt:0));
   return h}
 
 /* ---------- 손익(진행 실적) 엔진 ---------- */
@@ -2553,7 +2561,7 @@ function partBar(el,rerender){seg(el,PARTS.map(x=>[x[0],x[1],ICON[PICON[x[0]]]])
     const P=PARTS.find(x=>x[0]===PART)||PARTS[0];b.className='pbanner p-'+(P[0]||'all');b.innerHTML=`<span class="pbi">${ICON[PICON[P[0]]]||''}</span><span><b>${esc(P[0]?P[1]:'전체 매장')}</b> 데이터를 보고 있어요${P[2]?` <em>(${esc(P[2].join('·'))})</em>`:''}</span>`}catch(e){}}
 function renderSales(){if(!DS)return;const v=UI.sales,[d0,d1]=rangeOf(v);const [pk,pl,Ls]=partOf(PART);const xf=Ls?{Ls}:{};
   partBar($('#salesPart'),renderSales);seg($('#salesPer'),perOpts(11),v,x=>{UI.sales=x;renderSales()});
-  $('#salesMain').innerHTML=salesLine(xf,/^\d+$/.test(v)?+v:null,Ls?pl:'전체 매장')+(v==='ytd'?localSales('월별 매출',xf,Ls?pl:''):localSales(qOf(v)+'매출',xf,Ls?pl:''));
+  $('#salesMain').innerHTML=salesLine(xf,/^\d+$/.test(v)?+v:null,Ls?pl:'전체 매장')+(v==='ytd'?localSales('월별 매출',xf,Ls?pl:'',null,{noTop:1}):localSales(qOf(v)+'매출',xf,Ls?pl:'',null,{noTop:1}));/* 상품 TOP은 아래 카드에만 (중복 X) */
   const gk=Ls?'M':'L';$('#catsT').textContent=Ls?`${pl} 중분류별`:'대분류별';
   const L=T.sales_daily({group:gk,date_from:d0,date_to:d1,filter:xf}).items.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt);$('#cats').innerHTML=donutPair(L,'')+ybars(L,x=>x.key);
   {const all=T.sales_daily({group:'product',date_from:d0,date_to:d1,filter:xf,limit:5000}).items.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt),tp=all.slice(0,10),rest=all.slice(10),mx=tp.length?tp[0].amt:1;$('#salesTopT').textContent=(Ls?pl+' ':'')+'상품 TOP '+tp.length;
@@ -2969,8 +2977,8 @@ function renderShare(){if(!DS)return;const v=SHUI.per,[d0,d1]=rangeOf(v);const [
   if(!Ls)h+='<h4 class="shh">대분류별</h4>'+donutPair(A.items,'대분류')+shTable(A.items,tot,ptot,'대분류');
   else{const M=T.sales_daily({group:'M',date_from:d0,date_to:d1,filter:{Ls},limit:99});const pt=M.total.amt,ppt=M.total.prev_amt;
     h+=`<h4 class="shh">${esc(pl)} 안 중분류별 <span>${esc(pl)} 매출 ${esc(won(pt))} = 100%</span></h4>`+donutPair(M.items,'중분류')+shTable(M.items,pt,ppt,'중분류');
-    const P=T.sales_daily({group:'product',date_from:d0,date_to:d1,filter:{Ls},limit:15});
-    h+=`<h4 class="shh">${esc(pl)} 안 상품 TOP 15</h4>`+shTable(P.items,pt,ppt,'상품',15)}
+    const P=T.sales_daily({group:'product',date_from:d0,date_to:d1,filter:{Ls},limit:5000});
+    h+=`<h4 class="shh">${esc(pl)} 안 상품 TOP 15</h4>`+MORE(P.items.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt),15,a=>shTable(a,pt,ppt,'상품',9999))}
   h+=`<p class="s">점유비 = 해당 매출 ÷ ${Ls?esc(pl)+' 매출':'전체 매출'} · 매출은 부가세 제외. ${Ls?'전체 파트 점유비는 <b>전체 매장</b>을 누르면 나와요.':'파트를 누르면 그 파트 안의 중분류·상품 점유비만 나와요.'}</p>`;
   $('#shMain').innerHTML=h}
 /* 손익 탭: 6가지 핵심 (매출·로스·원가·인건비·소모품·점포이익) */
@@ -3392,15 +3400,15 @@ function qbRun(k){const P=partOf(QB.part),Ls=P[2],pl=Ls?P[1]:'',xf=Ls?{Ls}:{};co
    case 's_daily':{if(!d0){const mo=ss({group:'month'}).items;h=`<div class="tw"><table><tr><th>월</th><th class="n">매출</th><th class="n">전년비</th><th class="n">증감</th><th class="n">로스율</th></tr>`+mo.map(x=>`<tr><td>${+x.key.slice(5)}월</td><td class="n">${esc(won(x.amt))}</td><td class="n">${yoyH(x.amt,x.prev_amt)}</td><td class="n">${esc(dWon(x.diff))}</td><td class="n">${x.loss_rate??'-'}%</td></tr>`).join('')+'</table></div>';break}
      const dd=ss({group:'day'}).items.filter(x=>x.amt||x.prev_amt);h=ybars(dd,x=>x.key.slice(5).replace('-','/')+' '+wdOf(x.key))+note('오른쪽은 전년 같은 요일 대비');break}
    case 's_cat':h=ybars(ss({group:Ls?'M':'L'}).items.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt),x=>x.key)+note('오른쪽은 전년 대비');break;
-   case 's_top':{const all=ss({group:'product',order:'desc',limit:5000}).items.filter(x=>x.amt>0),tp=all.slice(0,10),rest=all.slice(10);h=ybars(tp,x=>x.key)+(rest.length?`<details class="abcd topmore"><summary>나머지 ${rest.length}개 더 보기 (11위~)</summary>${ybars(rest,x=>x.key,tp[0].amt)}</details>`:'');break}
-   case 's_inc':h=ybars(ss({group:'product',order:'diff_desc',limit:60}).items.filter(x=>x.diff>0).slice(0,10),x=>x.key)+note('금액 증가 순 · 오른쪽은 전년 대비');break;
-   case 's_dec':h=ybars(ss({group:'product',order:'diff_asc',limit:60}).items.filter(x=>x.diff<0&&x.amt>0).slice(0,10),x=>x.key)+note('금액 감소 순 · 올해 판매가 없는 단종 상품은 뺐어요');break;
+   case 's_top':{const all=ss({group:'product',order:'desc',limit:5000}).items.filter(x=>x.amt>0);h=MORE(all,10,(a,w)=>ybars(a,x=>x.key,w?all[0].amt:0));break}
+   case 's_inc':h=MORE(ss({group:'product',order:'diff_desc',limit:5000}).items.filter(x=>x.diff>0),10,a=>ybars(a,x=>x.key))+note('금액 증가 순 · 오른쪽은 전년 대비');break;
+   case 's_dec':h=MORE(ss({group:'product',order:'diff_asc',limit:5000}).items.filter(x=>x.diff<0&&x.amt>0),10,a=>ybars(a,x=>x.key))+note('금액 감소 순 · 올해 판매가 없는 단종 상품은 뺐어요');break;
    case 'l_sum':h=localLoss('로스',xf,pl,[d0,d1]);break;
    case 'l_type':h=lbars(lq({group:'type'}).items.filter(x=>x.loss_amt>0),x=>x.key)+note('기타(재베이킹) 제외 · 간식 포함 · 오른쪽은 전년 대비');break;
-   case 'l_disp':h=lbars(T.loss_query({date_from:d0||undefined,date_to:d1||undefined,group:'product',filter:{...f,type:'폐기·기부'},limit:10}).items,x=>x.key);break;
-   case 'l_don':h=lbars(T.loss_query({date_from:d0||undefined,date_to:d1||undefined,group:'product',filter:{...f,type:'기부'},limit:10}).items,x=>x.key);break;
-   case 'l_rate':{const it=lq({group:'product',limit:60}).items.filter(x=>x.loss_rate_vs_sales!=null&&x.loss_amt>=10000).sort((a,b)=>b.loss_rate_vs_sales-a.loss_rate_vs_sales).slice(0,10);
-     h=prodTable(it,[['상품',x=>esc(x.key)],['로스',x=>esc(won(x.loss_amt)),1],['매출',x=>esc(won(x.sales_amt)),1],['로스율',x=>`<b class="dn">${P1(x.loss_rate_vs_sales)}%</b>`,1],['전년 로스율',x=>(x.prev_loss_rate_vs_sales??'-')+'%',1]])+note('로스 10천원 이상 상품 중 로스율(로스÷매출) 높은 순');break}
+   case 'l_disp':h=MORE(T.loss_query({date_from:d0||undefined,date_to:d1||undefined,group:'product',filter:{...f,type:'폐기·기부'},limit:5000}).items.filter(x=>x.loss_amt>0),10,a=>lbars(a,x=>x.key));break;
+   case 'l_don':h=MORE(T.loss_query({date_from:d0||undefined,date_to:d1||undefined,group:'product',filter:{...f,type:'기부'},limit:5000}).items.filter(x=>x.loss_amt>0),10,a=>lbars(a,x=>x.key));break;
+   case 'l_rate':{const it=lq({group:'product',limit:5000}).items.filter(x=>x.loss_rate_vs_sales!=null&&x.loss_amt>=10000).sort((a,b)=>b.loss_rate_vs_sales-a.loss_rate_vs_sales);
+     h=MORE(it,10,it=>prodTable(it,[['상품',x=>esc(x.key)],['로스',x=>esc(won(x.loss_amt)),1],['매출',x=>esc(won(x.sales_amt)),1],['로스율',x=>`<b class="dn">${P1(x.loss_rate_vs_sales)}%</b>`,1],['전년 로스율',x=>(x.prev_loss_rate_vs_sales??'-')+'%',1]]))+note('로스 10천원 이상 상품 중 로스율(로스÷매출) 높은 순');break}
    case 'l_cat':h=lbars(lq({group:Ls?'mid':'L'}).items.filter(x=>x.loss_amt>0),x=>x.key);break;
    case 'p_sum':h=Ls?partSummary(QB.part):PARTS.filter(x=>x[0]&&!x[2].every(l=>NOPROD_L.includes(l))).map(x=>partSummary(x[0])).join('');break;
    case 'p_cut':h=localProd('cut',Ls,P[1]);break;case 'p_down':h=localProd('down',Ls,P[1]);break;case 'p_up':h=localProd('up',Ls,P[1]);break;
@@ -3408,17 +3416,17 @@ function qbRun(k){const P=partOf(QB.part),Ls=P[2],pl=Ls?P[1]:'',xf=Ls?{Ls}:{};co
    case 't_hour':{const it=ss({group:'hour'}).items.filter(x=>x.amt||x.prev_amt);const tot=sum(it.map(x=>x.q))||1;h=prodTable(it,[['시간',x=>x.key],['판매 수량',x=>x.q.toLocaleString(),1],['비중',x=>(x.q/tot*100).toFixed(1)+'%',1],['매출',x=>esc(won(x.amt)),1],['전년 대비',x=>yoyH(x.amt,x.prev_amt),1]]);break}
    case 't_wd':h=d0&&d0===d1?'<p>하루만 골라서 요일별은 볼 수 없어요. 기간을 바꿔주세요.</p>':ybars(ss({group:'weekday'}).items.map(x=>({...x,amt:Math.round(x.amt/x.days),prev_amt:x.prev_days?Math.round(x.prev_amt/x.prev_days):0})),x=>x.key+'요일')+note('하루 평균 · 오른쪽은 전년 같은 요일 대비');break;
    case 't_lwd':h=d0&&d0===d1?'<p>하루만 골라서 요일별은 볼 수 없어요.</p>':lbars(lq({group:'weekday'}).items,x=>x.key+'요일')+note('요일 합계 · 오른쪽은 전년 같은 요일 대비');break;
-   case 's_qty':{const it=ss({group:'product',limit:400}).items.filter(x=>x.q>0).sort((a,b)=>b.q-a.q).slice(0,10);h=prodTable(it,[['상품',x=>esc(x.key)],['판매',x=>x.q.toLocaleString()+'개',1],['매출',x=>esc(won(x.amt)),1],['전년 수량',x=>(x.prev_q||0).toLocaleString(),1],['전년 대비',x=>yoyH(x.amt,x.prev_amt),1]])+note('판매 개수 많은 순');break}
-   case 's_share':{const A=ss({group:'product',limit:400}),t=A.total.amt||1,it=A.items.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt).slice(0,10);h=prodTable(it,[['상품',x=>esc(x.key)],['매출',x=>esc(won(x.amt)),1],['점유비',x=>`<b>${(x.amt/t*100).toFixed(1)}%</b>`,1],['전년 점유비',x=>A.total.prev_amt?((x.prev_amt||0)/A.total.prev_amt*100).toFixed(1)+'%':'-',1]])+note(`${esc(pl||'전체 매장')} 매출 ${esc(won(A.total.amt))} = 100%`);break}
-   case 's_newp':{const it=ss({group:'product',limit:600}).items.filter(x=>x.amt>0&&!x.prev_amt).sort((a,b)=>b.amt-a.amt).slice(0,12);h=it.length?ybars(it,x=>x.key)+note('전년 같은 기간에 판매가 없던 상품 · 매출 많은 순'):'<p>전년엔 없던 새 상품이 없어요.</p>';break}
-   case 's_lost':{const it=ss({group:'product',limit:600}).items.filter(x=>!x.amt&&x.prev_amt>0).sort((a,b)=>b.prev_amt-a.prev_amt).slice(0,12);h=it.length?prodTable(it,[['상품',x=>esc(x.key)],['전년 매출',x=>esc(won(x.prev_amt)),1],['전년 수량',x=>(x.prev_q||0).toLocaleString()+'개',1]])+note('전년 같은 기간엔 팔렸는데 올해 같은 기간엔 판매가 없는 상품 (시즌 상품 포함)'):'<p>해당 상품이 없어요.</p>';break}
-   case 's_price':{const it=ss({group:'product',limit:400}).items.filter(x=>x.q>=10).map(x=>({...x,pr:Math.round(x.amt/x.q),ppr:x.prev_q?Math.round(x.prev_amt/x.prev_q):null})).sort((a,b)=>b.amt-a.amt).slice(0,15);h=prodTable(it,[['상품',x=>esc(x.key)],['1개당',x=>x.pr.toLocaleString()+'원',1],['전년 1개당',x=>x.ppr?x.ppr.toLocaleString()+'원':'-',1],['판매',x=>x.q.toLocaleString()+'개',1]])+note('매출 많은 상품 15개 · 1개당 = 매출÷판매 개수(할인 포함, 부가세 제외)');break}
+   case 's_qty':{const it=ss({group:'product',limit:5000}).items.filter(x=>x.q>0).sort((a,b)=>b.q-a.q);h=MORE(it,10,it=>prodTable(it,[['상품',x=>esc(x.key)],['판매',x=>x.q.toLocaleString()+'개',1],['매출',x=>esc(won(x.amt)),1],['전년 수량',x=>(x.prev_q||0).toLocaleString(),1],['전년 대비',x=>yoyH(x.amt,x.prev_amt),1]]))+note('판매 개수 많은 순');break}
+   case 's_share':{const A=ss({group:'product',limit:5000}),t=A.total.amt||1,it=A.items.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt);h=MORE(it,10,it=>prodTable(it,[['상품',x=>esc(x.key)],['매출',x=>esc(won(x.amt)),1],['점유비',x=>`<b>${(x.amt/t*100).toFixed(1)}%</b>`,1],['전년 점유비',x=>A.total.prev_amt?((x.prev_amt||0)/A.total.prev_amt*100).toFixed(1)+'%':'-',1]]))+note(`${esc(pl||'전체 매장')} 매출 ${esc(won(A.total.amt))} = 100%`);break}
+   case 's_newp':{const it=ss({group:'product',limit:5000}).items.filter(x=>x.amt>0&&!x.prev_amt).sort((a,b)=>b.amt-a.amt);h=it.length?MORE(it,12,(a,w)=>ybars(a,x=>x.key,w?it[0].amt:0))+note('전년 같은 기간에 판매가 없던 상품 · 매출 많은 순'):'<p>전년엔 없던 새 상품이 없어요.</p>';break}
+   case 's_lost':{const it=ss({group:'product',limit:5000}).items.filter(x=>!x.amt&&x.prev_amt>0).sort((a,b)=>b.prev_amt-a.prev_amt);h=it.length?MORE(it,12,it=>prodTable(it,[['상품',x=>esc(x.key)],['전년 매출',x=>esc(won(x.prev_amt)),1],['전년 수량',x=>(x.prev_q||0).toLocaleString()+'개',1]]))+note('전년 같은 기간엔 팔렸는데 올해 같은 기간엔 판매가 없는 상품 (시즌 상품 포함)'):'<p>해당 상품이 없어요.</p>';break}
+   case 's_price':{const it=ss({group:'product',limit:5000}).items.filter(x=>x.q>=10).map(x=>({...x,pr:Math.round(x.amt/x.q),ppr:x.prev_q?Math.round(x.prev_amt/x.prev_q):null})).sort((a,b)=>b.amt-a.amt);h=MORE(it,15,it=>prodTable(it,[['상품',x=>esc(x.key)],['1개당',x=>x.pr.toLocaleString()+'원',1],['전년 1개당',x=>x.ppr?x.ppr.toLocaleString()+'원':'-',1],['판매',x=>x.q.toLocaleString()+'개',1]]))+note('매출 많은 순 · 1개당 = 매출÷판매 개수(할인 포함, 부가세 제외)');break}
    case 's_best':case 't_best':{if(d0&&d0===d1){h='<p>기간을 하루보다 길게 골라 주세요.</p>';break}const dd=ss({group:'day'}).items.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt);const row=x=>`<tr><td>${x.key.slice(5).replace('-','/')} (${wdOf(x.key)})</td><td class="n">${esc(won(x.amt))}</td><td class="n">${yoyH(x.amt,x.prev_amt)}</td></tr>`;
      h=`<h4 class="shh">매출 좋은 날 TOP 5</h4><div class="tw"><table><tr><th>날짜</th><th class="n">매출</th><th class="n">전년 같은 요일 대비</th></tr>${dd.slice(0,5).map(row).join('')}</table></div><h4 class="shh"> 매출 안 좋은 날 TOP 5</h4><div class="tw"><table><tr><th>날짜</th><th class="n">매출</th><th class="n">전년 같은 요일 대비</th></tr>${dd.slice(-5).reverse().map(row).join('')}</table></div>`;break}
    case 'l_month':{const mo=lq({group:'month'}).items;h=prodTable(mo,[['월',x=>(+x.key.slice(5))+'월'],['로스',x=>esc(won(x.loss_amt)),1],['로스율',x=>`<b>${P1(x.loss_rate_vs_sales)}%</b>`,1],['전년 로스율',x=>(x.prev_loss_rate_vs_sales??'-')+'%',1],['전년 대비',x=>lyH(x.loss_amt,x.prev_loss_amt),1]])+note('로스율 = 로스÷매출 · 간식·기타 제외');break}
-   case 'l_inc':case 'l_dec':{const it=lq({group:'product',limit:600}).items.map(x=>({...x,dl:x.loss_amt-(x.prev_loss_amt||0)})).filter(x=>k==='l_inc'?x.dl>0:x.dl<0&&x.loss_amt>0).sort((a,b)=>k==='l_inc'?b.dl-a.dl:a.dl-b.dl).slice(0,10);
-     h=it.length?prodTable(it,[['상품',x=>esc(x.key)],['로스',x=>esc(won(x.loss_amt)),1],['전년 로스',x=>esc(won(x.prev_loss_amt||0)),1],['증감',x=>`<b class="${x.dl>0?'dn':'up'}">${esc(dWon(x.dl))}</b>`,1]])+note('로스 금액 '+(k==='l_inc'?'증가':'감소')+' 순 · 간식·기타 제외'):'<p>해당 상품이 없어요.</p>';break}
-   case 'l_snack':case 'l_etc':case 'l_gift':{const ty=k==='l_snack'?'간식':k==='l_etc'?'기타':'고객증정';const r=T.loss_query({date_from:d0||undefined,date_to:d1||undefined,group:'product',filter:{...f,type:ty},limit:10});h=`<p><b>${ty} 합계 ${esc(won(r.total.loss_amt))}</b> · 전년 ${esc(won(r.total.prev_loss_amt||0))}</p>`+lbars(r.items,x=>x.key)+note(ty==='기타'?'기타 = 남은 빵을 재생산·가공한 것 (로스율 계산에서는 빼요)':ty==='간식'?'간식 = 직원 간식 (로스율 계산에서는 빼요)':'고객증정 = 손님께 드린 상품');break}
+   case 'l_inc':case 'l_dec':{const it=lq({group:'product',limit:5000}).items.map(x=>({...x,dl:x.loss_amt-(x.prev_loss_amt||0)})).filter(x=>k==='l_inc'?x.dl>0:x.dl<0&&x.loss_amt>0).sort((a,b)=>k==='l_inc'?b.dl-a.dl:a.dl-b.dl);
+     h=it.length?MORE(it,10,it=>prodTable(it,[['상품',x=>esc(x.key)],['로스',x=>esc(won(x.loss_amt)),1],['전년 로스',x=>esc(won(x.prev_loss_amt||0)),1],['증감',x=>`<b class="${x.dl>0?'dn':'up'}">${esc(dWon(x.dl))}</b>`,1]]))+note('로스 금액 '+(k==='l_inc'?'증가':'감소')+' 순 · 간식·기타 제외'):'<p>해당 상품이 없어요.</p>';break}
+   case 'l_snack':case 'l_etc':case 'l_gift':{const ty=k==='l_snack'?'간식':k==='l_etc'?'기타':'고객증정';const r=T.loss_query({date_from:d0||undefined,date_to:d1||undefined,group:'product',filter:{...f,type:ty},limit:5000});h=`<p><b>${ty} 합계 ${esc(won(r.total.loss_amt))}</b> · 전년 ${esc(won(r.total.prev_loss_amt||0))}</p>`+MORE(r.items.filter(x=>x.loss_amt>0),10,a=>lbars(a,x=>x.key))+note(ty==='기타'?'기타 = 남은 빵을 재생산·가공한 것 (로스율 계산에서는 빼요)':ty==='간식'?'간식 = 직원 간식 (로스율 계산에서는 빼요)':'고객증정 = 손님께 드린 상품');break}
    case 'p_new':{const r=prodLists(Ls),it=r.items.filter(x=>x.is_new&&!x.stopped);h=it.length?prodTable(it.sort((a,b)=>b.sold-a.sold),[['상품',x=>esc(x.name)+` <span class="nb">${esc(x.first_sale.slice(5).replace('-','/'))}~</span>`],['하루 생산',x=>x.per_day_made,1],['하루 판매',x=>x.per_day_sold,1],['로스율',x=>`<b>${x.left_rate??0}%</b>`,1],['파트 판매',x=>(x.sold_rank||'-')+'위',1]])+note('판매 시작 2주 이내(또는 다시 나온) 상품 · 최근 4주 기준'):'<p>최근 2주 안에 새로 나온 상품이 없어요.</p>';break}
    case 'p_gone':{const r=prodLists(Ls),g=r.gone.filter(x=>!isSeason(x.name)).slice(0,15);h=g.length?prodTable(g,[['상품',x=>`<s>${esc(x.name)}</s>`],['마지막 판매',x=>x.last_sale?x.last_sale.slice(5).replace('-','/'):'-',1],['직전 4주 판매',x=>x.prev4w_sold.toLocaleString()+'개',1]])+note('최근 1주 넘게 판매가 없는 상품 · 시즌 상품 제외'):'<p>최근에 빠진 상품이 없어요.</p>';break}
    case 'p_rel':h=relaunchHtml(Ls)||'<p>재출시 추천할 상품이 없어요.</p>';break;
@@ -3811,6 +3819,20 @@ try{decorate()}catch(e){}
   $('dpFile').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)go(f)});
   $('dpTxtBtn').addEventListener('click',async()=>{const t=$('dpTxt').value.trim();if(!t){msg('붙여넣은 내용이 없어요.',1);return}if(!A){msg('여기서는 올릴 수 없어요.',1);return}
     try{const nm='노란칸_'+new Date().toLocaleDateString('ko-KR').replace(/\s/g,'')+'.txt';await put(nm,t.length,'text/plain',{text:t,b64:''});$('dpTxt').value='';msg('✓ 붙여넣은 숫자를 올렸어요.');list()}catch(e){msg('올리기 실패 — '+(e&&e.message||e),1)}});
+})();
+</script>
+<script>
+/* ===== 표 정렬 필터: 표 머리(제목 칸)를 누르면 그 기준으로 정렬 (한 번 더 누르면 반대로, 세 번째는 원래 순서) ===== */
+(function(){const U={'억':1e8,'백만':1e6,'만':1e4,'천':1e3};
+  const val=t=>{t=(t||'').replace(/\s+/g,' ').trim();if(!t||t==='-')return null;const m=t.match(/([+\-−]?)\s*([\d,]*\.?\d+)\s*(억|백만|만|천)?/);if(!m)return null;let v=parseFloat(m[2].replace(/,/g,''));if(!isFinite(v))return null;if(m[1]==='-'||m[1]==='−'||/^\(.*\)$/.test(t))v=-v;return v*(U[m[3]]||1)};
+  const fixed=tr=>tr.querySelector('[colspan],[rowspan]')||/^(합계|전체|계|총계|소계)\b/.test((tr.cells[0]||{}).textContent?.trim()||'')||/^[ㄴ└]/.test((tr.cells[0]||{}).textContent?.trim()||'')||tr.classList.contains('tot')||tr.classList.contains('gone');
+  document.addEventListener('click',e=>{const th=e.target.closest&&e.target.closest('.view table th, #botOut table th, .bans table th');if(!th||th.closest('#brief'))return;const tr0=th.parentElement,tb=th.closest('table');if(!tb||tr0.querySelector('td'))return;
+    const ci=[...tr0.children].indexOf(th);const rows=[...tb.rows].filter(r=>r!==tr0&&r.querySelector('td'));if(rows.length<2||rows.some(r=>r.querySelector('[rowspan]')||r.classList.contains('gsep')))return;/* 묶음 표는 정렬 안 함 */
+    if(!tb._orig)tb._orig=rows.slice();const cur=th.dataset.sort||'',st=ci===0?(cur===''?'asc':cur==='asc'?'desc':''):(cur===''?'desc':cur==='desc'?'asc':'');/* 첫 칸(상품·월)은 오름차순부터, 숫자 칸은 큰 순부터 */tr0.querySelectorAll('th').forEach(h=>{delete h.dataset.sort});
+    const body=rows.filter(r=>!fixed(r)),keep=rows.filter(fixed),par=rows[0].parentElement;
+    let out;if(!st)out=tb._orig.filter(r=>body.includes(r));else{const SN=/^[+\-−(]?\s*[\d,]*\.?\d+\s*(억|백만|만|천|원|%p|%|개|일|배)?\)?(\s*\(.*\))?$/;const vs=body.map(r=>{const c=r.cells[ci];const pi=c&&c.querySelector('.pi');const t=pi?pi.textContent:(c?c.textContent.trim():'');return{r,v:val(t),t,ok:!!pi||SN.test(t)}});const num=vs.filter(x=>x.ok&&x.v!=null).length>=vs.length*.6;
+      out=vs.sort((a,b)=>{if(num){if(a.v==null)return 1;if(b.v==null)return -1;return st==='desc'?b.v-a.v:a.v-b.v}return st==='desc'?b.t.localeCompare(a.t,'ko'):a.t.localeCompare(b.t,'ko')}).map(x=>x.r);th.dataset.sort=st}
+    out.concat(keep).forEach(r=>par.appendChild(r))});
 })();
 </script>
 <script>
