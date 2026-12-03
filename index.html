@@ -2002,6 +2002,10 @@ html.tech.report #brief .bsay p{font-family:"Courier New",ui-monospace,monospace
 @media(max-width:560px){#brief .bsay{min-height:112px;padding:10px 12px}#brief .bsay .av{width:48px;height:48px}#brief .bsay p{font-size:16px}#brief .hr{grid-template-columns:78px 1fr 56px;font-size:14px}}
 @keyframes bSayIn{from{opacity:.0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:no-preference){html #brief .bsay.typing p{animation:bSayIn .25s ease-out both!important}html #brief .bsay .dots b.c{animation:botAnt 1s ease-in-out infinite!important}html #brief .bsay.typing p::after{animation:botAnt .8s steps(2) infinite!important}}
+
+.topmore{margin-top:10px}.topmore summary{font-weight:700;padding:4px 0;list-style:none}.topmore summary::-webkit-details-marker{display:none}
+.topmore summary::before{content:"▸ ";color:var(--acc,#6f9650)}.topmore[open] summary::before{content:"▾ "}
+.topmore>div,.topmore .br{max-width:100%}
 .lock{position:fixed;inset:0;z-index:9999;background:#0b0d10;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#111418;border:1px solid #262c34;border-radius:3px;padding:28px 22px;max-width:340px;width:100%;text-align:left;font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;color:#ecebe6;
  border-radius:10px}
@@ -2376,7 +2380,7 @@ T.sales_daily=function({group='month',date_from,date_to,filter={},order='desc',l
     items:items.slice(0,group==='day'?400:limit)}};
 const yoyH=(c,p)=>{if(!p)return c?'<span class="up">신규</span>':'';const v=(c-p)/p*100;return `<span class="${v>=0?'up':'dn'}">${v>=0?'+':''}${v.toFixed(1)}%</span>`};
 const yoyLine=(t,cmp)=>`전년 ${esc(won(t.prev_amt))} 대비 ${yoyH(t.amt,t.prev_amt)} (${esc(dWon(t.amt-t.prev_amt))}) <span style="color:var(--sub);font-size:13px">${esc(cmp.basis)} ${esc(cmp.range[0]===cmp.range[1]?cmp.range[0].slice(2).replace(/-/g,'/')+'('+wdOf(cmp.range[0])+')':cmp.range[0].slice(2).replace(/-/g,'/')+'~'+cmp.range[1].slice(5).replace('-','/'))}</span>`;
-function ybars(items,lab){const max=Math.max(...items.map(x=>x.amt),1);
+function ybars(items,lab,mx){const max=mx||Math.max(...items.map(x=>x.amt),1);
   return '<div class="bars">'+items.map(x=>`<div class="br"><span title="${esc(lab(x))}" style="white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3">${esc(lab(x))}</span><span class="t"><i style="width:${(x.amt/max*100).toFixed(1)}%"></i></span><span class="v">${esc(won(x.amt))} ${yoyH(x.amt,x.prev_amt)}</span></div>`).join('')+'</div>'}
 function localSales(q,xf={},xlab='',rng=null){
   const [d0,d1]=rng||lossDates(q);const n=norm(q);
@@ -2552,7 +2556,8 @@ function renderSales(){if(!DS)return;const v=UI.sales,[d0,d1]=rangeOf(v);const [
   $('#salesMain').innerHTML=salesLine(xf,/^\d+$/.test(v)?+v:null,Ls?pl:'전체 매장')+(v==='ytd'?localSales('월별 매출',xf,Ls?pl:''):localSales(qOf(v)+'매출',xf,Ls?pl:''));
   const gk=Ls?'M':'L';$('#catsT').textContent=Ls?`${pl} 중분류별`:'대분류별';
   const L=T.sales_daily({group:gk,date_from:d0,date_to:d1,filter:xf}).items.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt);$('#cats').innerHTML=donutPair(L,'')+ybars(L,x=>x.key);
-  {const tp=T.sales_daily({group:'product',date_from:d0,date_to:d1,filter:xf,limit:10}).items.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt).slice(0,10);$('#salesTopT').textContent=(Ls?pl+' ':'')+'상품 TOP '+tp.length;$('#salesTop').innerHTML=tp.length?ybars(tp,x=>x.key):'<p class="s">판매 내역이 없어요.</p>'}
+  {const all=T.sales_daily({group:'product',date_from:d0,date_to:d1,filter:xf,limit:5000}).items.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt),tp=all.slice(0,10),rest=all.slice(10),mx=tp.length?tp[0].amt:1;$('#salesTopT').textContent=(Ls?pl+' ':'')+'상품 TOP '+tp.length;
+    $('#salesTop').innerHTML=tp.length?ybars(tp,x=>x.key)+(rest.length?`<details class="abcd topmore"><summary>나머지 ${rest.length}개 더 보기 (11위~)</summary>${ybars(rest,x=>x.key,mx)}</details>`:''):'<p class="s">판매 내역이 없어요.</p>'}
   const w=T.sales_daily({group:'weekday',date_from:d0,date_to:d1,filter:xf}).items;$('#salesWd').innerHTML=d0&&d0===d1?'<p class="s">하루만 선택돼서 요일별은 생략했어요.</p>':ybars(w.map(x=>({...x,amt:Math.round(x.amt/x.days),prev_amt:x.prev_days?Math.round(x.prev_amt/x.prev_days):0})),x=>x.key+'요일');
   HR=[d0,d1];HRF=xf;$('#hrSub').textContent=(Ls?pl+' · ':'')+(d0&&d0===d1?'금년 vs 전년 동요일':'금년 vs 전년 동기간');drawHours()}
 /* ---------- SKU 분석 ---------- */
@@ -3387,7 +3392,7 @@ function qbRun(k){const P=partOf(QB.part),Ls=P[2],pl=Ls?P[1]:'',xf=Ls?{Ls}:{};co
    case 's_daily':{if(!d0){const mo=ss({group:'month'}).items;h=`<div class="tw"><table><tr><th>월</th><th class="n">매출</th><th class="n">전년비</th><th class="n">증감</th><th class="n">로스율</th></tr>`+mo.map(x=>`<tr><td>${+x.key.slice(5)}월</td><td class="n">${esc(won(x.amt))}</td><td class="n">${yoyH(x.amt,x.prev_amt)}</td><td class="n">${esc(dWon(x.diff))}</td><td class="n">${x.loss_rate??'-'}%</td></tr>`).join('')+'</table></div>';break}
      const dd=ss({group:'day'}).items.filter(x=>x.amt||x.prev_amt);h=ybars(dd,x=>x.key.slice(5).replace('-','/')+' '+wdOf(x.key))+note('오른쪽은 전년 같은 요일 대비');break}
    case 's_cat':h=ybars(ss({group:Ls?'M':'L'}).items.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt),x=>x.key)+note('오른쪽은 전년 대비');break;
-   case 's_top':h=ybars(ss({group:'product',order:'desc',limit:10}).items,x=>x.key);break;
+   case 's_top':{const all=ss({group:'product',order:'desc',limit:5000}).items.filter(x=>x.amt>0),tp=all.slice(0,10),rest=all.slice(10);h=ybars(tp,x=>x.key)+(rest.length?`<details class="abcd topmore"><summary>나머지 ${rest.length}개 더 보기 (11위~)</summary>${ybars(rest,x=>x.key,tp[0].amt)}</details>`:'');break}
    case 's_inc':h=ybars(ss({group:'product',order:'diff_desc',limit:60}).items.filter(x=>x.diff>0).slice(0,10),x=>x.key)+note('금액 증가 순 · 오른쪽은 전년 대비');break;
    case 's_dec':h=ybars(ss({group:'product',order:'diff_asc',limit:60}).items.filter(x=>x.diff<0&&x.amt>0).slice(0,10),x=>x.key)+note('금액 감소 순 · 올해 판매가 없는 단종 상품은 뺐어요');break;
    case 'l_sum':h=localLoss('로스',xf,pl,[d0,d1]);break;
@@ -3478,7 +3483,7 @@ function local(q){
   if(/진행/.test(q)&&/감소|줄|빠진|떨어|부진|낮은/.test(q)){const r=T.ranking({metric:'rate',order:'asc',level:'product',filter:filt,hour_from:hf,hour_to:ht,limit:10});
     return `<p><b>${esc(scope)} 진행률 낮은 상품 TOP 10</b></p><p style="color:var(--sub);font-size:14px">금년 누적 ÷ 25년 연간 · 25년 연간 매출 300천원 이상 상품만${r.discontinued_excluded?` · 올해 판매 0원(단종 추정) ${r.discontinued_excluded}개 제외`:''}</p>`+bars(r.items)}
   if(/진행/.test(q)||/초과/.test(q)){const r=T.ranking({metric:'rate',order:'desc',level:'product',filter:filt,hour_from:hf,hour_to:ht,limit:10});
-    return `<p><b>${esc(scope)} 진행률 높은 상품 TOP 10</b></p><p style="color:var(--sub);font-size:14px">100% 넘으면 이미 25년 연간 매출 초과 · 25년 연간 30만원 이상 상품만</p>`+bars(r.items)}
+    return `<p><b>${esc(scope)} 진행률 높은 상품 TOP 10</b></p><p style="color:var(--sub);font-size:14px">100% 넘으면 이미 25년 연간 매출 초과 · 25년 연간 300천원 이상 상품만</p>`+bars(r.items)}
   if(hits.length){
     const names=[...new Set(hits.map(p=>p.n))];
     const exact=hits.find(p=>words.some(w=>norm(w)===p.k));
