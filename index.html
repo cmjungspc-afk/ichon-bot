@@ -3575,8 +3575,8 @@ initBuilder();
   /* 배경음: 직접 합성한 잔잔한 일렉피아노 루프 (가볍게, 작게). 곡을 가져다 쓰지 않아요. */
   const CH=[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,65]]; /* Cmaj7 · Am7 · Fmaj7 · G7 */
   const F=n=>440*Math.pow(2,(n-69)/12),BAR=4.8,STEP=BAR/8;
-  let ac=null,master=null,bus=null,timer=0,bi=0,nt=0,st=0;
-  const ensure=()=>{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;ac=new C();master=ac.createGain();master.gain.value=.32;
+  let ac=null,master=null,fx=null,bus=null,timer=0,bi=0,nt=0,st=0;
+  const ensure=()=>{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;ac=new C();master=ac.createGain();master.gain.value=.42;fx=ac.createGain();fx.gain.value=.45;fx.connect(master);/* 효과음은 fx(작게), 배경음은 master */
       const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;master.connect(lp);lp.connect(ac.destination);
       const dl=ac.createDelay(1),fb=ac.createGain();dl.delayTime.value=STEP*1.5;fb.gain.value=.22;bus=ac.createGain();bus.connect(master);bus.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(master)}
     if(ac.state!=='running'&&ac.resume)ac.resume();return true};
@@ -3615,27 +3615,27 @@ initBuilder();
   /* 버튼 효과음: 짧은 디지털 '틱' (고음 사각파 + 아주 짧은 잡음) */
   const popTech=()=>{try{if(!ensure())return;const t=ac.currentTime;
     const o=ac.createOscillator(),g=ac.createGain(),hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=900;o.type='triangle';o.frequency.setValueAtTime(1900,t);o.frequency.exponentialRampToValueAtTime(1500,t+.04);
-    g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);o.connect(hp);hp.connect(g);g.connect(master);o.start(t);o.stop(t+.06);
-    const o2=ac.createOscillator(),g2=ac.createGain();o2.type='sine';o2.frequency.value=3600;g2.gain.setValueAtTime(0,t+.035);g2.gain.linearRampToValueAtTime(.018,t+.04);g2.gain.exponentialRampToValueAtTime(.0001,t+.09);o2.connect(g2);g2.connect(master);o2.start(t+.03);o2.stop(t+.1);
+    g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);o.connect(hp);hp.connect(g);g.connect(fx);o.start(t);o.stop(t+.06);
+    const o2=ac.createOscillator(),g2=ac.createGain();o2.type='sine';o2.frequency.value=3600;g2.gain.setValueAtTime(0,t+.035);g2.gain.linearRampToValueAtTime(.018,t+.04);g2.gain.exponentialRampToValueAtTime(.0001,t+.09);o2.connect(g2);g2.connect(fx);o2.start(t+.03);o2.stop(t+.1);
     const n=ac.createBuffer(1,Math.floor(ac.sampleRate*.012),ac.sampleRate),d=n.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=(Math.random()*2-1)*(1-k/d.length);
-    const ns=ac.createBufferSource(),ng=ac.createGain();ns.buffer=n;ng.gain.value=.03;ns.connect(ng);ng.connect(master);ns.start(t)}catch(e){}};
-  const popCute=()=>{try{if(!ensure())return;const t=ac.currentTime;[[880,1320,.07],[1320,1760,.035]].forEach(([f0,f1,v],k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=k?'sine':'triangle';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+.06);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+.13);o.connect(g);g.connect(master);o.start(t);o.stop(t+.15)})}catch(e){}};
+    const ns=ac.createBufferSource(),ng=ac.createGain();ns.buffer=n;ng.gain.value=.03;ns.connect(ng);ng.connect(fx);ns.start(t)}catch(e){}};
+  const popCute=()=>{try{if(!ensure())return;const t=ac.currentTime;[[880,1320,.07],[1320,1760,.035]].forEach(([f0,f1,v],k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=k?'sine':'triangle';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+.06);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+.13);o.connect(g);g.connect(fx);o.start(t);o.stop(t+.15)})}catch(e){}};
   /* 오피스 효과음: 아주 작은 '톡' (부드러운 사인파) */
-  const popOffice=()=>{try{if(!ensure())return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(1050,t);o.frequency.exponentialRampToValueAtTime(760,t+.05);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.04,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.08);o.connect(g);g.connect(master);o.start(t);o.stop(t+.1)}catch(e){}};
+  const popOffice=()=>{try{if(!ensure())return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(1050,t);o.frequency.exponentialRampToValueAtTime(760,t+.05);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.04,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.08);o.connect(g);g.connect(fx);o.start(t);o.stop(t+.1)}catch(e){}};
   /* 보고서 효과음: 종이 넘기는 '촤락' (잡음을 띠 필터로 훑어서 만듦) */
   let NB=null;const noise=()=>{if(!NB){NB=ac.createBuffer(1,Math.floor(ac.sampleRate*.5),ac.sampleRate);const d=NB.getChannelData(0);let b=0;for(let k=0;k<d.length;k++){b=b*.6+(Math.random()*2-1)*.4;d[k]=b}}return NB};
   const swish=(t,dur,f0,f1,v)=>{const n=ac.createBufferSource(),bp=ac.createBiquadFilter(),hp=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise();n.playbackRate.value=.9+Math.random()*.25;
     bp.type='bandpass';bp.Q.value=.8;bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(f1,t+dur);hp.type='highpass';hp.frequency.value=500;
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+dur*.25);g.gain.linearRampToValueAtTime(v*.55,t+dur*.6);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    n.connect(bp);bp.connect(hp);hp.connect(g);g.connect(master);n.start(t,Math.random()*.2);n.stop(t+dur+.02)};
+    n.connect(bp);bp.connect(hp);hp.connect(g);g.connect(fx);n.start(t,Math.random()*.2);n.stop(t+dur+.02)};
   const popReport=()=>{try{if(!ensure())return;const t=ac.currentTime;swish(t,.16,1400,4200,.22);swish(t+.05,.2,3200,1800,.12);
       for(let k=0;k<3;k++){const tt=t+.03+Math.random()*.15;swish(tt,.025,5000,7000,.06)}}catch(e){}};
   const pop=THEME==='cute'?popCute:THEME==='report'?popReport:popTech;
   /* 보고받기 타자음 — 관제실: 데이터 단말기 '삑' / 보고서: 타자기 '탁' + 줄 끝 '띵' / 손그림: 블럭 '톡' */
-  const keyTech=()=>{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=[1760,2093,2349,2637][Math.random()*4|0];g.gain.setValueAtTime(.012,t);g.gain.exponentialRampToValueAtTime(.0001,t+.028);o.connect(g);g.connect(master);o.start(t);o.stop(t+.035)};
-  const keyReport=()=>{const t=ac.currentTime;swish(t,.03,2600+Math.random()*900,1800,.2);const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(190+Math.random()*30,t);o.frequency.exponentialRampToValueAtTime(90,t+.04);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);o.connect(g);g.connect(master);o.start(t);o.stop(t+.06)};
-  const keyCute=()=>{const t=ac.currentTime,f=[784,880,988,1047,1175][Math.random()*5|0];[[1,'triangle',.05],[2.76,'sine',.012]].forEach(([h,ty,v])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f*h,t);o.frequency.exponentialRampToValueAtTime(f*h*.82,t+.05);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.07);o.connect(g);g.connect(master);o.start(t);o.stop(t+.08)})};
-  const dingReport=()=>{const t=ac.currentTime+.02;[[2093,.05],[4186,.012]].forEach(([f,v])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.9);o.connect(g);g.connect(master);o.start(t);o.stop(t+.95)})};
+  const keyTech=()=>{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=[1760,2093,2349,2637][Math.random()*4|0];g.gain.setValueAtTime(.012,t);g.gain.exponentialRampToValueAtTime(.0001,t+.028);o.connect(g);g.connect(fx);o.start(t);o.stop(t+.035)};
+  const keyReport=()=>{const t=ac.currentTime;swish(t,.03,2600+Math.random()*900,1800,.2);const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(190+Math.random()*30,t);o.frequency.exponentialRampToValueAtTime(90,t+.04);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);o.connect(g);g.connect(fx);o.start(t);o.stop(t+.06)};
+  const keyCute=()=>{const t=ac.currentTime,f=[784,880,988,1047,1175][Math.random()*5|0];[[1,'triangle',.05],[2.76,'sine',.012]].forEach(([h,ty,v])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f*h,t);o.frequency.exponentialRampToValueAtTime(f*h*.82,t+.05);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.07);o.connect(g);g.connect(fx);o.start(t);o.stop(t+.08)})};
+  const dingReport=()=>{const t=ac.currentTime+.02;[[2093,.05],[4186,.012]].forEach(([f,v])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.9);o.connect(g);g.connect(fx);o.start(t);o.stop(t+.95)})};
   window.__snd={key(){if(!sfx)return;try{if(!ensure())return;(THEME==='cute'?keyCute:THEME==='report'?keyReport:keyTech)()}catch(e){}},
     end(){if(!sfx||THEME!=='report')return;try{if(ensure())dingReport()}catch(e){}},flip(){if(sfx)pop()}};
   document.addEventListener('click',e=>{if(!sfx)return;if(e.target.closest('button,.sb,.tab,[data-pli],[data-plg],summary,a'))pop()},true);
