@@ -2588,7 +2588,7 @@ function skuMonthly(Ls){const D=DS,days=D.days,q={},ok=i=>(!Ls||Ls.includes(D.p[
   for(const r of D.r){if(!ok(r[1])||!(r[3]>0))continue;const m=days[r[0]].slice(0,7);const o=q[m]||(q[m]=new Map());o.set(r[1],(o.get(r[1])||0)+r[2])}
   const c={};for(const m in q)c[m]=new Set([...q[m]].filter(([i,v])=>v>MIS_MAX&&!isOpt(i)).map(([i])=>i));return c}
 /* 케익 종류: 시즌 → 스퀘어 → 타르트 → 크레이프 → 롤 → 치즈 → 컵디저트 → 슈 → 구움과자 → 초코 → 생크림 순으로 판단 */
-const cakeType=(n,S)=>isSeason(n)?'시즌':/스퀘어/.test(n)?'스퀘어류':/타르트/.test(n)?'타르트류':/크레이프/.test(n)?'크레이프류':/롤/.test(n)?'롤케익류':/치즈/.test(n)?'치즈류':/수플레|그라놀라/.test(n)?'컵디저트류':/슈/.test(n)?'슈류':/스콘|카스티야|카스테라|마들렌|휘낭시에|쿠키|파이|갈레뜨/.test(n)?'구움과자류':/초코|가나슈|티라미|브라우니|쇼콜라|모카/.test(n)?'초코류':/생크림|요거트|딸기|퀸|포레누|체리|과즙/.test(n)?'생크림류':S==='무스'?'무스류':S==='생크림'?'생크림류':S==='냉장제과'?'냉장 디저트':S==='상온제과'?'상온 디저트':'기타';
+const cakeType=(n,S)=>isSeason(n)?'시즌':/스퀘어/.test(n)?'스퀘어류':/타르트/.test(n)?'타르트류':/크레이프/.test(n)?'크레이프류':/롤/.test(n)?'롤케익류':/치즈/.test(n)?'치즈류':/수플레|그라놀라/.test(n)?'컵디저트류':/슈/.test(n)?'슈류':/스콘|카스티야|카스테라|마들렌|휘낭시에|피낭시에|까눌레|쿠키|파이|갈레뜨/.test(n)?'구움과자류':/초코|가나슈|티라미|브라우니|쇼콜라|모카/.test(n)?'초코류':/생크림|요거트|딸기|퀸|포레누|체리|과즙/.test(n)?'생크림류':S==='무스'?'무스류':S==='생크림'?'생크림류':S==='냉장제과'?'냉장 디저트':S==='상온제과'?'상온 디저트':'기타';
 let SKUF=null,SKUTY=false;const SKUSP={
   cake:[['all','케익 전체'],['jg','제과',p=>p[1]==='제과기타'],['whole','홀케익',p=>p[1]==='홀케익'],['short','쇼트케익',p=>p[1]==='쇼트케익']],
   sand:[['all','샌드 전체'],['sw','샌드',p=>p[1]!=='브런치'],['br','브런치',p=>p[1]==='브런치']]};/* 파트 안에서 나눠 보기 */
@@ -3718,7 +3718,13 @@ function drawHours(){const s=$('#hr'),W=s.clientWidth,Hh=s.clientHeight;if(!W||!
   s.innerHTML=g}
 new ResizeObserver(drawHours).observe($('#hr'));
 
-/*LSEX init after load*/function boot(){return Promise.all([getJ('data.json'),getJ('loss.json').catch(()=>null),getJ('daily.json').catch(()=>null),getJ('pl.json').catch(()=>null),getJ('prog.json').catch(()=>null)]).then(([j,lj,dj,pj,gj])=>{LS=lj;DS=dj;PL=pj;PG=gj;if(LS)mergeDispDon();if(LS)LSEX=new Set(LOSS_EXCLUDE.map(t=>LS.types.indexOf(t)).filter(i=>i>=0));if(PL)plDerive();if(DS)DS.k=DS.p.map(p=>norm(p[3]));
+/*LSEX init after load*/function boot(){return Promise.all([getJ('data.json'),getJ('loss.json').catch(()=>null),getJ('daily.json').catch(()=>null),getJ('pl.json').catch(()=>null),getJ('prog.json').catch(()=>null)]).then(([j,lj,dj,pj,gj])=>{LS=lj;DS=dj;PL=pj;PG=gj;
+  /* POS에선 선물류(간식용선물류)로 잡히지만 케익 파트가 굽는 마들렌·까눌레·피낭시에류 → 케익(제과)로 옮겨 봄. 세트·완제 낱개는 선물류 그대로 */
+  {const toCake=(L,M,S,n)=>L==='선물류'&&M==='간식용선물류'&&S!=='완제구움과자낱개'&&/마들렌|까눌레|피낭시에/.test(n||'')&&!/세트|박스|햄퍼|DIY/.test(n||'');
+   if(DS)DS.p.forEach(p=>{if(toCake(p[0],p[1],p[2],p[3])){p[0]='케이크';p[1]='제과기타';p[2]='구움과자'}});
+   if(LS){const sm=new Map(DS?DS.p.map(p=>[p[3],p]):[]);LS.p.forEach(p=>{const d=sm.get(p[1]);if(p[2]==='선물류'&&p[0]==='간식용선물류'&&(d?d[0]==='케이크':toCake('선물류','간식용선물류','',p[1]))){p[2]='케이크';p[0]='제과기타'}})}
+   if(j&&j.p)j.p.forEach(p=>{if(toCake(p[0],p[1],p[2],p[3])){p[0]='케이크';p[1]='제과기타';p[2]='구움과자'}})}
+if(LS)mergeDispDon();if(LS)LSEX=new Set(LOSS_EXCLUDE.map(t=>LS.types.indexOf(t)).filter(i=>i>=0));if(PL)plDerive();if(DS)DS.k=DS.p.map(p=>norm(p[3]));
   D=j;H=j.meta.hours;P=j.p.map(([L,M,S,n,q,a,pq,pa])=>({L,M,S,n,q,a,pq,pa,k:norm(n)}));
   const o=T.overview(),t=o.total;
   const st=DS?T.sales_daily({group:'L'}):null;
