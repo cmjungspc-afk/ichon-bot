@@ -2012,6 +2012,9 @@ html.tech.report #brief .bsay p{font-family:"Courier New",ui-monospace,monospace
 .view table th[data-sort=desc]::after{content:" ▼";font-size:.8em}
 .view table th[data-sort=asc]::after{content:" ▲";font-size:.8em}
 html.tech:not(.report):not(.tdark) .view table th[data-sort]{color:var(--acct,#4f6e00)!important}
+
+#brief .bvo{font-size:11.5px;color:var(--b-sub);margin-left:4px;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#brief .bvo.ok{color:var(--b-g)}#brief .bvo.bad{color:var(--b-b)}
 .lock{position:fixed;inset:0;z-index:9999;background:#0b0d10;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#111418;border:1px solid #262c34;border-radius:3px;padding:28px 22px;max-width:340px;width:100%;text-align:left;font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;color:#ecebe6;
  border-radius:10px}
@@ -3678,7 +3681,7 @@ function mascotPng(){return new Promise(res=>{try{const svg=document.querySelect
   const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#0b0d10';g.fillRect(0,0,256,256);g.drawImage(img,20,24,216,216);res(c.toDataURL('image/png'))};img.onerror=()=>res(null);img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml)}catch(e){res(null)}})}
 
 /* ---------- 웹 버전: 비밀번호 잠금 · 복호화 · 새 데이터 확인 · 홈 화면 설치 ---------- */
-const BUNDLE={};const getJ=n=>Promise.resolve(BUNDLE[n]??null);let DVER='';
+const BUNDLE={};window.__BUNDLE=BUNDLE;const getJ=n=>Promise.resolve(BUNDLE[n]??null);let DVER='';
 /* ?reset=1 로 열면 이 기기의 이촌봇 기록만 지우고 처음(비밀번호 화면)부터 — 같은 주소를 쓰는 스케쥴표 기록은 건드리지 않음 */
 if(/[?&]reset=1/.test(location.search)){try{Object.keys(localStorage).filter(k=>/^ib_|^part$|^plSel$/.test(k)).forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('iasx_off')}catch(e){}
   try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(r.scope.includes('/ichon-bot/'))r.unregister()}));caches&&caches.keys().then(ks=>ks.filter(k=>k.startsWith('ichonbot')).forEach(k=>caches.delete(k)))}catch(e){}
@@ -3847,7 +3850,7 @@ try{decorate()}catch(e){}
   const top=document.querySelector('header .top');if(!top)return;
   const btn=document.createElement('button');btn.type='button';btn.className='briefbtn';btn.innerHTML=`<span class="bbi">${botSVG('mc')}</span><b>보고받기<small>봇 브리핑 ▶</small></b>`;top.appendChild(btn);
   const ov=document.createElement('div');ov.id='brief';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-label','보고받기');
-  ov.innerHTML=`<div class="bwrap"><div class="btop"><b class="bttl">보고받기</b><span class="bcount"></span><button type="button" class="bx" data-a="close">✕ 닫기</button></div>
+  ov.innerHTML=`<div class="bwrap"><div class="btop"><b class="bttl">보고받기</b><span class="bcount"></span><span class="bvo" title="지금 쓰는 목소리"></span><button type="button" class="bx" data-a="close">✕ 닫기</button></div>
 <div class="bpick"><div class="bcrowd">${['mc','sales','loss','cost','labor','profit','prod','sku'].map((k,i)=>`<span class="bmem" style="--i:${i}">${botSVG(k)}</span>`).join('')}</div>
 <p class="bq">어떤 보고를 받을까요?</p><div class="bscope"></div><div class="bper"></div></div>
 <div class="bshow" hidden><div class="bstage"><div class="bslide"></div><div class="bprog"><i></i></div></div>
@@ -3869,16 +3872,17 @@ try{decorate()}catch(e){}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&WK.on)wakeOn()});
   /* ---- 사람 같은 목소리: 구글 클라우드 Chirp 3 HD (키가 있으면 사용, 실패하면 기기 음성) ---- */
   const CT={key:null,ok:null,cache:new Map(),au:new Audio(),voice:{mc:'ko-KR-Chirp3-HD-Aoede',sales:'ko-KR-Chirp3-HD-Puck',loss:'ko-KR-Chirp3-HD-Kore',cost:'ko-KR-Chirp3-HD-Charon',labor:'ko-KR-Chirp3-HD-Leda',profit:'ko-KR-Chirp3-HD-Fenrir',prod:'ko-KR-Chirp3-HD-Orus',sku:'ko-KR-Chirp3-HD-Zephyr'}};
-  (async()=>{try{if(typeof BUNDLE!=='undefined'&&BUNDLE['tts.json']){CT.key=BUNDLE['tts.json'].key;return}}catch(e){}try{const r=await fetch('tts.json',{cache:'no-store'});if(r.ok)CT.key=(await r.json()).key}catch(e){}})();
-  const getCtKey=()=>{if(!CT.key){try{if(typeof BUNDLE!=='undefined'&&BUNDLE['tts.json'])CT.key=BUNDLE['tts.json'].key}catch(e){}}return CT.key};
+  (async()=>{try{const B=window.__BUNDLE;if(B&&B['tts.json']){CT.key=B['tts.json'].key;return}}catch(e){}try{const r=await fetch('tts.json',{cache:'no-store'});if(r.ok)CT.key=(await r.json()).key}catch(e){}})();
+  const getCtKey=()=>{if(!CT.key){try{const B=window.__BUNDLE;if(B&&B['tts.json'])CT.key=B['tts.json'].key}catch(e){}}return CT.key};
   function cloudAudio(k,text){const said=speakText(text),ck=k+'|'+said;if(CT.cache.has(ck))return CT.cache.get(ck);
     const pr=(async()=>{const key=getCtKey();if(!key)throw new Error('nokey');let last;
-      for(const v of [CT.voice[k]||CT.voice.mc,'ko-KR-Chirp3-HD-Kore']){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),10000);
+      for(const v of [CT.voice[k]||CT.voice.mc,'ko-KR-Chirp3-HD-Kore','ko-KR-Neural2-A','ko-KR-Wavenet-A']){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),6000);
         try{const r=await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key='+encodeURIComponent(key),{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({input:{text:said},voice:{languageCode:'ko-KR',name:v},audioConfig:{audioEncoding:'MP3'}})});
-          clearTimeout(tm);if(r.ok){const j=await r.json();const b=Uint8Array.from(atob(j.audioContent),c=>c.charCodeAt(0));return URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}))}last=r.status}catch(e){clearTimeout(tm);last=e}}
+          clearTimeout(tm);if(!r.ok){try{const ej=await r.clone().json();CT.err=r.status+' '+((ej.error&&ej.error.message)||'').slice(0,80)}catch(_){CT.err=String(r.status)}}if(r.ok){CT.used=v;const j=await r.json();const b=Uint8Array.from(atob(j.audioContent),c=>c.charCodeAt(0));return URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}))}last=r.status;if(r.status===403||r.status===401)break}catch(e){clearTimeout(tm);last=e;CT.err=(e&&e.name==='AbortError')?'시간 초과':'연결 실패 ('+(e&&e.message||e)+')';break}}/* 연결 자체가 안 되면 바로 기기 음성으로 */
       throw new Error('tts '+last)})();
     CT.cache.set(ck,pr);pr.catch(()=>CT.cache.delete(ck));return pr}
   const cloudOK=()=>VO.on&&CT.ok!==false&&!!getCtKey();
+  const voLabel=()=>{const e=ov.querySelector('.bvo');if(!e)return;if(!VO.on){e.textContent='음성 꺼짐';e.className='bvo';return}if(CT.ok===true){e.textContent='🔊 사람 목소리';e.className='bvo ok';return}if(!getCtKey()){e.textContent='기기 음성 (키 없음)';e.className='bvo';return}if(CT.ok===false){e.textContent='기기 음성 · '+(CT.err||'구글 연결 실패');e.className='bvo bad';return}e.textContent='목소리 준비 중…';e.className='bvo'};
   /* ---- 실제 음성 (기기에 있는 가장 자연스러운 한국어 목소리를 골라 씀) ---- */
   const VO={ok:'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window,on:true,v:null,rate:1.03,cps:6.2,pitch:{mc:1,sales:1.04,loss:.97,cost:1.02,labor:.98,profit:1.03,prod:.99,sku:1.05}};
   try{VO.on=localStorage.getItem('ib_voice')!=='0'}catch(e){}
@@ -3899,7 +3903,7 @@ try{decorate()}catch(e){}
   function showPick(){run++;try{CT.au.pause()}catch(e){}try{if(VO.ok)speechSynthesis.cancel()}catch(e){}Q('.bpick').hidden=false;Q('.bshow').hidden=true;cnt.textContent='';Q('.bttl').textContent='보고받기'}
   function open(){wakeOn();ov.hidden=false;document.body.classList.add('bopen');showPick()}
   function close(){wakeOff();run++;try{CT.au.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}ov.hidden=true;document.body.classList.remove('bopen')}
-  function start(per){try{const a=CT.au;a.muted=true;a.src='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq';a.play().then(()=>{a.pause();a.muted=false}).catch(()=>{a.muted=false})}catch(e){}if(VO.ok&&VO.on){try{VO.v=VO.v||pickVoice();const w=new SpeechSynthesisUtterance(' ');w.volume=0;speechSynthesis.speak(w)}catch(e){}}D=window.briefData(per,SC);Q('.bpick').hidden=true;Q('.bshow').hidden=false;Q('.bttl').textContent=`${D.label} 보고`;resetSay();
+  function start(per){CT.ok=null;setTimeout(voLabel,0);try{const a=CT.au;a.muted=true;a.src='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq';a.play().then(()=>{a.pause();a.muted=false}).catch(()=>{a.muted=false})}catch(e){}if(VO.ok&&VO.on){try{VO.v=VO.v||pickVoice();const w=new SpeechSynthesisUtterance(' ');w.volume=0;speechSynthesis.speak(w)}catch(e){}}D=window.briefData(per,SC);Q('.bpick').hidden=true;Q('.bshow').hidden=false;Q('.bttl').textContent=`${D.label} 보고`;resetSay();
     const ks=[...new Set(D.slides.map(s=>s.bot))];cast.innerHTML=ks.map(k=>`<span class="cm" data-k="${k}">${botSVG(k)}<em>${esc(D&&(window.__botName||{})[k]||'')}</em></span>`).join('');
     cast.querySelectorAll('.cm').forEach(e=>{const k=e.dataset.k;e.querySelector('em').textContent=(BN[k]||'')});play(0)}
   const BN={mc:'진행봇',sales:'매출봇',loss:'로스봇',cost:'원가봇',labor:'인건비봇',profit:'손익봇',prod:'생산봇',sku:'SKU봇'};
@@ -3910,10 +3914,10 @@ try{decorate()}catch(e){}
   async function type(k,line,my){const text=typeof line==='string'?line:line.t,f=typeof line==='string'?null:line.f;slide.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));if(f){const els=slide.querySelectorAll(f);els.forEach(e=>e.classList.add('hl'));if(els[0]){const r=els[0].getBoundingClientRect(),R=slide.getBoundingClientRect();if(r.top<R.top||r.bottom>R.bottom)slide.scrollTo({top:slide.scrollTop+r.top-R.top-50,behavior:'smooth'})}}chat.querySelector('.bend')?.remove();chat.querySelector('.av').innerHTML=botSVG(k);chat.querySelector('em').textContent=BN[k];const p=chat.querySelector('p');p.textContent='';chat.classList.remove('fin');chat.classList.add('typing');
     const big=slide.querySelector('.bph .cm');if(big)big.classList.add('talk');chat.classList.add('talk');cast.querySelector(`.cm[data-k="${k}"]`)?.classList.add('talk');
     const sp=TH==='report'?36:TH==='cute'?34:30;let n=0;let cloud=false;
-    if(cloudOK()){try{const url=await cloudAudio(k,text);if(my!==run)return;const au=CT.au;au.src=url;au.currentTime=0;await au.play();CT.ok=true;cloud=true;
+    if(cloudOK()){try{const url=await cloudAudio(k,text);if(my!==run)return;const au=CT.au;au.src=url;au.currentTime=0;try{await au.play()}catch(pe){CT.err='소리 재생이 막힘 ('+(pe&&pe.name||'')+')';throw pe}CT.ok=true;cloud=true;
         await new Promise(res=>{let done=false;const fin=()=>{if(done)return;done=true;au.onended=au.onerror=null;res()};au.onended=fin;au.onerror=fin;
           const tick=()=>{if(done)return;if(my!==run||skip){au.pause();fin();return}const d=au.duration||text.length/6;p.textContent=text.slice(0,Math.min(text.length,Math.ceil((au.currentTime/d)*text.length*1.05)));setTimeout(tick,60)};tick()});
-        p.textContent=text;if(my!==run)return}catch(e){if(CT.ok!==true)CT.ok=false}}
+        p.textContent=text;voLabel();if(my!==run)return}catch(e){if(CT.ok!==true)CT.ok=false;voLabel()}}
     const spoke=!cloud&&VO.on&&VO.ok;
     if(spoke){/* 실제 음성: 말하는 속도에 맞춰 글자를 보여줌 */
       const said=speakText(text);let done=false,pos=0;const u=new SpeechSynthesisUtterance(said);u.lang='ko-KR';if(VO.v)u.voice=VO.v;u.rate=VO.rate;u.pitch=VO.pitch[k]||1;
