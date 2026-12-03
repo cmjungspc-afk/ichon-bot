@@ -1893,6 +1893,20 @@ html.tech.report #brief .bmsg p{border-radius:0;background:transparent;border:0;
 html:not(.tech) #brief .bmsg p{border-width:2px;border-radius:6px 16px 16px 16px}
 #brief .bmsg:last-child p::after{content:"▍";color:var(--b-acc);animation:none}
 #brief .bend{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px 0}
+
+#brief .bshow>.bcast{order:1}#brief .btl{flex:none;display:grid;gap:5px;order:2}#brief .bshow>.bctl{order:3}
+#brief .btlbar{display:flex;gap:3px;height:22px;align-items:center;cursor:pointer;touch-action:manipulation}
+#brief .btlbar .tls{position:relative;height:8px;min-width:6px;padding:0!important;border:0!important;border-radius:3px!important;background:color-mix(in srgb,var(--b-acc) 18%,transparent)!important;overflow:hidden;transition:height .15s}
+#brief .btlbar .tls::before{content:"";position:absolute;inset:-8px 0}
+#brief .btlbar .tls.done{background:color-mix(in srgb,var(--b-acc) 60%,transparent)!important}
+#brief .btlbar .tls.cur{height:12px;background:color-mix(in srgb,var(--b-acc) 25%,transparent)!important;box-shadow:0 0 0 1px var(--b-acc)}
+#brief .btlbar .tls i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--b-acc);transition:width .4s}
+#brief .btlbar .tls:hover{height:12px}
+#brief .btlcap{display:flex;gap:8px;align-items:baseline;font-size:12px;opacity:.8;white-space:nowrap;overflow:hidden}
+#brief .btlcap b{font:700 11.5px ui-monospace,Menlo,monospace;color:var(--b-acc)}
+#brief .btlcap span{overflow:hidden;text-overflow:ellipsis}
+#brief .bctl{grid-template-columns:1fr 1.25fr 1fr 1fr .9fr 1fr!important}
+#brief .bctl button[data-a=spd]{font-variant-numeric:tabular-nums}
 #brief .bctl{flex:none;display:grid;grid-template-columns:1fr 1.25fr 1fr 1fr 1fr;gap:6px}
 @media(max-width:480px){html #brief .bctl button{font-size:12.5px!important;padding:10px 2px!important}}
 html #brief .bctl button[data-a=voice].on{border-color:var(--b-acc)!important;color:var(--b-acc)!important}
@@ -4139,10 +4153,14 @@ try{decorate()}catch(e){}
 <p class="bq">어떤 보고를 받을까요?</p><div class="bscope"></div><div class="bper"></div></div>
 <div class="bshow" hidden><div class="bstage"><div class="bslide"></div><div class="bprog"><i></i></div></div>
 <div class="bcast"></div><div class="bsay" aria-live="polite"><span class="av"></span><div class="sx"><em></em><p></p><i class="dots"></i></div></div>
-<div class="bctl"><button type="button" data-a="prev">◀ 이전</button><button type="button" data-a="auto" class="on">자동 넘김 ON</button><button type="button" data-a="voice" class="on">음성 ON</button><button type="button" data-a="next">다음 ▶</button><button type="button" data-a="menu">기간 선택</button></div></div></div>`;
+<div class="btl"><div class="btlbar"></div><div class="btlcap"><b></b><span></span></div></div><div class="bctl"><button type="button" data-a="prev">◀ 이전</button><button type="button" data-a="auto" class="on">자동 넘김 ON</button><button type="button" data-a="voice" class="on">음성 ON</button><button type="button" data-a="next">다음 ▶</button><button type="button" data-a="spd">속도 1×</button><button type="button" data-a="menu">기간 선택</button></div></div></div>`;
   document.body.appendChild(ov);
   const Q=s=>ov.querySelector(s),slide=Q('.bslide'),cast=Q('.bcast'),chat=Q('.bsay'),cnt=Q('.bcount'),prog=Q('.bprog i');
-  let D=null,idx=0,run=0,auto=true,skip=false,speaking=null;
+  let D=null,idx=0,run=0,auto=true,skip=false,speaking=null,SPD=1;const SPDS=[.75,1,1.25,1.5];try{const v=+localStorage.getItem('ib_bspd');if(SPDS.includes(v))SPD=v}catch(e){}
+  const spdLbl=()=>{const b=ov.querySelector('[data-a=spd]');if(b)b.textContent='속도 '+SPD+'×'};setTimeout(spdLbl,0);
+  const tlbar=Q('.btlbar'),tlcap=Q('.btlcap');
+  function tlDraw(){if(!D)return;tlbar.innerHTML=D.slides.map((s,i)=>`<button type="button" class="tls${i<idx?' done':i===idx?' cur':''}" data-tl="${i}" style="flex:${Math.max(1,s.lines.length)}" aria-label="${i+1}번째 장"><i></i></button>`).join('');const s=D.slides[idx];tlcap.querySelector('b').textContent=String(idx+1).padStart(2,'0')+' / '+String(D.slides.length).padStart(2,'0');tlcap.querySelector('span').textContent=s.title}
+  function tlFill(j,n){const c=tlbar.querySelector('.tls.cur i');if(c)c.style.width=(n?Math.min(100,j/n*100):0)+'%'}
   setTimeout(()=>{const vb=ov.querySelector('[data-a=voice]');if(!vb)return;if(!VO.ok){vb.hidden=true;return}vb.classList.toggle('on',VO.on);vb.textContent='음성 '+(VO.on?'ON':'OFF')},0);
   const SCOPES=[['','전체'],['sand','샌드'],['hall','선물류'],['drink','음료'],['cake','케익'],['bread','제빵']];let SC='';
   const drawPick=()=>{Q('.bscope').innerHTML=SCOPES.map(([v,l])=>`<button type="button" data-sc="${v}" class="${v===SC?'on':''}">${v?esc(l):'전체 보고받기'}</button>`).join('');
@@ -4197,34 +4215,36 @@ try{decorate()}catch(e){}
     const st=()=>{const k=Math.min(1,(performance.now()-t0)/Dd),e=1-Math.pow(1-k,3);el.textContent=k>=1?t:fmt(v*e);if(k<1)requestAnimationFrame(st)};el.textContent=fmt(0);requestAnimationFrame(st)}
   async function type(k,line,my){const text=typeof line==='string'?line:line.t,f=typeof line==='string'?null:line.f;slide.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));if(f){const els=slide.querySelectorAll(f);els.forEach(e=>e.classList.add('hl'));if(els[0]){const r=els[0].getBoundingClientRect(),R=slide.getBoundingClientRect();if(r.top<R.top||r.bottom>R.bottom)slide.scrollTo({top:slide.scrollTop+r.top-R.top-50,behavior:'smooth'})}}chat.querySelector('.bend')?.remove();chat.querySelector('.av').innerHTML=botSVG(k);chat.querySelector('em').textContent=BN[k];const p=chat.querySelector('p');p.textContent='';chat.classList.remove('fin');chat.classList.add('typing');
     const big=slide.querySelector('.bph .cm');if(big)big.classList.add('talk');chat.classList.add('talk');cast.querySelector(`.cm[data-k="${k}"]`)?.classList.add('talk');
-    const sp=TH==='report'?36:TH==='cute'?34:30;let n=0;let cloud=false;
-    if(cloudOK()){try{const url=await cloudAudio(k,text);if(my!==run)return;const au=CT.au;au.src=url;au.currentTime=0;try{await au.play()}catch(pe){CT.err='소리 재생이 막힘 ('+(pe&&pe.name||'')+')';throw pe}CT.ok=true;cloud=true;
+    const sp=(TH==='report'?36:TH==='cute'?34:30)/SPD;let n=0;let cloud=false;
+    if(cloudOK()){try{const url=await cloudAudio(k,text);if(my!==run)return;const au=CT.au;au.src=url;au.currentTime=0;try{au.playbackRate=SPD;au.preservesPitch=true}catch(_){}try{await au.play()}catch(pe){CT.err='소리 재생이 막힘 ('+(pe&&pe.name||'')+')';throw pe}CT.ok=true;cloud=true;
         await new Promise(res=>{let done=false;const fin=()=>{if(done)return;done=true;au.onended=au.onerror=null;res()};au.onended=fin;au.onerror=fin;
           const tick=()=>{if(done)return;if(my!==run||skip){au.pause();fin();return}const d=au.duration||text.length/6;p.textContent=text.slice(0,Math.min(text.length,Math.ceil((au.currentTime/d)*text.length*1.05)));setTimeout(tick,60)};tick()});
         p.textContent=text;voLabel();if(my!==run)return}catch(e){if(CT.ok!==true)CT.ok=false;voLabel()}}
     const spoke=!cloud&&VO.on&&VO.ok;
     if(spoke){/* 실제 음성: 말하는 속도에 맞춰 글자를 보여줌 */
-      const said=speakText(text);let done=false,pos=0;const u=new SpeechSynthesisUtterance(said);u.lang='ko-KR';if(VO.v)u.voice=VO.v;u.rate=VO.rate;u.pitch=VO.pitch[k]||1;
+      const said=speakText(text);let done=false,pos=0;const u=new SpeechSynthesisUtterance(said);u.lang='ko-KR';if(VO.v)u.voice=VO.v;u.rate=Math.min(2,VO.rate*SPD);u.pitch=VO.pitch[k]||1;
       const fin=new Promise(r=>{u.onend=u.onerror=()=>{done=true;r()}});u.onboundary=e=>{if(e.charIndex!=null)pos=Math.max(pos,Math.round(e.charIndex/said.length*text.length))};
       try{speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){done=true}
-      const t0=performance.now(),est=said.length*(1000/VO.cps)/VO.rate;let guard=0;
+      const t0=performance.now(),est=said.length*(1000/VO.cps)/(VO.rate*SPD);let guard=0;
       while(!done&&my===run&&!skip){const byT=Math.floor((performance.now()-t0)/est*text.length);p.textContent=text.slice(0,Math.min(text.length,Math.max(pos,byT)));await sleep(60);if(++guard>1200)break}
       if(my!==run||skip){try{speechSynthesis.cancel()}catch(e){}}p.textContent=text;if(my!==run)return}
     else if(!cloud)for(const ch of text){if(my!==run)return;if(skip){p.textContent=text;break}p.textContent+=ch;if(ch.trim()&&!/[.,·()]/.test(ch)&&(n++%2===0||TH==='report'))snd().key();await sleep(/[.!?]/.test(ch)?sp*6:/[,]/.test(ch)?sp*3:sp)}
     skip=false;if(!spoke&&!cloud)snd().end();chat.classList.remove('typing');chat.classList.add('fin');if(big)big.classList.remove('talk');chat.classList.remove('talk');cast.querySelector(`.cm[data-k="${k}"]`)?.classList.remove('talk');
-    if(my===run)await sleep(spoke||cloud?650:900+Math.min(3200,text.length*28))}
+    if(my===run)await sleep((spoke||cloud?650:900+Math.min(3200,text.length*28))/SPD)}
   function resetSay(){chat.querySelector('.bend')?.remove();chat.querySelector('p').textContent='';chat.querySelector('em').textContent='';chat.querySelector('.av').innerHTML='';chat.querySelector('.dots').innerHTML=''}
-  async function play(i){const my=++run;try{CT.au.pause()}catch(e){}try{if(VO.ok)speechSynthesis.cancel()}catch(e){}skip=false;idx=Math.max(0,Math.min(i,D.slides.length-1));const s=D.slides[idx];
+  async function play(i,st){const my=++run;st=st||0;try{CT.au.pause()}catch(e){}try{if(VO.ok)speechSynthesis.cancel()}catch(e){}skip=false;idx=Math.max(0,Math.min(i,D.slides.length-1));const s=D.slides[idx];
     cnt.textContent=`${idx+1} / ${D.slides.length}`;prog.style.width=((idx+1)/D.slides.length*100)+'%';snd().flip();
     slide.className='bslide';void slide.offsetWidth;slide.innerHTML=`<div class="bhd"><div class="bph"><span class="cm" data-k="${s.bot}">${botSVG(s.bot)}<em>${esc(BN[s.bot])}</em></span></div><div class="bht"><p class="kick">${esc(s.kick)}<span>${String(idx+1).padStart(2,'0')}</span></p><h2>${esc(s.title)}</h2></div></div><div class="bbody">${s.html}</div>`;slide.classList.add('in');
-    cast.querySelectorAll('.cm').forEach(e=>e.classList.toggle('on',e.dataset.k===s.bot));
+    cast.querySelectorAll('.cm').forEach(e=>e.classList.toggle('on',e.dataset.k===s.bot));tlDraw();
     setTimeout(()=>{if(my===run)slide.querySelectorAll('.bnum').forEach(countUp)},350);
     resetSay();const dots=chat.querySelector('.dots'),NL=s.lines.length;
-    await sleep(800);for(let j=0;j<NL;j++){if(my!==run)return;dots.innerHTML=NL>1?Array.from({length:NL},(_,q)=>`<b class="${q<j?'d':q===j?'c':''}"></b>`).join(''):'';if(cloudOK()){const nx=s.lines[j+1]||(D.slides[idx+1]&&D.slides[idx+1].lines[0]);const nb=s.lines[j+1]?s.bot:D.slides[idx+1]&&D.slides[idx+1].bot;if(nx)cloudAudio(nb,typeof nx==='string'?nx:nx.t).catch(()=>{})}await type(s.bot,s.lines[j],my)}
-    if(my!==run)return;if(idx===D.slides.length-1){const e=document.createElement('div');e.className='bend';e.innerHTML='<button type="button" data-a="again">처음부터 다시</button><button type="button" data-a="menu">다른 보고받기</button><button type="button" data-a="close">닫기</button>';chat.querySelector('.sx').appendChild(e);return}
-    if(auto){await sleep(1800);if(my===run){slide.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));play(idx+1)}}}
+    await sleep(800/SPD);for(let j=Math.min(st,NL-1);j<NL;j++){if(my!==run)return;tlFill(j,NL);dots.innerHTML=NL>1?Array.from({length:NL},(_,q)=>`<b class="${q<j?'d':q===j?'c':''}"></b>`).join(''):'';if(cloudOK()){const nx=s.lines[j+1]||(D.slides[idx+1]&&D.slides[idx+1].lines[0]);const nb=s.lines[j+1]?s.bot:D.slides[idx+1]&&D.slides[idx+1].bot;if(nx)cloudAudio(nb,typeof nx==='string'?nx:nx.t).catch(()=>{})}await type(s.bot,s.lines[j],my)}
+    if(my!==run)return;tlFill(NL,NL);if(idx===D.slides.length-1){const e=document.createElement('div');e.className='bend';e.innerHTML='<button type="button" data-a="again">처음부터 다시</button><button type="button" data-a="menu">다른 보고받기</button><button type="button" data-a="close">닫기</button>';chat.querySelector('.sx').appendChild(e);return}
+    if(auto){await sleep(1800/SPD);if(my===run){slide.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));play(idx+1)}}}
   btn.addEventListener('click',open);
   ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.closest('.bsay'))skip=true;return}const a=b.dataset.a,per=b.dataset.per;
+    if(b.dataset.tl!=null&&D){const i=+b.dataset.tl,r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,n=D.slides[i].lines.length;play(i,i===idx||x>.15?Math.floor(Math.max(0,Math.min(.999,x))*n):0);return}
+    if(a==='spd'){SPD=SPDS[(SPDS.indexOf(SPD)+1)%SPDS.length];try{localStorage.setItem('ib_bspd',String(SPD))}catch(_){}spdLbl();try{CT.au.playbackRate=SPD}catch(_){}return}
     if(b.dataset.sc!=null){SC=b.dataset.sc;drawPick();return}if(per){start(per);return}if(a==='close')close();else if(a==='menu')showPick();else if(a==='next'&&D)play(idx+1);else if(a==='prev'&&D)play(idx-1);else if(a==='again'&&D){resetSay();play(0)}
     else if(a==='voice'){VO.on=!VO.on;try{localStorage.setItem('ib_voice',VO.on?'1':'0')}catch(e){}b.classList.toggle('on',VO.on);b.textContent='음성 '+(VO.on?'ON':'OFF');if(!VO.on)try{speechSynthesis.cancel()}catch(e){}}
     else if(a==='auto'){auto=!auto;b.classList.toggle('on',auto);b.textContent='자동 넘김 '+(auto?'ON':'OFF');if(auto&&D&&!chat.querySelector('.bend'))play(idx+1)}});
