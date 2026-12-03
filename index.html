@@ -2029,6 +2029,9 @@ html #brief .bscope button{padding:9px 6px}
 /* 자막은 위로: 제목줄 → 자막 → 화면 → 봇 줄 → 버튼 */
 #brief .bshow>.bsay{order:0}#brief .bshow>.bstage{order:1}#brief .bshow>.bcast{order:2}#brief .bshow>.bctl{order:3}
 #brief .bsay{min-height:96px}
+
+.updrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 0 8px}.updrow .upd{margin:0}
+html .updrow .briefbtn{position:relative!important;top:auto!important;right:auto!important;margin-left:auto}
 .lock{position:fixed;inset:0;z-index:9999;background:#0b0d10;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#111418;border:1px solid #262c34;border-radius:3px;padding:28px 22px;max-width:340px;width:100%;text-align:left;font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;color:#ecebe6;
  border-radius:10px}
@@ -4129,7 +4132,7 @@ try{decorate()}catch(e){}
   if(TH!=='cute'){const m=document.querySelector('header h1 .mascot');if(m){m.innerHTML=botSVG('mc');m.classList.add('botlogo')}}
   /* 우측 상단 보고받기 버튼 */
   const top=document.querySelector('header .top');if(!top)return;
-  const btn=document.createElement('button');btn.type='button';btn.className='briefbtn';btn.innerHTML=`<span class="bbi">${botSVG('mc')}</span><b>Voice 보고받기<small>봇 브리핑 ▶</small></b>`;top.appendChild(btn);
+  const btn=document.createElement('button');btn.type='button';btn.className='briefbtn';btn.innerHTML=`<span class="bbi">${botSVG('mc')}</span><b>Voice 보고받기<small>봇 브리핑 ▶</small></b>`;{const u=document.querySelector('header .upd');if(u){const w=document.createElement('div');w.className='updrow';u.parentNode.insertBefore(w,u);w.append(u,btn)}else top.appendChild(btn)}
   const ov=document.createElement('div');ov.id='brief';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-label','보고받기');
   ov.innerHTML=`<div class="bwrap"><div class="btop"><b class="bttl">보고받기</b><span class="bcount"></span><span class="bvo" title="지금 쓰는 목소리"></span><button type="button" class="bx" data-a="close">✕ 닫기</button></div>
 <div class="bpick"><div class="bcrowd" style="--cols:4">${['mc','sales','loss','cost','labor','profit','prod','sku'].map((k,i)=>`<span class="bmem" style="--i:${i}">${botSVG(k)}</span>`).join('')}</div>
