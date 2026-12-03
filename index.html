@@ -2176,6 +2176,10 @@ html:not(.dark):not(.tech) .tyk{color:#3f7a12}
 html:not(.dark) .tyneon{background:radial-gradient(120% 140% at 0% 0%,rgba(200,255,46,.5),rgba(200,255,46,.12) 60%),#1a2410}
 @media (prefers-reduced-motion:reduce){.tyneon{animation:none}}
 html.tech .tyneon{border-radius:4px!important}
+html .tyneon.on,html:not(.dark) .tyneon.on{background:#24272c;border-color:#5b6068;color:#b9bec5;box-shadow:none;animation:none}
+.tyneon.on .tyz{background:#6a7078;color:#1b1d20;box-shadow:none}.tyneon.on .tyw b{color:#c9cdd3;text-shadow:none}.tyneon.on .tyw small{color:#8c929a}.tyneon.on .tyw em{background:#6a7078;color:#1b1d20}.tyneon.on .tyar{color:#a3a9b0;text-shadow:none}
+.tyneon{margin-top:12px}
+
 </style>
 </head>
 <body>
@@ -2293,6 +2297,7 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
   </div>
   <p class="warn" id="warn">데이터 불러오는 중…</p>
 </header>
+<!--tybtn--><button type="button" class="tyneon" id="tyNeon"><span class="tyz">⚡</span><span class="tyw"><b>유형별 실적 취합</b><small>본사 양식 · 당월 + 누계 <em>2개 동시추출</em></small></span><span class="tyar" id="tyArr">열기 ▼</span></button><!--/tybtn-->
 <nav class="tabs" id="tabs" aria-label="화면 선택">
   <div class="tabin">
     <button type="button" class="tab" data-v="bot">파트별 질문하기</button>
@@ -2459,7 +2464,7 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
     <button type="button" class="sb mini" id="dpCopy">Claude에 보낼 문장 복사</button>
   </div>
 </div>
-<!--tybtn--><button type="button" class="tyneon" id="tyNeon"><span class="tyz">⚡</span><span class="tyw"><b>유형별 실적 취합</b><small>본사 양식 · 당월 + 1~N월 누계 <em>2개 한 번에</em> 엑셀 추출</small></span><span class="tyar" id="tyArr">열기 ▼</span></button><!--/tybtn-->
+
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -4043,9 +4048,9 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
 {const tg=$('#kpiTog'),kp=$('#kpis');let op=false;try{op=localStorage.getItem('ib_kpi')==='1'}catch(e){}
   const set=o=>{kp.hidden=!o;tg.setAttribute('aria-expanded',o);tg.querySelector('.tgi').innerHTML=o?'<b>닫기</b>▲':'<b>열기</b>▼';try{localStorage.setItem('ib_kpi',o?'1':'0')}catch(e){}};
   window.__kpiSet=set;if(tg&&tg.addEventListener){set(op);tg.addEventListener('click',()=>{const o=kp.hidden;set(o);if(o){const c=$('#ctaProg');if(c&&c.classList&&c.classList.contains('on')){showView('closed');try{history.replaceState(null,'','#closed')}catch(e){}}}})}}/* 누계 요약은 한 번에 하나만 */
-{const tyT=()=>{const a=$('#tyArr'),o=!$('#v-typ').hidden;if(a)a.textContent=o?'닫기 ▲':'열기 ▼'};
-$('#tyNeon').addEventListener('click',()=>{if(!$('#v-typ').hidden){showView('closed');tyT();try{history.replaceState(null,'','#')}catch(e){}return}showView('typ');tyT();try{history.replaceState(null,'','#typ')}catch(e){}setTimeout(()=>{const v=$('#v-typ');v&&v.scrollIntoView({behavior:'smooth',block:'start'})},60)});
-$('#tyClose').addEventListener('click',()=>{showView('closed');tyT();const n=$('#tyNeon');n&&n.scrollIntoView({behavior:'smooth',block:'center'})});
+{const tyT=()=>{const a=$('#tyArr'),o=!$('#v-typ').hidden;if(a)a.textContent=o?'닫기 ✕':'열기 ▼';const n=$('#tyNeon');if(n)n.classList.toggle('on',o)};
+$('#tyNeon').addEventListener('click',()=>{if(!$('#v-typ').hidden){showView('closed');tyT();try{history.replaceState(null,'','#')}catch(e){}window.scrollTo({top:0,behavior:'smooth'});return}showView('typ');tyT();try{history.replaceState(null,'','#typ')}catch(e){}setTimeout(()=>{const v=$('#v-typ');v&&v.scrollIntoView({behavior:'smooth',block:'start'})},60)});
+$('#tyClose').addEventListener('click',()=>{showView('closed');tyT();window.scrollTo({top:0,behavior:'smooth'})});
 document.addEventListener('click',e=>{if(e.target.closest('.tab,#ctaProg'))setTimeout(tyT,0)});setTimeout(tyT,800)}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b&&b.getAttribute('aria-pressed')==='true'){/* 열린 탭을 한 번 더 누르면 닫기 */b.setAttribute('aria-pressed','false');for(const x of document.querySelectorAll('.view'))x.hidden=true;try{history.replaceState(null,'','#closed')}catch(err){}return}if(b){showView(b.dataset.v);try{history.replaceState(null,'','#'+b.dataset.v)}catch(err){location.hash=b.dataset.v}}});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-ask]');if(a){showView('bot');try{history.replaceState(null,'','#bot')}catch(err){}ask(a.dataset.ask)}const c=e.target.closest('#ctaProg');if(c&&c.classList.contains('on')){showView('closed');try{history.replaceState(null,'','#closed')}catch(err){}return}if(c){showView('prog');try{history.replaceState(null,'','#prog')}catch(err){}}});
