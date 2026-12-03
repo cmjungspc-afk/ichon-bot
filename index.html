@@ -2025,6 +2025,10 @@ html.tech:not(.report):not(.tdark) .view table th[data-sort]{color:var(--acct,#4
 #brief .bteam em{white-space:nowrap;font-size:11.5px}
 #brief .bscope{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:420px}
 html #brief .bscope button{padding:9px 6px}
+
+/* 자막은 위로: 제목줄 → 자막 → 화면 → 봇 줄 → 버튼 */
+#brief .bshow>.bsay{order:0}#brief .bshow>.bstage{order:1}#brief .bshow>.bcast{order:2}#brief .bshow>.bctl{order:3}
+#brief .bsay{min-height:96px}
 .lock{position:fixed;inset:0;z-index:9999;background:#0b0d10;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#111418;border:1px solid #262c34;border-radius:3px;padding:28px 22px;max-width:340px;width:100%;text-align:left;font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;color:#ecebe6;
  border-radius:10px}
