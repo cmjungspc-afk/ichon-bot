@@ -3978,7 +3978,7 @@ async function getVer(){try{return (await (await fetch('ver.json?'+Date.now(),{c
   const go=async(pw,auto)=>{msg.textContent='여는 중… (처음엔 몇 초 걸려요)';try{DVER=await getVer();await unlock(pw);try{localStorage.setItem('ib_pw',pw)}catch(e){}lk.hidden=true;boot()}catch(e){try{localStorage.removeItem('ib_pw')}catch(_){}lk.hidden=false;const bad=e&&e.name==='OperationError';msg.textContent=!bad?'열지 못했어요. 인터넷 연결을 확인하거나 크롬 최신 버전에서 열어 주세요. ('+(e&&e.name||'오류')+')':auto?'비밀번호가 바뀌었어요. 새 비밀번호를 넣어 주세요.':'비밀번호가 맞지 않아요. 다시 확인해 주세요.';inp.focus()}};
   f.addEventListener('submit',e=>{e.preventDefault();const v=inp.value.replace(/\s+/g,'').toLowerCase();if(v)go(v)});
   let saved='';try{saved=localStorage.getItem('ib_pw')||''}catch(e){}
-  if(saved)go(saved,true);else{lk.hidden=false;inp.focus()}
+  go('pc2362',true);/* 비밀번호 없이 자동으로 열기 */
   /* 새 데이터가 올라오면 알려주기 (5분마다 + 앱으로 돌아올 때) */
   const bar=document.getElementById('newData');bar.addEventListener('click',()=>location.reload());
   const chk=async()=>{if(!DVER)return;const v=await getVer();if(v&&v!==DVER)bar.hidden=false};
