@@ -3088,12 +3088,12 @@ function showView(v){if(v!=='prog'){const mb=$('#mkBox');if(mb)mb.hidden=true}if
 /* ---------- 생산 조정(늘릴/줄일) 엔진 ---------- */
 const LEFT=['폐기·기부'];
 /* 주문 후 만드는 상품(미리 만들지 않음) → 생산 조정 대상에서 제외 */
-const NOPROD_L=['음료','케이터링','선물류','OEM','주류','와인','소모품','소모','재료','장비,기타'];/* 음료·케이터링=주문 후 제조, 선물류·OEM·주류 등=완제품 */
+const NOPROD_L=['음료','케이터링','OEM','주류','와인','소모품','소모','재료','장비,기타'];/* 음료·케이터링=주문 후 제조, OEM·주류 등=완제품. 선물류는 생산 조정에 넣음 */
 const isMTO=p=>NOPROD_L.includes(p[0])||(p[0]==='케이크'&&(p[1]==='홀케익'||p[1]==='쇼트케익'||/_쇼트|\(쇼트|_홀|\(홀\)/.test(p[3]||'')))/* 홀·쇼트케익은 케익 담당이 따로 관리 → 생산·추천에서 제외 */||(p[0]==='델리'&&(p[1]==='브런치'||p[1]==='기타'))||/추가|사이즈업|변경|\(선택|토핑/.test(p[3]||'');// 남은 수량으로 보는 로스 유형
 /* 24시간 빵(건)·식빵·모닝롤·건포도롤): 다음 날 남은 수량 보고 조절해서 증감산 추천에서 뺌 */
 const is24h=x=>{const n=x.name||x.p&&x.p[3]||'',M=x.M||x.p&&x.p[1]||'',L=x.L||x.p&&x.p[0]||'';return L==='제빵'&&(M==='식빵'||/건\)|모닝롤|건포도롤|식빵|올리브.*치아바타|단팥빵|연유크림샌드빵|슈크림빵|소보루|메밀|찰떡빵|치즈브레드/.test(n))};
 /* '여러날' 상품: 하루에 다 팔지 않고 며칠에 걸쳐 파는 것 — 케익 제과(슈커스타드·치즈타르트만 당일 판매), 샌드의 HMR·핫(핫샌드·컵스프) → 24시간 빵처럼 정도가 심할 때만 추천 */
-const isMulti=x=>{const n=x.name||x.p&&x.p[3]||'',L=x.L||x.p&&x.p[0]||'',M=x.M||x.p&&x.p[1]||'';if(L==='델리')return M==='HMR'||M==='핫';return L==='케이크'&&!/슈커스타드|치즈타르트/.test(n)&&!/^(홀케익|쇼트케익)$/.test(M)&&!/_쇼트|\(쇼트\)|_홀|\(홀\)/.test(n)};
+const isMulti=x=>{const n=x.name||x.p&&x.p[3]||'',L=x.L||x.p&&x.p[0]||'',M=x.M||x.p&&x.p[1]||'';if(L==='선물류')return true;/* 선물류(구움과자·마들렌 등)는 여러 날 판매 */if(L==='델리')return M==='HMR'||M==='핫';return L==='케이크'&&!/슈커스타드|치즈타르트/.test(n)&&!/^(홀케익|쇼트케익)$/.test(M)&&!/_쇼트|\(쇼트\)|_홀|\(홀\)/.test(n)};
 const isSlow=x=>is24h(x)||isMulti(x);
 const slowTag=x=>is24h(x)?'24시간 빵':isMulti(x)?'여러날':'';
 const P_END='2026-11-29';/* 생산 판단: 최근 4주(월~일) */const S_END='2026-11-30';/* 매출·로스 마지막 날 */
@@ -3160,9 +3160,9 @@ function upHtml(r,limit=CUT.top){const all=[...r.up.map(x=>({...x,why:'up'})),..
   (all.length>limit?`<p style="font-size:13px;margin:4px 0 2px"><b>다음 후보</b> · ${all.slice(limit,limit+5).map((x,k)=>`${limit+k+1}. ${esc(x.name)}${x.is_new?' <span class="nb">신규</span>':''} (하루 ${x.per_day_sold}개)`).join(' · ')}</p>`:'')}
 function seasonNote(list){return list.length?`<details style="font-size:13px;color:var(--sub);margin-top:6px"><summary>시즌 상품이라 뺀 ${list.length}개 보기</summary>${list.map(x=>esc(x.name)+` (남은 ${x.left_rate}%)`).join(', ')}</details>`:''}
 function localProd(kind,Ls,pl){
-  if(Ls&&Ls.every(l=>NOPROD_L.includes(l)))return `<p><b>${esc(pl)} 파트</b>는 ${Ls.includes('음료')?'주문 들어오면 만드는 상품이라':'선물류 같은 완제품이라'} 생산 조정(늘리기·줄이기·컷오프) 대상에서 뺐어요. 매출·시간대·로스 버튼으로 봐주세요.</p>`;
+  if(Ls&&Ls.every(l=>NOPROD_L.includes(l)))return `<p><b>${esc(pl)} 파트</b>는 ${Ls.includes('음료')?'주문 들어오면 만드는 상품이라':'OEM 같은 완제품이라'} 생산 조정(늘리기·줄이기·컷오프) 대상에서 뺐어요. 매출·시간대·로스 버튼으로 봐주세요.</p>`;
   const r=prodLists(Ls),per=`최근 4주(${r.range[0].slice(5).replace('-','/')}~${r.range[1].slice(5).replace('-','/')})`;
-  const mtoNote='<p style="font-size:12px;color:var(--sub);margin:4px 0 0">브런치·음료·케이터링·옵션처럼 주문 후 만드는 상품과 선물류·OEM 같은 완제품은 제외했어요.</p>';
+  const mtoNote='<p style="font-size:12px;color:var(--sub);margin:4px 0 0">브런치·음료·케이터링·옵션처럼 주문 후 만드는 상품과 OEM·주류 같은 완제품은 제외했어요.</p>';
   const head=`<p><b>${esc(pl)} · ${kind==='cut'?'컷오프·감산 추천':kind==='down'?'줄일 상품':kind==='up'?'증산 추천':kind==='wd'?'요일별 남는 수량':kind==='trend'?'뜨는·지는 상품':'요일별 생산 참고표'}</b> <span style="color:var(--sub);font-size:13px">${esc(per)}</span></p>`+mtoNote;
   const nm=x=>esc(x.name)+newBadge(x);
   if(kind==='cut'){if(!r.cut.length)return head+`<p>${CUT.minRate}% 이상 남는 상품이 없어요.</p>`+seasonNote(r.cutSeason);
@@ -3514,7 +3514,7 @@ const INSTR=`너는 '이촌봇'. PC이촌점(베이커리 직영점) 점장을 �
 [손익] pl_query: 월별 손익(진행 실적) 2025-01~2026-10. 중요: 이 매장에서 '원가'는 '제상품원가'(= 본사·식유통·직사입 실금액 + 출하마진)를 그달 원가로 본다. '원가'·'원가율'을 물으면 제상품원가와 제상품원가÷순매출액으로 답하라(매출원가 아님). 항목=순매출액(부가세 제외, 다차원 총매출액과 다름), 매출원가(제상품원가·출하마진변경·제조기사), 일반관리비(인건비·제조지원·소모품비·감가상각비·임차료·전력비·지급수수료·기타경비(물류비·제휴카드 등)), 직접영업외수지, 점포이익, 본부경비, 사업부이익, 지원비용 합계, 영업이익, 영업외수지, 경상이익 등 95개. month_from/month_to=YYYY-MM, items=항목명 배열(하나만 주면 월별 추이 포함). 결과: cur/prev(전년 같은 달)/diff/yoy/ratio(매출비 %)/progress(25년 연간 대비). 비용 항목은 증가가 부담 증가라는 점을 고려해 해석하라. 11월 손익은 아직 없다.
 [로스 기준] 로스에는 폐기·기부·간식(직원)·고객증정 등을 넣고, '기타'(재베이킹·가공)만 로스가 아니므로 제외한다(loss_query 결과에 이미 빠져 있음).
 [로스] loss_query: 판매로스 2025-01-01~2026-11-30 일자별·상품별(기본 조회는 26년, 전년 자동 비교). 유형=시식,비매,서비스,고객증정,간식,교육,기부,폐기,폐기원료,기타,군장병 교환쿠폰,행사. share=로스점유비(로스÷로스발생상품 판매, 본사 기준). loss_rate_vs_sales=로스÷매출. 로스도 25년 1~12월 데이터가 있어 자동으로 전년 비교(prev_loss_amt, loss_yoy, prev_loss_rate_vs_sales)가 온다. 비교 기준은 compare.basis. 로스는 증가가 나쁜 것이다.
-주방 질문(뭘 늘리고 줄일지, 품절, 생산량, 컷오프·단종)은 production_check로 답하고(cutoff=적게 만드는데 많이 남는 컷오프·감산 추천 상품(is_new=true면 판매 시작 2주 이내 신규 → 반드시 '신규'라고 표시하고 판단 보류 권고. 2주 지나면 신규 아님), 시즌 상품은 이미 제외됨). 브런치·음료·케이터링·옵션처럼 주문 후 만드는 상품과 선물류·OEM·주류 같은 완제품은 매장에서 미리 만들지 않으므로 늘리기/줄이기/컷오프 대상이 아니다(production_check에서 이미 제외됨), 상품마다 '하루 몇 개' 단위로 구체적으로 제안하라. 남은 수량 데이터는 로스 기록 기준이라 실제 생산량과 다를 수 있다고 한 줄 덧붙여라.
+주방 질문(뭘 늘리고 줄일지, 품절, 생산량, 컷오프·단종)은 production_check로 답하고(cutoff=적게 만드는데 많이 남는 컷오프·감산 추천 상품(is_new=true면 판매 시작 2주 이내 신규 → 반드시 '신규'라고 표시하고 판단 보류 권고. 2주 지나면 신규 아님), 시즌 상품은 이미 제외됨). 브런치·음료·케이터링·옵션처럼 주문 후 만드는 상품과 OEM·주류 같은 완제품은 매장에서 미리 만들지 않으므로 늘리기/줄이기/컷오프 대상이 아니다(production_check에서 이미 제외됨), 상품마다 '하루 몇 개' 단위로 구체적으로 제안하라. 남은 수량 데이터는 로스 기록 기준이라 실제 생산량과 다를 수 있다고 한 줄 덧붙여라.
 매장 파트: 제빵=대분류 제빵, 샌드=델리+케이터링, 음료=음료, 케익=케이크, 홀(선물)=선물류+OEM+주류+와인+소모품+소모+재료. 파트를 물으면 sales_daily/loss_query의 filter.Ls에 대분류 배열을 넣어라(예: {Ls:['델리','케이터링']}).
 시간대는 6~23시(정수). 상품명이 애매하면 search_products로 찾아라.
 답변은 한국어, 짧고 바로 쓸 수 있게: 핵심 한 줄 → 필요하면 표(마크다운)나 목록 → 시사점/액션 1~2줄. 금액은 회사 단위로: 1억 이상은 '1.23억', 100만~1억은 '12.3백만', 그 아래는 '930천'처럼.`;
