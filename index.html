@@ -4178,7 +4178,7 @@ try{decorate()}catch(e){}
   const KD='영일이삼사오육칠팔구';
   const kInt=n=>{n=Math.floor(+n);if(!n)return '영';const U=['','만','억','조'],S=['','십','백','천'];let out='',g=0;while(n>0){const q=n%10000;n=Math.floor(n/10000);if(q){let w='';const ds=String(q).padStart(4,'0');for(let i=0;i<4;i++){const d=+ds[i];if(!d)continue;w+=(d===1&&i<3?'':KD[d])+S[3-i]}out=w+U[g]+out}g++}return out};
   /* 소수는 '오 점 삼'처럼 읽기 (5.3% → 오 점 삼 퍼센트) */
-  const kDec=t=>t.replace(/(\d[\d,]*)\.(\d+)/g,(m,a,b)=>{const f=b.replace(/0+$/,'');return kInt(a.replace(/,/g,''))+(f?' 점 '+[...f].map(d=>KD[+d]).join(''):'')+' '});
+  const kDec=t=>t.replace(/(\d[\d,]*)\.(\d+)/g,(m,a,b)=>{const f=b.replace(/0+$/,'');return kInt(a.replace(/,/g,''))+(f?'점'+[...f].map(d=>KD[+d]).join(''):'')+' '});
   const speakText=t=>kDec(String(t).replace(/([+])(?=\d)/g,'플러스 ').replace(/(^|[\s(])-(?=\d)/g,'$1마이너스 ')).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,'').replace(/(\d+)~(\d+)월/g,'$1월부터 $2월')
     .replace(/(\d+)\/(\d+)~(\d+)\/(\d+)/g,'$1월 $2일부터 $3월 $4일').replace(/(\d+)\/(\d+)일/g,'$1월 $2일').replace(/(\d+)\/(\d+)/g,'$1월 $2일').replace(/→/g,', ').replace(/·/g,', ')
     .replace(/([+])(\d)/g,'플러스 $2').replace(/(^|[\s(])-(\d)/g,'$1마이너스 $2').replace(/%p/g,' 퍼센트포인트').replace(/%/g,' 퍼센트')
