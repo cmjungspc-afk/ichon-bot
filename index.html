@@ -3848,7 +3848,7 @@ try{decorate()}catch(e){}
   if(TH!=='cute'){const m=document.querySelector('header h1 .mascot');if(m){m.innerHTML=botSVG('mc');m.classList.add('botlogo')}}
   /* 우측 상단 보고받기 버튼 */
   const top=document.querySelector('header .top');if(!top)return;
-  const btn=document.createElement('button');btn.type='button';btn.className='briefbtn';btn.innerHTML=`<span class="bbi">${botSVG('mc')}</span><b>보고받기<small>봇 브리핑 ▶</small></b>`;top.appendChild(btn);
+  const btn=document.createElement('button');btn.type='button';btn.className='briefbtn';btn.innerHTML=`<span class="bbi">${botSVG('mc')}</span><b>Voice 보고받기<small>봇 브리핑 ▶</small></b>`;top.appendChild(btn);
   const ov=document.createElement('div');ov.id='brief';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-label','보고받기');
   ov.innerHTML=`<div class="bwrap"><div class="btop"><b class="bttl">보고받기</b><span class="bcount"></span><span class="bvo" title="지금 쓰는 목소리"></span><button type="button" class="bx" data-a="close">✕ 닫기</button></div>
 <div class="bpick"><div class="bcrowd">${['mc','sales','loss','cost','labor','profit','prod','sku'].map((k,i)=>`<span class="bmem" style="--i:${i}">${botSVG(k)}</span>`).join('')}</div>
