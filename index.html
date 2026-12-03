@@ -3926,7 +3926,7 @@ try{decorate()}catch(e){}
       const t0=performance.now(),est=said.length*(1000/VO.cps)/VO.rate;let guard=0;
       while(!done&&my===run&&!skip){const byT=Math.floor((performance.now()-t0)/est*text.length);p.textContent=text.slice(0,Math.min(text.length,Math.max(pos,byT)));await sleep(60);if(++guard>1200)break}
       if(my!==run||skip){try{speechSynthesis.cancel()}catch(e){}}p.textContent=text;if(my!==run)return}
-    else for(const ch of text){if(my!==run)return;if(skip){p.textContent=text;break}p.textContent+=ch;if(ch.trim()&&!/[.,·()]/.test(ch)&&(n++%2===0||TH==='report'))snd().key();await sleep(/[.!?]/.test(ch)?sp*6:/[,]/.test(ch)?sp*3:sp)}
+    else if(!cloud)for(const ch of text){if(my!==run)return;if(skip){p.textContent=text;break}p.textContent+=ch;if(ch.trim()&&!/[.,·()]/.test(ch)&&(n++%2===0||TH==='report'))snd().key();await sleep(/[.!?]/.test(ch)?sp*6:/[,]/.test(ch)?sp*3:sp)}
     skip=false;if(!spoke&&!cloud)snd().end();chat.classList.remove('typing');chat.classList.add('fin');if(big)big.classList.remove('talk');chat.classList.remove('talk');cast.querySelector(`.cm[data-k="${k}"]`)?.classList.remove('talk');
     if(my===run)await sleep(spoke||cloud?650:900+Math.min(3200,text.length*28))}
   function resetSay(){chat.querySelector('.bend')?.remove();chat.querySelector('p').textContent='';chat.querySelector('em').textContent='';chat.querySelector('.av').innerHTML='';chat.querySelector('.dots').innerHTML=''}
