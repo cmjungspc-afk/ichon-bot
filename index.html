@@ -2015,6 +2015,16 @@ html.tech:not(.report):not(.tdark) .view table th[data-sort]{color:var(--acct,#4
 
 #brief .bvo{font-size:11.5px;color:var(--b-sub);margin-left:4px;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #brief .bvo.ok{color:var(--b-g)}#brief .bvo.bad{color:var(--b-b)}
+
+/* 봇 배치: 줄마다 같은 개수로 (8명이면 4×2, 7명이면 4+3 가운데 정렬) */
+#brief .bcrowd,#brief .bteam{display:grid!important;grid-template-columns:repeat(var(--cols,4),auto);justify-content:center;justify-items:center;gap:6px 10px}
+#brief .bteam{justify-content:start}
+
+#brief .bteam{width:100%;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr))!important;max-width:520px}
+#brief .bteam .bmem{width:auto!important;min-width:0}#brief .bteam svg{width:min(56px,100%)!important;height:auto!important;aspect-ratio:1}
+#brief .bteam em{white-space:nowrap;font-size:11.5px}
+#brief .bscope{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:420px}
+html #brief .bscope button{padding:9px 6px}
 .lock{position:fixed;inset:0;z-index:9999;background:#0b0d10;display:flex;align-items:center;justify-content:center;padding:20px}.lock[hidden]{display:none}
 .lockc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box;background:#111418;border:1px solid #262c34;border-radius:3px;padding:28px 22px;max-width:340px;width:100%;text-align:left;font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;color:#ecebe6;
  border-radius:10px}
@@ -2853,7 +2863,7 @@ ${ach!=null?`<div class="bring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22"
   S.push({bot:'mc',kick:'SUMMARY',title:'한 장 요약',html:`<div class="bcols"><div style="--i:0"><h4 class="g">좋아진 것</h4><ul>${good.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>-</li>'}</ul></div><div style="--i:1"><h4 class="b">챙길 것</h4><ul>${bad.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>-</li>'}</ul></div></div>`,
     lines:[`정리하면, 좋아진 건 ${good.join(', ')||'없고'}${good.length?'입니다':''}.`,bad.length?`챙길 건 ${bad.join(', ')}이에요.`:'챙길 건 특별히 없어요!',`더 궁금한 건 '파트별 질문하기'에 물어봐 주세요. 이상 보고 마치겠습니다! 🙇`]});
   S[0].lines[1]=`${S.slice(1,-1).map(x=>x.short).filter(Boolean).join(' → ')} 순서로, 담당 봇들이 차례로 말씀드릴게요.`;
-  {const ks=new Set(S.map(x=>x.bot));S[0].html=S[0].html.replace(/<div class="bteam">[\s\S]*?<\/div>/,`<div class="bteam">${BOTS.filter(b=>b.k!=='mc'&&ks.has(b.k)).map((b,i)=>`<span class="bmem" style="--i:${i}">${botSVG(b.k)}<em>${esc(b.n)}</em></span>`).join('')}</div>`)}
+  {const ks=new Set(S.map(x=>x.bot));const tm=BOTS.filter(b=>b.k!=='mc'&&ks.has(b.k)),tc=tm.length<=5?tm.length:Math.ceil(tm.length/2);S[0].html=S[0].html.replace(/<div class="bteam">[\s\S]*?<\/div>/,`<div class="bteam" style="--cols:${tc}">${tm.map((b,i)=>`<span class="bmem" style="--i:${i}">${botSVG(b.k)}<em>${esc(b.n)}</em></span>`).join('')}</div>`)}
   return{label:(pn?pn+' ':'')+lab,per:per2,slides:S}}
 function gauge(v,p,max){const w=x=>Math.max(0,Math.min(100,x/max*100)).toFixed(1);return `<span class="bgauge"><i style="--w:${w(v)}%"></i>${p!=null?`<u style="left:${w(p)}%"></u>`:''}</span>`}
 window.briefData=briefData;window.briefPeriods=briefPeriods;window.__THEME=THEME;
@@ -3851,7 +3861,7 @@ try{decorate()}catch(e){}
   const btn=document.createElement('button');btn.type='button';btn.className='briefbtn';btn.innerHTML=`<span class="bbi">${botSVG('mc')}</span><b>Voice 보고받기<small>봇 브리핑 ▶</small></b>`;top.appendChild(btn);
   const ov=document.createElement('div');ov.id='brief';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-label','보고받기');
   ov.innerHTML=`<div class="bwrap"><div class="btop"><b class="bttl">보고받기</b><span class="bcount"></span><span class="bvo" title="지금 쓰는 목소리"></span><button type="button" class="bx" data-a="close">✕ 닫기</button></div>
-<div class="bpick"><div class="bcrowd">${['mc','sales','loss','cost','labor','profit','prod','sku'].map((k,i)=>`<span class="bmem" style="--i:${i}">${botSVG(k)}</span>`).join('')}</div>
+<div class="bpick"><div class="bcrowd" style="--cols:4">${['mc','sales','loss','cost','labor','profit','prod','sku'].map((k,i)=>`<span class="bmem" style="--i:${i}">${botSVG(k)}</span>`).join('')}</div>
 <p class="bq">어떤 보고를 받을까요?</p><div class="bscope"></div><div class="bper"></div></div>
 <div class="bshow" hidden><div class="bstage"><div class="bslide"></div><div class="bprog"><i></i></div></div>
 <div class="bcast"></div><div class="bsay" aria-live="polite"><span class="av"></span><div class="sx"><em></em><p></p><i class="dots"></i></div></div>
@@ -3876,7 +3886,7 @@ try{decorate()}catch(e){}
   const getCtKey=()=>{if(!CT.key){try{const B=window.__BUNDLE;if(B&&B['tts.json'])CT.key=B['tts.json'].key}catch(e){}}return CT.key};
   function cloudAudio(k,text){const said=speakText(text),ck=k+'|'+said;if(CT.cache.has(ck))return CT.cache.get(ck);
     const pr=(async()=>{const key=getCtKey();if(!key)throw new Error('nokey');let last;
-      for(const v of [CT.voice[k]||CT.voice.mc,'ko-KR-Chirp3-HD-Orus','ko-KR-Neural2-C','ko-KR-Wavenet-C']){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),6000);
+      for(const v of (TH==='cute'?['ko-KR-Chirp3-HD-Leda','ko-KR-Chirp3-HD-Aoede','ko-KR-Neural2-A','ko-KR-Wavenet-A']:[CT.voice[k]||CT.voice.mc,'ko-KR-Chirp3-HD-Orus','ko-KR-Neural2-C','ko-KR-Wavenet-C'])){/* 손그림 = 밝은 여자 목소리, 나머지 = 신뢰감 있는 남자 목소리 */const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),6000);
         try{const r=await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key='+encodeURIComponent(key),{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({input:{text:said},voice:{languageCode:'ko-KR',name:v},audioConfig:{audioEncoding:'MP3'}})});
           clearTimeout(tm);if(!r.ok){try{const ej=await r.clone().json();CT.err=r.status+' '+((ej.error&&ej.error.message)||'').slice(0,80)}catch(_){CT.err=String(r.status)}}if(r.ok){CT.used=v;const j=await r.json();const b=Uint8Array.from(atob(j.audioContent),c=>c.charCodeAt(0));return URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}))}last=r.status;if(r.status===403||r.status===401)break}catch(e){clearTimeout(tm);last=e;CT.err=(e&&e.name==='AbortError')?'시간 초과':'연결 실패 ('+(e&&e.message||e)+')';break}}/* 연결 자체가 안 되면 바로 기기 음성으로 */
       throw new Error('tts '+last)})();
