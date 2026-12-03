@@ -2106,6 +2106,40 @@ html #brief .bscope button{padding:9px 6px}
 @keyframes stxp{0%{box-shadow:0 0 0 0 rgba(47,191,113,.55)}80%,100%{box-shadow:0 0 0 6px rgba(47,191,113,0)}}
 @media (max-width:520px){.stx-cp span{display:none}.stx-cp{padding:8px}.stx-av>i:nth-child(n+4){display:none}.stx-g{grid-template-columns:1fr;gap:5px}.stx-k{line-height:1.2;padding-top:2px}.stx-i{padding-right:10px}.stx-i em{font-size:10px}}
 @media (prefers-reduced-motion:reduce){.stx-on{animation:none}.stx-b,.stx-ch,.stx-in{transition:none}}
+</style><style id="typcss">
+.tyhero{position:relative;overflow:hidden}
+.tyhero::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--acc,#c8ff2e) 22%,transparent),transparent 70%);pointer-events:none}
+.tyk{font:700 10.5px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.24em;color:var(--acc,#c8ff2e);opacity:.9}
+html:not(.dark):not(.tech) .tyk{color:#3f7a12}
+.tyh1 h3{margin:6px 0 4px;font-size:20px}.tyh1 h3 em{font-style:normal;font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:3px;background:var(--acc,#c8ff2e);color:var(--onacc,#0b0d10)}
+.tyctl{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:12px}
+.tyl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub)}
+.tyl select,.tyl input{font:inherit;font-size:15px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;min-width:120px}
+.tyl select option{color:#111}
+.tygo{flex:1;min-width:230px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:11px 16px;border:0;border-radius:14px;cursor:pointer;background:var(--acc,#c8ff2e);color:var(--onacc,#0b0d10);font:inherit;text-align:left;box-shadow:0 10px 24px -12px color-mix(in srgb,var(--acc,#c8ff2e) 80%,transparent)}
+.tygo b{font-size:16px}.tygo small{font-size:11.5px;opacity:.75}
+.tygo:disabled{opacity:.6;cursor:wait}
+.tychips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tychips span{font-size:12.5px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);color:var(--sub)}
+.tychips span b{color:var(--ink,inherit)}
+.typrog{margin-top:10px;font-size:12.5px;color:var(--sub);display:flex;align-items:center;gap:10px}
+.typrog i{display:block;height:4px;flex:0 0 120px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
+.typrog i::after{content:"";position:absolute;inset:0;width:var(--w,0%);background:var(--acc,#c8ff2e);transition:width .25s}
+.tyt{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+.tyt th,.tyt td{padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
+.tyt th{font-size:12px;color:var(--sub);font-weight:700;text-align:center;background:color-mix(in srgb,currentColor 5%,transparent)}
+.tyt td:first-child,.tyt th:first-child{text-align:left;position:sticky;left:0;background:var(--bg,var(--card));z-index:1}
+.tyt tr.g td{font-weight:800;background:color-mix(in srgb,var(--acc,#c8ff2e) 9%,transparent)}
+.tyt tr.g td:first-child{background:color-mix(in srgb,var(--acc,#c8ff2e) 9%,var(--bg,var(--card)))}
+.tyt tr.x td{font-weight:700}
+.tyt tr.c td:first-child{padding-left:22px;color:var(--sub)}
+.tyt tr.t td{font-weight:800;border-top:2px solid var(--line);background:color-mix(in srgb,currentColor 7%,transparent)}
+.tyt .cur{background:color-mix(in srgb,var(--cool,#2fd2ff) 7%,transparent)}
+.tyt td.up{color:#ef4444!important;background:none}.tyt td.dn{color:#3b82f6!important;background:none}.typrog[hidden]{display:none}
+.tyt td.nt{text-align:left;min-width:140px;max-width:260px;white-space:normal;color:var(--sub);cursor:text;outline:none;border-left:1px dashed var(--line)}
+.tyt td.nt:empty::before{content:"눌러서 입력";opacity:.35}
+.tyt td.nt:focus{background:color-mix(in srgb,var(--acc,#c8ff2e) 8%,transparent);color:inherit}
+.tycap{margin:0 0 8px;font-size:15px}.tycap span{font-size:12px;color:var(--sub);font-weight:400;margin-left:6px}
 </style></head>
 <body>
 <!--boot--><div id="bootx" aria-hidden="true"><style>
@@ -2197,6 +2231,7 @@ setTimeout(tick,260);setTimeout(end,4200)})();</script></div><!--/boot--><div id
   <div class="tabin">
     <button type="button" class="tab" data-v="bot">파트별 질문하기</button>
     <button type="button" class="tab" data-v="share">점유비</button>
+    <button type="button" class="tab" data-v="typ">유형별 실적 취합</button>
     <button type="button" class="tab" data-v="prod">생산</button>
     <button type="button" class="tab" data-v="sales">매출</button>
     <button type="button" class="tab" data-v="loss">로스</button>
@@ -2225,6 +2260,21 @@ setTimeout(tick,260);setTimeout(end,4200)})();</script></div><!--/boot--><div id
   <div class="card wide ans" id="ansCard" hidden><p class="crumb" id="ansCrumb"></p><div id="ans"></div></div>
 </section>
 
+<!--typ--><section class="view" id="v-typ" hidden>
+  <div class="card wide tyhero">
+    <div class="tyh1"><span class="tyk">ONE-CLICK REPORT</span><h3>유형별 실적 취합 <em>한 번에 2개</em></h3>
+      <p class="s">본사 취합 양식 그대로 · 월 비교와 누계 비교를 동시에 뽑아서 엑셀 한 파일(시트 2개)로 저장해요.</p></div>
+    <div class="tyctl">
+      <label class="tyl">기준 월<select id="tyMon"></select></label>
+      <label class="tyl">점포명<input id="tyStore" autocomplete="off" spellcheck="false"></label>
+      <button type="button" class="tygo" id="tyGo"><b>⚡ 2개 한 번에 엑셀 저장</b><small id="tyFile"></small></button>
+    </div>
+    <div class="tychips" id="tyChips"></div>
+    <div class="typrog" id="tyProg" hidden><i></i><span></span></div>
+  </div>
+  <div class="seg" id="tyView" role="group" aria-label="표 선택"></div>
+  <div class="card wide"><div id="tyMain"></div></div>
+</section><!--/typ-->
 <section class="view" id="v-share" hidden>
   <div class="seg pseg" id="shPart" role="group" aria-label="파트"></div>
   <div class="seg sub" id="shPer" role="group" aria-label="기간"></div>
@@ -3118,6 +3168,82 @@ function renderShare(){if(!DS)return;const v=SHUI.per,[d0,d1]=rangeOf(v);const [
     h+=`<h4 class="shh">${esc(pl)} 안 상품 TOP 15</h4>`+MORE(P.items.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt),15,a=>shTable(a,pt,ppt,'상품',9999))}
   h+=`<p class="s">점유비 = 해당 매출 ÷ ${Ls?esc(pl)+' 매출':'전체 매출'} · 매출은 부가세 제외. ${Ls?'전체 파트 점유비는 <b>전체 매장</b>을 누르면 나와요.':'파트를 누르면 그 파트 안의 중분류·상품 점유비만 나와요.'}</p>`;
   $('#shMain').innerHTML=h}
+
+
+/* ---------- 유형별 실적 취합 (본사 양식: 대분류·중분류 / SKU·수량·순매출·점유비 / GAP) ---------- */
+const TY_G=[['빵류',['제빵']],['SW류',['델리']],['케익류',['케이크']],['선물류',['선물류']],['조리류',['조리']],['수입상품/OEM',['OEM']],['커피음료',['음료','주류','와인']],['케이터링',['케이터링']],['소모품',['소모품','소모','재료','장비,기타']]];
+const TY_MO=['단과자','도넛','식빵','프랑스빵','일반','조리빵','페스츄리','상온','콜드','핫','샐러드','HMR','브런치','홀케익','쇼트케익','제과기타','기본선물류','조합형선물류','간식용선물류','스프레드','음료','커피','빙수류','기타음료','와인','소모기타','일반재료','판매용소모품','일반소모품','이벤트소모품'];
+const TYUI={mon:null,view:'m'};
+function tyAgg(d0,d1){const P=new Map(),days=new Set();for(const r of DS.r){const d=DS.days[r[0]];if(d<d0||d>d1)continue;days.add(d);const o=P.get(r[1])||{q:0,amt:0};o.q+=r[2];o.amt+=r[3];P.set(r[1],o)}return{P,days:days.size,d0,d1}}
+function tyBuild(A){const groups=TY_G.map(g=>[g[0],g[1]]);const known=new Set(groups.flatMap(g=>g[1]));for(const L of DS.L||[])if(L&&!known.has(L))groups.push([L,[L]]);
+  const sum=(test)=>{let q=0,amt=0;const sk=new Set();for(const [i,o] of A.P){const p=DS.p[i];if(!test(p))continue;q+=o.q;amt+=o.amt;if(o.amt>0&&o.q>0&&skuOK(i,A.d0,A.d1))sk.add(i)}return{q,amt,sku:sk.size}};
+  const rows=[];for(const [name,Ls] of groups){const inG=p=>Ls.includes(p[0]);rows.push({k:name,lab:name,cls:'g',v:sum(inG)});
+    const Ms=new Set();for(const [i] of A.P){const p=DS.p[i];if(inG(p))Ms.add(p[1]||'기타')}
+    if(name==='SW류'&&Ms.has('브런치'))rows.push({k:'SW류/브런치제외',lab:'브런치 제외',cls:'x',v:sum(p=>inG(p)&&p[1]!=='브런치')});
+    const ord=[...Ms].map(m=>({m,v:sum(p=>inG(p)&&(p[1]||'기타')===m)})).sort((a,b)=>{const ia=TY_MO.indexOf(a.m),ib=TY_MO.indexOf(b.m);if(ia>=0||ib>=0)return(ia<0?999:ia)-(ib<0?999:ib);return b.v.amt-a.v.amt});
+    if(!(ord.length===1&&ord[0].m===name))for(const o of ord)rows.push({k:name+'/'+o.m,lab:o.m,cls:'c',v:o.v})}
+  rows.push({k:'합계',lab:'합계',cls:'t',v:sum(()=>true)});return rows}
+function tyCalc(kind,mon){const m=String(mon).padStart(2,'0'),end=S_END;const me=monthEnd(+mon)<end?monthEnd(+mon):end;
+  const c0=kind==='m'?`2026-${m}-01`:'2026-01-01',c1=me,p0=ly(c0),p1=ly(c1);
+  const C=tyAgg(c0,c1),Pv=tyAgg(p0,p1),rc=tyBuild(C),rp=tyBuild(Pv),pm=new Map(rp.map(r=>[r.k,r.v]));
+  const ct=rc[rc.length-1].v.amt,pt=rp[rp.length-1].v.amt;
+  const keys=new Set(rc.map(r=>r.k));const extra=rp.filter(r=>!keys.has(r.k));/* 전년에만 있던 중분류 */
+  const all=[...rc];for(const e of extra){const gi=all.findIndex(r=>r.k===e.k.split('/')[0]);let j=gi+1;while(j<all.length&&all[j].cls!=='g'&&all[j].cls!=='t')j++;all.splice(j,0,{...e,v:{q:0,amt:0,sku:0}})}
+  const lab=kind==='m'?`${+mon}월`:`1~${+mon}월`;
+  const out=all.map(r=>{const c=r.v,p=pm.get(r.k)||{q:0,amt:0,sku:0};const cd=C.days||1,pd=Pv.days||1;
+    const cq=c.q/cd,pq=p.q/pd,ca=c.amt/cd/1000,pa=p.amt/pd/1000,cs=ct?c.amt/ct*100:0,ps=pt?p.amt/pt*100:0;
+    return{k:r.k,lab:r.lab,cls:r.cls,c:{sku:c.sku,q:cq,amt:ca,sh:cs},p:{sku:p.sku,q:pq,amt:pa,sh:ps},g:{q:cq-pq,amt:ca-pa,gr:pa?(ca-pa)/pa*100:null,sh:cs-ps}}});
+  return{kind,mon,lab,title:`${lab} ${kind==='m'?'일평균':'누계 일평균'}`,c:{lab:`26년 ${lab}`,days:C.days,d0:c0,d1:c1},p:{lab:`25년 ${lab}`,days:Pv.days,d0:p0,d1:p1},rows:out}}
+const tyNoteK=(R,k,f)=>`ib_tyn_${R.kind}${R.mon}_${f}_${k}`;
+const tyNote=(R,k,f)=>{try{return localStorage.getItem(tyNoteK(R,k,f))||''}catch(e){return''}};
+const tyN0=v=>Math.round(v).toLocaleString(),tyN1=v=>(Math.round(v*10)/10).toFixed(1),tyS0=v=>{const r=Math.round(v)||0;return(r>0?'+':'')+r.toLocaleString()},tyS1=v=>{const r=(Math.round(v*10)/10)||0;return(r>0?'+':'')+r.toFixed(1)},tyC=v=>{const r=Math.round(v*10)/10;return r>0?'up':r<0?'dn':''};
+function tyTable(R){const hd=`<tr><th rowspan="2">구분</th><th colspan="4">${esc(R.p.lab)} 일평균</th><th colspan="4" class="cur">${esc(R.c.lab)} 일평균</th><th colspan="4">GAP</th><th rowspan="2">원인/문제점</th><th rowspan="2">대책</th></tr><tr><th>SKU</th><th>수량</th><th>순매출</th><th>점유비</th><th class="cur">SKU</th><th class="cur">수량</th><th class="cur">순매출</th><th class="cur">점유비</th><th>수량</th><th>매출</th><th>신장율</th><th>점유비</th></tr>`;
+  const bd=R.rows.map(r=>`<tr class="${r.cls}"><td>${esc(r.lab)}</td><td>${r.p.sku}</td><td>${tyN0(r.p.q)}</td><td>${tyN0(r.p.amt)}</td><td>${tyN1(r.p.sh)}</td><td class="cur">${r.c.sku}</td><td class="cur">${tyN0(r.c.q)}</td><td class="cur">${tyN0(r.c.amt)}</td><td class="cur">${tyN1(r.c.sh)}</td><td class="${tyC(r.g.q)}">${tyS0(r.g.q)}</td><td class="${tyC(r.g.amt)}">${tyS0(r.g.amt)}</td><td class="${r.g.gr==null?'':tyC(r.g.gr)}">${r.g.gr==null?'-':tyS1(r.g.gr)}</td><td class="${tyC(r.g.sh)}">${tyS1(r.g.sh)}</td><td class="nt" contenteditable="true" data-k="${esc(r.k)}" data-f="why">${esc(tyNote(R,r.k,'why'))}</td><td class="nt" contenteditable="true" data-k="${esc(r.k)}" data-f="act">${esc(tyNote(R,r.k,'act'))}</td></tr>`).join('');
+  const f=d=>`${+d.slice(2,4)}.${+d.slice(5,7)}.${+d.slice(8)}`;
+  return `<p class="tycap"><b>${esc(R.title)}</b><span>${esc(R.p.lab)} ${R.p.days}일 (${f(R.p.d0)}~${f(R.p.d1)}) / ${esc(R.c.lab)} ${R.c.days}일 (${f(R.c.d0)}~${f(R.c.d1)})</span></p><div class="scroll"><table class="tyt">${hd}${bd}</table></div>`}
+function tyMonths(){const last=+S_END.slice(5,7);const o=[];for(let m=last;m>=1;m--)o.push(m);return o}
+function tyFileName(){return `26년 ${TYUI.mon}월 유형별실적 취합.xlsx`}
+function renderTyp(){if(!DS)return;const ms=tyMonths();if(!TYUI.mon||!ms.includes(TYUI.mon))TYUI.mon=ms[0];
+  const sel=$('#tyMon');sel.innerHTML=ms.map(m=>`<option value="${m}"${m===TYUI.mon?' selected':''}>26년 ${m}월</option>`).join('');sel.onchange=()=>{TYUI.mon=+sel.value;renderTyp()};
+  const st=$('#tyStore');if(!st.value){let s='';try{s=localStorage.getItem('ib_tystore')||''}catch(e){}st.value=s||'PC이촌점'}st.onchange=()=>{try{localStorage.setItem('ib_tystore',st.value.trim())}catch(e){}};
+  const m=TYUI.mon;$('#tyFile').textContent=`저장 파일명: ${tyFileName()} · 시트 2개`;
+  $('#tyChips').innerHTML=`<span>① <b>25년 ${m}월 vs 26년 ${m}월</b></span><span>② <b>25년 1~${m}월 vs 26년 1~${m}월</b></span><span>대분류·중분류 · SKU·수량·순매출·점유비 · GAP</span>`;
+  seg($('#tyView'),[['m',`① ${m}월 비교`],['y',`② 1~${m}월 누계 비교`]],TYUI.view,v=>{TYUI.view=v;renderTyp()});
+  const R=tyCalc(TYUI.view,m);
+  $('#tyMain').innerHTML=tyTable(R)+`<p class="s" style="margin-top:8px">단위: 수량 개/일, 순매출 천원/일, 점유비·신장율 %. 일평균 = 기간 합계 ÷ 영업일 수. SKU는 기간 중 팔린 상품 수(한 달에 1~3개만 찍힌 펀칭 실수·옵션·소모품·케이터링류 제외). 원인/문제점·대책 칸은 눌러서 바로 적으면 이 기기에 저장되고 엑셀에도 같이 들어가요.</p>`;
+  $('#tyMain').oninput=e=>{const t=e.target.closest('.nt');if(!t)return;try{localStorage.setItem(tyNoteK(R,t.dataset.k,t.dataset.f),t.innerText.trim())}catch(x){}};
+  $('#tyGo').onclick=tyExport}
+function tyLoadXL(){return new Promise((ok,no)=>{if(window.ExcelJS)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';s.onload=()=>ok();s.onerror=()=>no(new Error('엑셀 도구를 못 불러왔어요 (인터넷 확인)'));document.head.appendChild(s)})}
+async function tyExport(){const b=$('#tyGo'),pg=$('#tyProg'),bar=pg.querySelector('i'),tx=pg.querySelector('span'),t0=performance.now();
+  const step=(w,s)=>{bar.style.setProperty('--w',w+'%');tx.textContent=s};b.disabled=true;pg.hidden=false;
+  try{step(10,'엑셀 엔진 준비 중…');await tyLoadXL();const m=TYUI.mon,store=($('#tyStore').value||'').trim();
+    const wb=new ExcelJS.Workbook();wb.creator='이촌봇';
+    const sheets=[['m',`${m}월 비교`],['y',`1~${m}월 누계 비교`]];
+    for(let si=0;si<sheets.length;si++){const [kind,nm]=sheets[si];step(25+si*35,`${si+1}/2 · ${nm} 취합 중…`);await new Promise(z=>setTimeout(z,220));tyXLSheet(wb,tyCalc(kind,m),nm,store)}
+    step(90,'파일 만드는 중…');const buf=await wb.xlsx.writeBuffer();const bl=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=tyFileName();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+    step(100,`✓ 2개 시트 한 번에 저장 완료 · ${((performance.now()-t0)/1000).toFixed(1)}s`)}
+  catch(e){step(0,'저장 실패: '+(e&&e.message||e))}finally{b.disabled=false}}
+function tyXLSheet(wb,R,name,store){const ws=wb.addWorksheet(name,{views:[{state:'frozen',xSplit:1,ySplit:4}]});
+  const thin={style:'thin',color:{argb:'FFBFC5CF'}},B={top:thin,bottom:thin,left:thin,right:thin};
+  const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
+  ws.columns=[{width:16},...Array(12).fill({width:10}),{width:30},{width:30}];
+  ws.mergeCells('A1:O1');const t=ws.getCell('A1');t.value=`${store?store+' ':''}유형별 실적 — ${R.title}`;t.font={bold:true,size:14};
+  const f=d=>`${d.slice(2,4)}.${d.slice(5,7)}.${d.slice(8)}`;
+  ws.mergeCells('A2:O2');ws.getCell('A2').value=`${R.p.lab} ${R.p.days}일 (${f(R.p.d0)}~${f(R.p.d1)}) / ${R.c.lab} ${R.c.days}일 (${f(R.c.d0)}~${f(R.c.d1)}) · 단위: 수량 개/일, 순매출 천원/일, 점유비·신장율 %`;ws.getCell('A2').font={size:10,color:{argb:'FF666666'}};
+  ws.mergeCells('A3:A4');ws.mergeCells('B3:E3');ws.mergeCells('F3:I3');ws.mergeCells('J3:M3');ws.mergeCells('N3:N4');ws.mergeCells('O3:O4');
+  ws.getCell('A3').value='구분';ws.getCell('B3').value=`${R.p.lab} 일평균`;ws.getCell('F3').value=`${R.c.lab} 일평균`;ws.getCell('J3').value='GAP';ws.getCell('N3').value='원인/문제점';ws.getCell('O3').value='대책';
+  const sub=['SKU','수량','순매출','점유비','SKU','수량','순매출','점유비','수량','매출','신장율','점유비'];sub.forEach((s,i)=>ws.getCell(4,2+i).value=s);
+  for(const r of [3,4])for(let c=1;c<=15;c++){const x=ws.getCell(r,c);x.font={bold:true,color:{argb:'FFFFFFFF'}};x.fill=fill(c>=6&&c<=9?'FF2F4A7A':'FF1F2A44');x.alignment={horizontal:'center',vertical:'middle',wrapText:true};x.border=B}
+  let rn=5;for(const r of R.rows){const row=ws.getRow(rn);const g=r.g;
+    const v=[(r.cls==='c'?'   ':'')+r.lab,r.p.sku,Math.round(r.p.q),Math.round(r.p.amt),Math.round(r.p.sh*10)/10,r.c.sku,Math.round(r.c.q),Math.round(r.c.amt),Math.round(r.c.sh*10)/10,Math.round(g.q)||0,Math.round(g.amt)||0,g.gr==null?'-':Math.round(g.gr*10)/10,Math.round(g.sh*10)/10,tyNote(R,r.k,'why'),tyNote(R,r.k,'act')];
+    v.forEach((x,i)=>row.getCell(i+1).value=x);
+    for(let c=1;c<=15;c++){const x=row.getCell(c);x.border=B;x.alignment={horizontal:c===1||c>=14?'left':'right',vertical:'middle',wrapText:c>=14};
+      if(c===3||c===4||c===7||c===8)x.numFmt='#,##0';if(c===5||c===9)x.numFmt='0.0';if(c===10||c===11)x.numFmt='+#,##0;-#,##0;0';if(c===12||c===13)x.numFmt='+0.0;-0.0;0.0';
+      const bold=r.cls==='g'||r.cls==='t'||r.cls==='x';x.font={bold,color:{argb:c>=10&&c<=13&&typeof x.value==='number'&&x.value!==0?(x.value>0?'FFD32F2F':'FF1E63D6'):'FF222222'}};
+      if(r.cls==='g')x.fill=fill('FFEFF5E6');else if(r.cls==='t')x.fill=fill('FFDDE3EE');else if(c>=6&&c<=9)x.fill=fill('FFF3F7FD')}
+    rn++}
+  ws.getCell(rn+1,1).value='SKU = 기간 중 팔린 상품 수 (한 달에 1~3개만 찍힌 펀칭 실수 · 옵션 · 소모품 · 케이터링류 제외) · 일평균 = 기간 합계 ÷ 영업일 수 · 이촌봇에서 자동 취합';ws.getCell(rn+1,1).font={size:9,color:{argb:'FF888888'}}}
 /* 손익 탭: 6가지 핵심 (매출·로스·원가·인건비·소모품·점포이익) */
 function plSix(m0,m1){const p0=(+m0.slice(0,4)-1)+m0.slice(4),p1=(+m1.slice(0,4)-1)+m1.slice(4);const S=plVal(['순매출액'],m0,m1),PS=plVal(['순매출액'],p0,p1);const r1=v=>Math.round(v*10)/10,f1=v=>Number(v).toFixed(1);
   const last=d=>`${d}-${String(new Date(+d.slice(0,4),+d.slice(5),0).getDate()).padStart(2,'0')}`;const L=T.loss_query({group:'L',date_from:m0+'-01',date_to:last(m1)}).total;
@@ -3231,10 +3357,10 @@ function drawQuick(){const sel=!!QP,P=partOf(QP);
   seg($('#qPart'),PARTS.filter(x=>x[0]).map(x=>[x[0],x[1],ICON[PICON[x[0]]]]),QP,v=>{QP=QP===v?'':v;drawQuick()})}
 
 
-function showView(v){if(v!=='prog'){const mb=$('#mkBox');if(mb)mb.hidden=true}if(v==='closed'){{const c=$('#ctaProg');if(c&&c.classList){c.classList.remove('on');c.setAttribute('aria-expanded','false');const t=c.querySelector('.tgi');if(t)t.innerHTML='<b>열기</b>▼'}}for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-pressed','false');for(const x of document.querySelectorAll('.view'))x.hidden=true;return}if(!['prog','bot','share','prod','sales','loss','pl','sheet','cost','labor','supply','profit','sku'].includes(v))v='prog';
+function showView(v){if(v!=='prog'){const mb=$('#mkBox');if(mb)mb.hidden=true}if(v==='closed'){{const c=$('#ctaProg');if(c&&c.classList){c.classList.remove('on');c.setAttribute('aria-expanded','false');const t=c.querySelector('.tgi');if(t)t.innerHTML='<b>열기</b>▼'}}for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-pressed','false');for(const x of document.querySelectorAll('.view'))x.hidden=true;return}if(!['prog','bot','share','typ','prod','sales','loss','pl','sheet','cost','labor','supply','profit','sku'].includes(v))v='prog';
   for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-pressed',b.dataset.v===v);{const c=$('#ctaProg');if(c&&c.classList){c.classList.toggle('on',v==='prog');c.setAttribute('aria-expanded',v==='prog');const t=c.querySelector('.tgi');if(t)t.innerHTML=v==='prog'?'<b>닫기</b>▲':'<b>열기</b>▼'}}
   for(const x of document.querySelectorAll('.view'))x.hidden=x.id!=='v-'+v;
-  if(D){if(v==='prog'){if(window.__kpiSet)window.__kpiSet(false);{const mb=$('#mkBox');if(mb){mb.innerHTML=monthKpis();mb.hidden=false}}$('#progBox').innerHTML=progReport();try{decorate()}catch(e){}}if(v==='sales')renderSales();if(v==='loss')renderLoss();if(v==='pl')renderPL();if(KX[v])renderKX(v);if(v==='sku')renderSku();if(v==='sheet')renderPLSheet();if(v==='share')renderShare();if(v==='prod')renderProd()}}
+  if(D){if(v==='prog'){if(window.__kpiSet)window.__kpiSet(false);{const mb=$('#mkBox');if(mb){mb.innerHTML=monthKpis();mb.hidden=false}}$('#progBox').innerHTML=progReport();try{decorate()}catch(e){}}if(v==='sales')renderSales();if(v==='loss')renderLoss();if(v==='pl')renderPL();if(KX[v])renderKX(v);if(v==='sku')renderSku();if(v==='sheet')renderPLSheet();if(v==='share')renderShare();if(v==='typ')renderTyp();if(v==='prod')renderProd()}}
 /* ---------- 생산 조정(늘릴/줄일) 엔진 ---------- */
 const LEFT=['폐기·기부'];
 /* 주문 후 만드는 상품(미리 만들지 않음) → 생산 조정 대상에서 제외 */
