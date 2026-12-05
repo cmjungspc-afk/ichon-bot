@@ -3459,40 +3459,48 @@ function adjWorkbook(D){const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('증�
   line('※ 최근 4주 평균으로 계산한 추천이에요. 한 번에 다 바꾸기보다 1~2주 보면서 조정해 주세요.',{size:9,color:'FF555555'});
   ws.views=[{showGridLines:false}];return wb}
 /* 증감산표를 이미지(PNG)로 — 엑셀과 같은 표를 캔버스에 그림 (카톡 공유용, 흰 바탕) */
-function adjCanvas(D){const CW=[40,58,270,60,60,66,60,60,66,66,66,150],PAD=24,W=CW.reduce((a,b)=>a+b,0)+PAD*2,RH=32,HH=26,FF='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-  const X=[PAD];CW.forEach((w,i)=>X.push(X[i]+w));
-  const blkH=n=>36+HH*2+(n?n*RH:RH)+18,H=PAD+40+22+20+14+blkH(D.dn.length)+blkH(D.up.length)+26+PAD;
-  const sc=Math.max(1,Math.min(2,Math.sqrt(13e6/(W*H)))),cv=document.createElement('canvas');cv.width=Math.round(W*sc);cv.height=Math.round(H*sc);
+/* 한 장이 너무 길면 카톡에서 줄여 보내 글씨가 깨지므로, 20줄 안팎으로 여러 장에 나눠 큰 굵은 글씨·3배 해상도로 그림 */
+function adjPages(D,MAXR=24){const pages=[];let cur=[],left=MAXR;const np=()=>{if(cur.length)pages.push(cur);cur=[];left=MAXR};
+  for(const [title,rows,s,sum] of [['감산해야 할 것',D.dn,-1,D.sum.dn],['증산해야 할 것',D.up,1,D.sum.up]]){let i=0,first=true;
+    if(!rows.length){if(left<5)np();cur.push({title,s,sum,total:0,rows:[],cont:false});left-=4;continue}
+    while(i<rows.length){if(left<3+Math.min(4,rows.length-i))np();const n=Math.min(rows.length-i,left-3);cur.push({title,s,sum,total:rows.length,rows:rows.slice(i,i+n),cont:!first});i+=n;left-=3+n;first=false}}
+  np();return pages}
+function adjCanvas(D,blocks,pi,pn){const all=D.part==='전체 매장',K=all?[0,1,2,3,4,5,6,7,8,9,10,11]:[0,2,3,4,5,6,7,8,9,10,11],WD=all?{0:40,1:62,2:286,9:66,10:66,11:130}:{0:44,2:330,9:70,10:70,11:124},cw=k=>WD[k]??(all?72:74);
+  const CW=K.map(cw),PAD=24,W=CW.reduce((a,b)=>a+b,0)+PAD*2,RH=46,HH=32,FF='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  const X=[PAD];CW.forEach((w,i)=>X.push(X[i]+w));const ci=k=>K.indexOf(k);
+  const blkH=n=>42+HH*2+(n?n*RH:RH)+20,last=pi===pn-1,H=PAD+46+26+24+14+blocks.reduce((t,b)=>t+blkH(b.rows.length),0)+(last?30:0)+PAD;
+  const sc=3,cv=document.createElement('canvas');cv.width=Math.round(W*sc);cv.height=Math.round(H*sc);
   const g=cv.getContext('2d');g.scale(sc,sc);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textBaseline='middle';
-  const font=(px,b)=>{g.font=`${b?700:400} ${px}px ${FF}`};
-  const txt=(t,x,y,w,o={})=>{t=String(t);let px=o.px||13;font(px,o.b);while(px>10&&g.measureText(t).width>w-10){px-=.5;font(px,o.b)}if(g.measureText(t).width>w-10){while(t.length>1&&g.measureText(t+'…').width>w-10)t=t.slice(0,-1);t+='…'}
-    g.fillStyle=o.c||'#111';g.textAlign=o.al||'center';g.fillText(t,o.al==='left'?x+6:x+w/2,y)};
-  const box=(x,y,w,h,bg)=>{if(bg){g.fillStyle=bg;g.fillRect(x,y,w,h)}g.strokeStyle='#9aa3ad';g.lineWidth=1;g.strokeRect(x+.5,y+.5,w,h)};
+  const font=(px,wt)=>{g.font=`${wt||700} ${px}px ${FF}`};
+  const txt=(t,x,y,w,o={})=>{t=String(t);let px=o.px||18;font(px,o.wt);while(px>13&&g.measureText(t).width>w-12){px-=.5;font(px,o.wt)}if(g.measureText(t).width>w-12){while(t.length>1&&g.measureText(t+'…').width>w-12)t=t.slice(0,-1);t+='…'}
+    g.fillStyle=o.c||'#000';g.textAlign=o.al||'center';g.fillText(t,o.al==='left'?x+8:x+w/2,y)};
+  const box=(x,y,w,h,bg)=>{if(bg){g.fillStyle=bg;g.fillRect(x,y,w,h)}g.strokeStyle='#6b7280';g.lineWidth=1.2;g.strokeRect(x+.5,y+.5,w,h)};
   let y=PAD;const t=new Date();
-  txt(`PC이촌점 ${D.part} 증감산표 (평일 / 주말)`,PAD,y+20,W-PAD*2,{px:23,b:1});y+=40;
-  txt(`기준: 최근 4주 ${D.range} 하루 평균 · 평일 = 월~금, 주말 = 토·일 · 뽑은 날 ${t.getMonth()+1}/${t.getDate()}`,PAD,y+11,W-PAD*2,{px:13});y+=22;
-  txt(`현재 = 지금 하루에 만드는 수량(판매 + 남은 것) · 감산 = 하루 남는 만큼 · 증산 = 하루 판매의 20% · "–" = 그 요일대는 그대로`,PAD,y+10,W-PAD*2,{px:12,c:'#555'});y+=20+14;
-  const block=(title,rows,s,sum)=>{const col=s<0?'#1d4ed8':'#dc2626',bg=s<0?'#dbeafe':'#fee2e2',sg=s<0?'−':'+';
-    g.fillStyle=bg;g.fillRect(PAD,y,W-PAD*2,30);txt(`${title}  —  ${rows.length}개 품목 · 평일 하루 ${sg}${sum.wk}개 · 주말 하루 ${sg}${sum.we}개`,PAD+4,y+15,W-PAD*2,{px:15,b:1,c:col,al:'left'});y+=36;
-    const hb='#374151',hc={px:12.5,b:1,c:'#fff'};
-    [[0,'No'],[1,'파트'],[2,'상품'],[11,'비고']].forEach(([i,l])=>{box(X[i],y,CW[i],HH*2,hb);txt(l,X[i],y+HH,CW[i],hc)});
-    [[3,'평일 (월~금)',3],[6,'주말 (토·일)',3],[9,s<0?'남은 비율 (%)':'하루 판매 (개)',2]].forEach(([i,l,n])=>{const w=X[i+n]-X[i];box(X[i],y,w,HH,hb);txt(l,X[i],y+HH/2,w,hc)});
-    ['현재','조정','조정 후','현재','조정','조정 후','평일','주말'].forEach((l,k)=>{const i=3+k;box(X[i],y+HH,CW[i],HH,hb);txt(l,X[i],y+HH*1.5,CW[i],hc)});y+=HH*2;
-    if(!rows.length){box(PAD,y,W-PAD*2,RH);txt(s<0?'줄일 상품이 없어요.':'늘릴 상품이 없어요.',PAD,y+RH/2,W-PAD*2,{px:13,c:'#555'});y+=RH+18;return}
-    rows.forEach((v,ri)=>{const zb=ri%2?'#f6f7f9':null;v.forEach((x,i)=>{const adj=i===4||i===7,num=typeof x==='number';
+  txt(`PC이촌점 ${D.part} 증감산표 (평일 / 주말)${pn>1?`  ${pi+1}/${pn}`:''}`,PAD,y+23,W-PAD*2,{px:28});y+=46;
+  txt(`기준: 최근 4주 ${D.range} 하루 평균 · 평일 = 월~금, 주말 = 토·일 · 뽑은 날 ${t.getMonth()+1}/${t.getDate()}`,PAD,y+13,W-PAD*2,{px:16,c:'#111'});y+=26;
+  txt(`현재 = 지금 하루 생산(판매 + 남은 것) · 감산 = 하루 남는 만큼 · 증산 = 하루 판매의 20% · "–" = 그대로`,PAD,y+12,W-PAD*2,{px:15,wt:500,c:'#333'});y+=24+14;
+  for(const B of blocks){const s=B.s,rows=B.rows,col=s<0?'#1741c4':'#c81e1e',bg=s<0?'#cfe0ff':'#ffd6d6',sg=s<0?'−':'+';
+    g.fillStyle=bg;g.fillRect(PAD,y,W-PAD*2,36);txt(`${B.title}${B.cont?' (이어서)':''}  —  ${B.total}개 품목 · 평일 하루 ${sg}${B.sum.wk}개 · 주말 하루 ${sg}${B.sum.we}개`,PAD+4,y+18,W-PAD*2,{px:19,c:col,al:'left'});y+=42;
+    const hb='#1f2937',hc={px:16,c:'#fff'};
+    [[0,'No'],[1,'파트'],[2,'상품'],[11,'비고']].forEach(([k,l])=>{const i=ci(k);if(i<0)return;box(X[i],y,CW[i],HH*2,hb);txt(l,X[i],y+HH,CW[i],hc)});
+    [[3,'평일 (월~금)',3],[6,'주말 (토·일)',3],[9,s<0?'남은 비율(%)':'하루 판매(개)',2]].forEach(([k,l,n])=>{const i=ci(k),w=X[i+n]-X[i];box(X[i],y,w,HH,hb);txt(l,X[i],y+HH/2,w,hc)});
+    ['현재','조정','조정 후','현재','조정','조정 후','평일','주말'].forEach((l,q)=>{const i=ci(3+q);box(X[i],y+HH,CW[i],HH,hb);txt(l,X[i],y+HH*1.5,CW[i],hc)});y+=HH*2;
+    if(!rows.length){box(PAD,y,W-PAD*2,RH);txt(s<0?'줄일 상품이 없어요.':'늘릴 상품이 없어요.',PAD,y+RH/2,W-PAD*2,{px:17,c:'#333'});y+=RH+20;continue}
+    rows.forEach((v,ri)=>{const zb=ri%2?'#eef0f3':null;K.forEach((k,i)=>{const x=v[k],adj=k===4||k===7,num=typeof x==='number';
         box(X[i],y,CW[i],RH,adj&&num?bg:zb);
-        let tx=x,o={px:13};if(adj){if(num){tx=(x>0?'+':'−')+Math.abs(x);o={px:16,b:1,c:col}}else o={px:13,c:'#9ca3af'}}
-        else if(i===5||i===8)o={px:15,b:num};else if(i===9||i===10){if(num)tx=x.toFixed(1)}else if(i===2)o={px:14,al:'left',b:0};else if(i===11)o={px:12,al:'left',c:'#444'};else if(i===0)o={px:12,c:'#666'};
-        txt(tx,X[i],y+RH/2+.5,CW[i],o)});y+=RH});
-    y+=18};
-  block('감산해야 할 것',D.dn,-1,D.sum.dn);block('증산해야 할 것',D.up,1,D.sum.up);
-  txt('※ 최근 4주 평균으로 계산한 추천이에요. 한 번에 다 바꾸기보다 1~2주 보면서 조정해 주세요.',PAD,y+10,W-PAD*2,{px:12,c:'#555',al:'left'});
+        let tx=x,o={px:19};if(adj){if(num){tx=(x>0?'+':'−')+Math.abs(x);o={px:24,c:col}}else o={px:18,c:'#6b7280'}}
+        else if(k===5||k===8)o={px:22};else if(k===3||k===6)o={px:20};else if(k===9||k===10){o={px:17};if(num)tx=x.toFixed(1)}else if(k===2)o={px:20,al:'left'};else if(k===11)o={px:14,al:'left',c:'#222'};else if(k===0)o={px:15,wt:500,c:'#444'};else if(k===1)o={px:15,wt:500};
+        txt(tx,X[i],y+RH/2+1,CW[i],o)});y+=RH});
+    y+=20}
+  if(last)txt('※ 최근 4주 평균으로 계산한 추천이에요. 한 번에 다 바꾸기보다 1~2주 보면서 조정해 주세요.',PAD,y+12,W-PAD*2,{px:15,wt:500,c:'#333',al:'left'});
   return cv}
 async function adjExport(Ls,pl,btn,kind){const lab=btn&&btn.querySelector('span'),o=lab?lab.textContent:'';const say=t=>{if(lab)lab.textContent=t};
   const save=(bl,name)=>{const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
   try{if(btn)btn.disabled=true;say('만드는 중…');const D=adjSheetData(Ls,pl);if(!D.dn.length&&!D.up.length){say('조정할 상품 없음');return}
     if(kind==='img'){try{if(document.fonts&&document.fonts.load)await Promise.race([Promise.all([document.fonts.load('700 14px "Noto Sans KR"'),document.fonts.load('400 14px "Noto Sans KR"')]),new Promise(z=>setTimeout(z,2500))])}catch(e){}
-      const cv=adjCanvas(D),bl=await new Promise(ok=>cv.toBlob(ok,'image/png'));if(!bl)throw new Error('img');save(bl,adjFileName(D).replace(/\.xlsx$/,'.png'))}
+      const P=adjPages(D),base=adjFileName(D).replace(/\.xlsx$/,'');
+      for(let i=0;i<P.length;i++){if(P.length>1)say(`${i+1}/${P.length}장 만드는 중…`);const cv=adjCanvas(D,P[i],i,P.length),bl=await new Promise(ok=>cv.toBlob(ok,'image/png'));if(!bl)throw new Error('img');save(bl,base+(P.length>1?`_${i+1}`:'')+'.png');if(i<P.length-1)await new Promise(z=>setTimeout(z,800))}
+      say(P.length>1?`✓ 이미지 ${P.length}장 저장했어요`:'✓ 저장했어요');return}
     else{await tyLoadXL();const buf=await adjWorkbook(D).xlsx.writeBuffer();save(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),adjFileName(D))}
     say('✓ 저장했어요')}
   catch(e){say('저장 실패 · 다시 눌러 주세요')}finally{if(btn)btn.disabled=false;setTimeout(()=>{if(lab)lab.textContent=o},2600)}}
