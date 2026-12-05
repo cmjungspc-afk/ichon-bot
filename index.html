@@ -2279,6 +2279,77 @@ html:not(.dark):not(.tdark) #rptx .rsum .g{color:#15803d}html:not(.dark):not(.td
 #rptx .rnote{font-size:11.5px;color:var(--sub);margin:8px 2px 0}
 #rptx .lgw{background:transparent!important;border:0!important;padding:0!important;margin:0 0 10px!important}
 @media print{body>*:not(#rptx){display:none!important}html.rpton,html.rpton body{overflow:visible!important}#rptx{position:static;background:none;display:block}#rptx .rwrap{--bg:#fff;--cd:#fff;--ln:#d5d9e0;--ink:#111;--sub:#555;--acc:#3f8f10;--cool:#1d6fd6;height:auto;max-height:none;width:100%}#rptx .rtop{display:none}#rptx .rbody{overflow:visible}#rptx section{break-inside:avoid}}
+</style><style id="dn2css">
+/* 도넛 새 디자인 */
+.dn2 .dntrk{stroke:color-mix(in srgb,currentColor 8%,transparent)}
+.dn2 .dnc1{font-size:11.5px!important;letter-spacing:.08em;opacity:.7;font-family:inherit!important}
+.dn2 .dnc2{font-weight:800!important;letter-spacing:-.02em;font-family:inherit!important}
+html body .dnwrap.dnw2{border:0!important;background:transparent!important;padding:4px 0 0!important;display:block!important}
+.dnw2 .dnpair{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:0 0 14px}
+.dnw2 .dnlg{display:block!important;font-size:14px}
+.dnw2 .dnlg li{display:grid;grid-template-columns:10px 1fr auto 62px;gap:10px;align-items:center;padding:7px 2px;border-top:1px solid color-mix(in srgb,currentColor 9%,transparent)}
+.dnw2 .dnlg li:first-child{border-top:0}
+.dnw2 .dnlg i{width:10px;height:10px;border-radius:50%}
+.dnw2 .dnlg span{display:block;min-width:0}
+.dnw2 .dnlg span u{display:block;height:3px;border-radius:3px;margin-top:5px;width:var(--w);background:var(--c);opacity:.85;text-decoration:none}
+.dnw2 .dnlg b{font-size:15px}.dnw2 .dnlg em{font-size:12px;font-weight:700;text-align:right}
+/* 보고서 그래프 */
+#rptx .rduo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
+#rptx .rduo .dn{margin:0;flex:none;color:var(--ink)}#rptx .dn2 .dnc1{fill:var(--sub)!important}#rptx .dn2 .dnc2{fill:var(--ink)!important}
+#rptx .rlg{list-style:none;margin:0;padding:0;flex:1 1 150px;min-width:150px}
+#rptx .rlg li{display:grid;grid-template-columns:9px 1fr auto;gap:2px 8px;align-items:center;padding:5px 0;font-size:13px}
+#rptx .rlg i{width:9px;height:9px;border-radius:50%}#rptx .rlg b{font-variant-numeric:tabular-nums;color:var(--ink)!important}
+#rptx .rlg em{grid-column:2/4;font-style:normal;font-size:11px;color:var(--sub);margin-top:-3px}
+#rptx .rsub{margin:14px 0 4px;font-size:12.5px;font-weight:700;color:var(--sub)!important;-webkit-text-fill-color:var(--sub)!important}
+#rptx .rarw{display:block;width:100%;height:auto;max-width:560px;margin:0 auto}
+#rptx .ran{font-size:11.5px;font-weight:700;fill:var(--ink)}#rptx .rav{font-size:11px;fill:var(--ink);font-variant-numeric:tabular-nums}#rptx .rap{fill:var(--sub)}
+#rptx .rat{stroke:var(--ln);stroke-width:1;stroke-dasharray:2 4}#rptx .raz{stroke:var(--sub);stroke-width:1;opacity:.6}
+#rptx .rad{fill:var(--cd);stroke-width:2.5}
+#rptx .rlin{display:block;width:100%;height:auto;max-width:640px;margin:0 auto;overflow:visible}
+#rptx .rlc{fill:none;stroke:var(--acc);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#rptx .rlp{fill:none;stroke:var(--sub);stroke-width:1.3;stroke-dasharray:3 3;opacity:.7}
+#rptx .rlw{fill:var(--acc)}#rptx .rlm{fill:var(--cd);stroke:var(--acc);stroke-width:2.5}
+#rptx .rlx{font-size:9px;fill:var(--sub)}#rptx .rlt{font-size:9.5px;font-weight:700;fill:var(--ink)}
+#rptx .rleg i.p{background:none;border-top:2px dashed var(--sub);height:0;width:12px;border-radius:0;vertical-align:3px}
+#rptx .rtop5{list-style:none;margin:0;padding:0}#rptx .rtop5 li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--ln);font-size:13px}
+#rptx .rtop5 li:first-child{border-top:0}#rptx .rtop5 i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:color-mix(in srgb,#ef4444 18%,transparent);color:#ef6b5e}
+#rptx .rtop5 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rptx .rtop5 b{font-variant-numeric:tabular-nums;color:var(--ink)!important}
+</style><style id="rpt3css">
+/* 보고서: 숫자 카드 작게 */
+#rptx .rtop{flex-wrap:nowrap!important;gap:6px!important;padding:8px 10px!important}
+#rptx .rtop>b{font-size:14px!important;white-space:nowrap}
+#rptx .rtop .seg{display:flex;gap:4px;flex-wrap:nowrap}
+#rptx .rtop .seg button{font-size:12.5px!important;padding:6px 9px!important;min-height:0!important;white-space:nowrap}
+#rptx .rtop button.rclose,#rptx .rtop button.rprint{font-size:12px!important;padding:6px 8px!important;white-space:nowrap}
+@media(max-width:480px){#rptx .rtop button.rprint{display:none}}
+#rptx .rhd h2{font-size:19px!important}#rptx .rsum span{font-size:12px!important;padding:6px 9px!important}
+#rptx .rkg{grid-template-columns:repeat(3,1fr)!important;gap:6px!important}
+#rptx .rk{padding:7px 8px!important;border-radius:9px!important}
+#rptx .rk em{font-size:10.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rptx .rk b{font-size:16px!important;margin:1px 0!important;font-family:inherit!important;white-space:nowrap}
+#rptx .rk span{font-size:10px!important;white-space:nowrap}
+#rptx .rk small{font-size:9.5px!important;white-space:nowrap}
+#rptx .rk.big{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:4px 10px}
+#rptx .rk.big em{grid-column:1}#rptx .rk.big b{grid-column:2;font-size:18px!important}#rptx .rk.big span{grid-column:3}#rptx .rk.big small{grid-column:1/-1}
+#rptx section{padding:11px!important;margin-bottom:10px!important}
+#rptx h3{font-size:14px!important}
+/* 중분류 미니 도넛 */
+#rptx .rminis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+@media(max-width:400px){#rptx .rminis{grid-template-columns:1fr 1fr}}
+#rptx .rmini{border:1px solid var(--ln);border-radius:11px;padding:8px;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;min-width:0}
+#rptx .rmini>b{grid-column:1/-1;font-size:12.5px;color:var(--ink)!important}
+#rptx .rmini .dn{margin:0;color:var(--ink)}#rptx .rmini .dn svg{width:68px;height:68px}
+#rptx .rmini .dnc2{font-size:13px!important}
+#rptx .rmini ul{list-style:none;margin:0;padding:0;min-width:0}
+#rptx .rmini li{display:grid;grid-template-columns:7px 1fr auto;gap:4px;align-items:center;font-size:10.5px;line-height:1.5}
+#rptx .rmini li i{width:7px;height:7px;border-radius:50%}#rptx .rmini li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rptx .rmini li em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+#rptx .rduo .dn svg{width:140px;height:140px}
+
+@media(max-width:480px){#rptx .rminis{grid-template-columns:1fr!important}}
+#rptx .rmini ul{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#rptx .rmini li{font-size:11.5px!important}
+#rptx .rmini .dnc2{font-size:12.5px!important}
+.dnw2 .dnpair{flex-wrap:nowrap!important;gap:10px!important}.dnw2 .dn{flex:0 1 158px;min-width:0}.dnw2 .dn svg{width:100%!important;max-width:100%!important;height:auto!important;display:block;overflow:visible}.dnw2 .dnpair{padding:0 4px}
 </style></head>
 <body>
 <!--boot--><div id="bootx" aria-hidden="true"><style>
@@ -3331,25 +3402,22 @@ function renderProd(){if(!DS||!LS)return;
   $('#prodList').innerHTML=adjHtml(Ls)+`<div class="tw"><table class="pdtb"><thead><tr><th>상품</th><th class="n">하루 생산</th><th class="n">하루 판매</th><th class="n">로스율</th></tr></thead><tbody>${rows}${goneRows?`<tr class="gsep"><td colspan="4">✂️ 이미 컷오프된 상품 (최근 1주 넘게 판매 없음)</td></tr>`+goneRows:''}</tbody></table></div>`+
     relaunchHtml(Ls)+'<p class="s" style="margin-top:8px">하루 생산 = (판매+폐기·기부)÷판매나 로스가 있던 날 · 로스율 = 폐기·기부÷생산(간식·기타 제외) · 신규 = 판매 시작 2주 이내 · 컷오프 추천/감산 추천 = 추천 상위 10개 · 빨간 줄 = 이미 컷오프(날짜부터 판매 없음) · 증산 추천 = 기타까지 합쳐도 거의 안 남는데 잘 팔리는 상품(상위 10개) · 48시간 품목(제빵: 호두호밀·저지방·브리오쉬·밤식빵 / 제과: 구겔호프·초코퍼지·컵케이크·두바이타르트·두쫀볼·마들렌·스콘·파운드조각 / 냉장제과: 티라미수·고구마스퀘어·초코파이·푸딩·클라우드·바스크)은 이틀 동안 파니까, 남은 비율 30% 이상이거나 거의 품절(1% 이하)일 때만 추천에 넣어요</p>'}
 /* ---------- 원형(도넛) 그래프 ---------- */
-const DPAL=THEME==='cute'?['#e0664f','#6f9650','#2b6cb0','#e09a2f','#d26a8a','#8a6ad0','#3aa98a','#b5542f','#5b8fd0','#a0a04a','#8a7a66','#c0c0c0']:THEME==='report'?['#2b2b2b','#8c1c13','#7a7a7a','#c9a36b','#3d5a80','#b8b2a7','#5f7f5a','#d8d2c6','#4a4a4a','#a7a29a','#666','#999']:['#c8ff2e','#2fd2ff','#ff7a45','#b48cff','#ffd23f','#3cf0a8','#ff5c93','#7d93ff','#9fb0c0','#d9d4c7','#6b7680','#48525c'];
+const DPAL=THEME==='cute'?['#e0664f','#6f9650','#2b6cb0','#e09a2f','#d26a8a','#8a6ad0','#3aa98a','#b5542f','#5b8fd0','#a0a04a','#8a7a66','#c0c0c0']:THEME==='report'?['#2b2b2b','#8c1c13','#7a7a7a','#c9a36b','#3d5a80','#b8b2a7','#5f7f5a','#d8d2c6','#4a4a4a','#a7a29a','#666','#999']:['#b6f03c','#4cc9f0','#8b9bff','#c39bff','#f58bb5','#ffb067','#4ad7a8','#8fa3b8','#64748b','#cbd5e1','#56627a','#3d4658'];
 function donut(items,{size=210,title='',center=''}={}){const tot=items.reduce((a,x)=>a+Math.max(0,x.v),0);if(!tot)return '';
-  const R=size/2,r=R*.46,cx=R,cy=R;let a0=-Math.PI/2,paths='',labs='';
-  items.forEach((x,i)=>{const f=Math.max(0,x.v)/tot;if(f<=0)return;const a1=a0+f*Math.PI*2,lg=f>.5?1:0,c=x.c||DPAL[i%DPAL.length];
-    if(f>=.9999){paths+=`<circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="${c}" stroke-width="${R-r}"/>`}else{
-    const p=(a,rr)=>`${(cx+rr*Math.cos(a)).toFixed(2)} ${(cy+rr*Math.sin(a)).toFixed(2)}`;
-    paths+=`<path d="M${p(a0,R)} A${R} ${R} 0 ${lg} 1 ${p(a1,R)} L${p(a1,r)} A${r} ${r} 0 ${lg} 0 ${p(a0,r)}Z" fill="${c}" stroke="#fffaf1" stroke-width="1.5"><title>${esc(x.k)} ${(f*100).toFixed(1)}%</title></path>`}
-    if(f>=.06){const am=a0+f*Math.PI,rm=(R+r)/2,lx=cx+rm*Math.cos(am),ly=cy+rm*Math.sin(am);const nm=String(x.k).replace(/^\d{2}[^)]{0,3}\)/,'');const L1=nm.slice(0,5),L2=nm.length>5?nm.slice(5,10)+(nm.length>10?'…':''):'';const lines=[L1,...(L2&&f>=.1?[L2]:[]),(f*100).toFixed(1)+'%'];const y0=ly-(lines.length-1)*6;
-      labs+=`<text x="${lx.toFixed(1)}" text-anchor="middle" class="dnl">${lines.map((t,k)=>`<tspan x="${lx.toFixed(1)}" y="${(y0+k*12+4).toFixed(1)}"${k===lines.length-1?' class="dnp"':''}>${esc(t)}</tspan>`).join('')}</text>`}
-    a0=a1});
+  /* 얇은 링 + 조각 사이 틈 + 둥근 끝. 글씨는 링 위에 올리지 않고 범례에서 보여줌 */
+  const R=size/2,sw=size*.105,rr=R-sw/2-2,cx=R,cy=R,C=2*Math.PI*rr,n=items.filter(x=>x.v>0).length,gap=n>1?Math.min(3.2,C*.012):0;let off=0,arcs='';
+  items.forEach((x,i)=>{const f=Math.max(0,x.v)/tot;if(f<=0)return;const c=x.c||DPAL[i%DPAL.length],len=Math.max(.5,f*C-gap);
+    arcs+=`<circle cx="${cx}" cy="${cy}" r="${rr.toFixed(2)}" fill="none" stroke="${c}" stroke-width="${sw.toFixed(1)}" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off-gap/2).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"><title>${esc(x.k)} ${(f*100).toFixed(1)}%</title></circle>`;off+=f*C});
   const mid='dnm'+(window.__dnI=(window.__dnI||0)+1);
-  return `<figure class="dn"><svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${esc(title)}"><defs><mask id="${mid}"><circle class="dnsw" cx="${cx}" cy="${cy}" r="${(R/2+r/2+1).toFixed(1)}" fill="none" stroke="#fff" stroke-width="${(R-r+4).toFixed(1)}" pathLength="100" transform="rotate(-90 ${cx} ${cy})"/></mask></defs><g mask="url(#${mid})">${paths}</g><g class="dnlabs">${labs}</g><text x="${cx}" y="${cy-4}" text-anchor="middle" class="dnc1">${esc(title)}</text><text x="${cx}" y="${cy+14}" text-anchor="middle" class="dnc2">${esc(center)}</text></svg></figure>`}
+  return `<figure class="dn dn2"><svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${esc(title)}"><defs><mask id="${mid}"><circle class="dnsw" cx="${cx}" cy="${cy}" r="${rr.toFixed(1)}" fill="none" stroke="#fff" stroke-width="${(sw+6).toFixed(1)}" pathLength="100" transform="rotate(-90 ${cx} ${cy})"/></mask></defs><circle cx="${cx}" cy="${cy}" r="${rr.toFixed(2)}" fill="none" class="dntrk" stroke-width="${sw.toFixed(1)}"/><g mask="url(#${mid})">${arcs}</g><text x="${cx}" y="${cy-size*.045}" text-anchor="middle" class="dnc1">${esc(title)}</text><text x="${cx}" y="${cy+size*.085}" text-anchor="middle" class="dnc2" style="font-size:${Math.round(size*.105)}px">${esc(center)}</text></svg></figure>`}
 function donutPair(rows,lab){/* rows: [{key,amt,prev_amt}] → 올해·전년 도넛 + 범례 */
   const top=[...rows].filter(x=>x.amt>0||x.prev_amt>0).sort((a,b)=>b.amt-a.amt);const main=top.slice(0,7),rest=top.slice(7);
   const L=[...main];if(rest.length)L.push({key:'그 외 '+rest.length+'개',amt:rest.reduce((a,x)=>a+x.amt,0),prev_amt:rest.reduce((a,x)=>a+(x.prev_amt||0),0)});
   const t=L.reduce((a,x)=>a+x.amt,0),pt=L.reduce((a,x)=>a+(x.prev_amt||0),0);
-  const cur=donut(L.map((x,i)=>({k:x.key,v:x.amt,c:DPAL[i]})),{title:'올해',center:won(t)}),prv=pt?donut(L.map((x,i)=>({k:x.key,v:x.prev_amt||0,c:DPAL[i]})),{title:'전년',center:won(pt)}):'';
-  const lg=L.map((x,i)=>{const c=t?x.amt/t*100:0,p=pt?(x.prev_amt||0)/pt*100:0,d=Math.round((c-p)*10)/10;return `<li><i style="background:${DPAL[i]}"></i><span>${esc(x.key)}</span><b>${c.toFixed(1)}%</b>${pt?`<em class="${Math.abs(d)<0.05?'':d>0?'up':'dn'}">${d>0?'+':''}${d.toFixed(1)}%p</em>`:''}</li>`}).join('');
-  return `<div class="dnwrap"><div class="dnpair">${cur}${prv}</div><ul class="dnlg">${lg}</ul></div>`}
+  const cur=donut(L.map((x,i)=>({k:x.key,v:x.amt,c:DPAL[i]})),{size:pt?158:200,title:'올해',center:won(t)}),prv=pt?donut(L.map((x,i)=>({k:x.key,v:x.prev_amt||0,c:DPAL[i]})),{size:158,title:'전년',center:won(pt)}):'';
+  const mxs=Math.max(...L.map(x=>t?x.amt/t*100:0),1);
+  const lg=L.map((x,i)=>{const c=t?x.amt/t*100:0,p=pt?(x.prev_amt||0)/pt*100:0,d=Math.round((c-p)*10)/10;return `<li><i style="background:${DPAL[i]}"></i><span>${esc(x.key)}<u style="--w:${(c/mxs*100).toFixed(1)}%;--c:${DPAL[i]}"></u></span><b>${c.toFixed(1)}%</b>${pt?`<em class="${Math.abs(d)<0.05?'':d>0?'up':'dn'}">${Math.abs(d)<0.05?'–':(d>0?'▲':'▼')+Math.abs(d).toFixed(1)+'%p'}</em>`:''}</li>`}).join('');
+  return `<div class="dnwrap dnw2"><div class="dnpair">${cur}${prv}</div><ul class="dnlg">${lg}</ul></div>`}
 /* ---------- 월별 매출 꺾은선 (올해 vs 전년, 화살표=전년 대비) ---------- */
 function salesLine(xf,sel,pname){const R=T.sales_daily({group:'month',date_from:'2026-01-01',date_to:S_END,filter:xf,limit:99}).items.filter(x=>x.key>='2026-01').sort((a,b)=>a.key.localeCompare(b.key));if(!R.length)return '';
   const W=640,H=230,pl=44,pr=14,pt=34,pb=30,mx=Math.max(...R.map(x=>Math.max(x.amt,x.prev_amt||0)))*1.08,mn=Math.min(...R.map(x=>Math.min(x.amt,x.prev_amt||x.amt)))*.85;
@@ -3487,17 +3555,17 @@ function rptBuild(per){const last=+S_END.slice(5,7),ytd=per==='ytd',m=ytd?last:+
   const PLok=PL&&PL.months.includes(mm),q=PLok?T.pl_query({month_from:ytd?'2026-01':mm,month_to:mm,items:['순매출액','제상품원가','제조기사','인건비','제조지원','소모품비','점포이익']}).items:[],pi=k=>q.find(x=>x.name===k);
   /* KPI */
   const K=[];K.push({t:'매출',v:won(tot.amt),d:`전년 ${sg(tot.yoy)}%`,g:tot.diff>=0,s:dWon(tot.diff)});
-  if(lossT)K.push({t:'로스율',v:(lossT.loss_rate_vs_sales??0).toFixed(1)+'%',d:lossT.prev_loss_rate_vs_sales!=null?`전년 ${sg(lossT.loss_rate_vs_sales-lossT.prev_loss_rate_vs_sales)}%p`:'',g:lossT.prev_loss_rate_vs_sales==null?null:lossT.loss_rate_vs_sales<=lossT.prev_loss_rate_vs_sales,s:won(lossT.loss_amt)});
-  const rat=(k,t,lower=true)=>{const x=pi(k);if(!x||x.ratio_cur==null)return;const d=x.ratio_prev!=null?x.ratio_cur-x.ratio_prev:null;K.push({t,v:x.ratio_cur.toFixed(1)+'%',d:d==null?'':`전년 ${sg(d)}%p`,g:d==null?null:(lower?d<=0:d>=0),s:won(x.cur)})};
+  if(lossT)K.push({rc:lossT.loss_rate_vs_sales,rp:lossT.prev_loss_rate_vs_sales,t:'로스율',v:(lossT.loss_rate_vs_sales??0).toFixed(1)+'%',d:lossT.prev_loss_rate_vs_sales!=null?`전년 ${sg(lossT.loss_rate_vs_sales-lossT.prev_loss_rate_vs_sales)}%p`:'',g:lossT.prev_loss_rate_vs_sales==null?null:lossT.loss_rate_vs_sales<=lossT.prev_loss_rate_vs_sales,s:won(lossT.loss_amt)});
+  const rat=(k,t,lower=true)=>{const x=pi(k);if(!x||x.ratio_cur==null)return;const d=x.ratio_prev!=null?x.ratio_cur-x.ratio_prev:null;K.push({rc:x.ratio_cur,rp:x.ratio_prev,t,v:x.ratio_cur.toFixed(1)+'%',d:d==null?'':`전년 ${sg(d)}%p`,g:d==null?null:(lower?d<=0:d>=0),s:won(x.cur)})};
   rat('제상품원가','원가율');
-  {const a=pi('제조기사'),b=pi('제조지원'),s=pi('순매출액');if(a&&b&&s&&s.cur){const c=(a.cur||0)+(b.cur||0),p=(a.prev||0)+(b.prev||0),rc=c/s.cur*100,rp=s.prev?p/s.prev*100:null;K.push({t:'제조 인건비율',v:rc.toFixed(1)+'%',d:rp==null?'':`전년 ${sg(rc-rp)}%p`,g:rp==null?null:rc<=rp,s:won(c)})}}
+  {const a=pi('제조기사'),b=pi('제조지원'),s=pi('순매출액');if(a&&b&&s&&s.cur){const c=(a.cur||0)+(b.cur||0),p=(a.prev||0)+(b.prev||0),rc=c/s.cur*100,rp=s.prev?p/s.prev*100:null;K.push({rc,rp,t:'제조 인건비율',v:rc.toFixed(1)+'%',d:rp==null?'':`전년 ${sg(rc-rp)}%p`,g:rp==null?null:rc<=rp,s:won(c)})}}
   rat('인건비','판매 인건비율');rat('소모품비','소모품비율');
   {const x=pi('점포이익');if(x&&x.cur!=null)K.push({t:'점포이익',v:won(x.cur),d:x.ratio_cur!=null?`이익률 ${x.ratio_cur.toFixed(1)}%`:'',g:x.diff==null?null:x.diff>=0,s:x.diff==null?'':'전년 '+dWon(x.diff),big:1})}
   /* 매출 막대 */
   const bars=ytd?T.sales_daily({group:'month',date_from:'2026-01-01',date_to:d1,limit:99}).items.filter(x=>x.key>='2026-01').sort((a,b)=>a.key.localeCompare(b.key)).map(x=>({l:+x.key.slice(5)+'월',v:x.amt,p:x.prev_amt}))
     :T.sales_daily({group:'day',date_from:d0,date_to:d1,limit:99}).items.sort((a,b)=>a.key.localeCompare(b.key)).map(x=>{const w=new Date(x.key+'T00:00:00').getDay();return{l:String(+x.key.slice(8)),v:x.amt,p:x.prev_amt,we:w===0||w===6}});
   /* 파트 */
-  const parts=PARTS.slice(1).map(([k,n,Ls])=>{const t=T.sales_daily({group:'L',date_from:d0,date_to:d1,filter:{Ls}}).total,l=LS?T.loss_query({group:'L',date_from:d0,date_to:d1,filter:{Ls}}).total:null;return{n:k==='hall'?'선물류':n,a:t.amt,y:t.prev_amt?(t.amt-t.prev_amt)/t.prev_amt*100:null,lr:l?l.loss_rate_vs_sales:null,plr:l?l.prev_loss_rate_vs_sales:null,la:l?l.loss_amt:0}}).filter(x=>x.a>0).sort((a,b)=>b.a-a.a);
+  const parts=PARTS.slice(1).map(([k,n,Ls])=>{const t=T.sales_daily({group:'L',date_from:d0,date_to:d1,filter:{Ls}}).total,l=LS?T.loss_query({group:'L',date_from:d0,date_to:d1,filter:{Ls}}).total:null;const md=T.sales_daily({group:'M',date_from:d0,date_to:d1,filter:{Ls},limit:40}).items.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt).map(x=>({n:x.key,a:x.amt}));return{md,n:k==='hall'?'선물류':n,a:t.amt,p:t.prev_amt,y:t.prev_amt?(t.amt-t.prev_amt)/t.prev_amt*100:null,lr:l?l.loss_rate_vs_sales:null,plr:l?l.prev_loss_rate_vs_sales:null,la:l?l.loss_amt:0}}).filter(x=>x.a>0).sort((a,b)=>b.a-a.a);
   /* 로스 상위 상품 */
   const lossTop=LS?T.loss_query({group:'product',date_from:d0,date_to:d1,limit:5}).items.slice(0,5).map(x=>({n:x.key,a:x.loss_amt})):[];
   /* 월별 추이 */
@@ -3509,28 +3577,53 @@ function rptBuild(per){const last=+S_END.slice(5,7),ytd=per==='ytd',m=ytd?last:+
   /* 한 줄 요약 */
   const good=K.filter(k=>k.g===true).map(k=>k.t),bad=K.filter(k=>k.g===false).map(k=>k.t);
   return{lab,per2:`${+d0.slice(5,7)}/${+d0.slice(8)}~${+d1.slice(5,7)}/${+d1.slice(8)}`,ytd,K,bars,parts,lossTop,mon,lm,pr,adj,good,bad}}
-function rptHtml(R){const mx=Math.max(...R.bars.map(b=>Math.max(b.v,b.p||0)))||1,pmx=Math.max(...R.parts.map(p=>p.a))||1,lmx=Math.max(...R.parts.map(p=>Math.max(p.lr||0,p.plr||0)))||1,ltx=Math.max(...R.lossTop.map(x=>x.a))||1;
-  const sg=v=>(v>0?'+':'')+v.toFixed(1);
-  const kpi=R.K.map(k=>`<div class="rk ${k.g==null?'':k.g?'g':'b'}${k.big?' big':''}"><em>${esc(k.t)}</em><b>${esc(k.v)}</b><span>${esc(k.d)}</span>${k.s?`<small>${esc(k.s)}</small>`:''}</div>`).join('');
-  const sales=`<div class="rbars${R.ytd?'':' day'}">${R.bars.map(b=>`<span class="${b.we?'we':''}"><i style="height:${(b.v/mx*100).toFixed(1)}%"></i><u style="height:${((b.p||0)/mx*100).toFixed(1)}%"></u><em>${b.l}</em></span>`).join('')}</div><p class="rleg"><i class="c"></i>올해 <i class="p"></i>전년${R.ytd?'':' · 진한 막대 = 주말'}</p>`;
-  const part=R.parts.map(p=>`<div class="rrow"><em>${esc(p.n)}</em><span class="rtrk"><i style="width:${(p.a/pmx*100).toFixed(1)}%"></i></span><b>${esc(won(p.a))}</b>${p.y==null?'<s></s>':`<s class="${p.y>=0?'g':'b'}">${sg(p.y)}%</s>`}</div>`).join('');
-  const lossP=R.parts.filter(p=>p.lr!=null).map(p=>`<div class="rrow"><em>${esc(p.n)}</em><span class="rtrk two"><i style="width:${((p.lr||0)/lmx*100).toFixed(1)}%"></i><u style="width:${((p.plr||0)/lmx*100).toFixed(1)}%"></u></span><b>${(p.lr||0).toFixed(1)}%</b>${p.plr==null?'<s></s>':`<s class="${p.lr<=p.plr?'g':'b'}">${sg(p.lr-p.plr)}%p</s>`}</div>`).join('');
-  const lossT=R.lossTop.map((x,i)=>`<div class="rrow"><em>${i+1}. ${esc(x.n)}</em><span class="rtrk red"><i style="width:${(x.a/ltx*100).toFixed(1)}%"></i></span><b>${esc(won(x.a))}</b><s></s></div>`).join('');
+/* 화살표 그래프: 전년(점) → 올해(화살촉). good=초록, bad=빨강 */
+function rptArrows(rows,{fmt,lower=false,delta=false,unit=''}={}){rows=rows.filter(r=>r.to!=null&&isFinite(r.to));if(!rows.length)return '';
+  const W=320,rh=40,pl=8,pr=8,H=rows.length*rh+6;let mn,mx;
+  if(delta){const m=Math.max(...rows.map(r=>Math.abs((r.to-(r.from??r.to)))),.1)*1.25;mn=-m;mx=m}else{const v=rows.flatMap(r=>[r.to,r.from??r.to]);mn=Math.min(...v);mx=Math.max(...v);const pad=(mx-mn||mx||1)*.12;mn=Math.max(0,mn-pad);mx+=pad}
+  const X=v=>pl+(W-pl-pr)*(v-mn)/(mx-mn||1);let g=delta?`<line x1="${X(0)}" x2="${X(0)}" y1="2" y2="${H-2}" class="raz"/>`:'';
+  rows.forEach((r,k)=>{const y=k*rh+26,has=r.from!=null&&isFinite(r.from),d=has?r.to-r.from:0,x0=delta?X(0):X(has?r.from:r.to),x1=delta?X(d):X(r.to),good=!has||Math.abs(d)<1e-9?null:(lower?d<0:d>0),c=good==null?'#8fa3b8':good?'#22c55e':'#ef4444',dir=x1>=x0?1:-1,len=Math.abs(x1-x0);
+    const lab=has?(unit==='%p'||unit==='%'?`${d>0?'+':''}${d.toFixed(1)}${unit}`:r.from?`${d>0?'+':''}${(d/Math.abs(r.from)*100).toFixed(1)}%`:''):'';
+    g+=`<text x="${pl}" y="${y-13}" class="ran">${esc(r.n)}</text><text x="${W-pr}" y="${y-13}" text-anchor="end" class="rav"><tspan class="rap">${r.show?'':has&&!delta?esc(fmt(r.from))+' → ':''}</tspan>${esc(r.show||fmt(r.to))} <tspan fill="${c}" font-weight="800">${lab}</tspan></text><line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" class="rat"/>`;
+    if(len>7){g+=`<line x1="${x0.toFixed(1)}" x2="${(x1-dir*6).toFixed(1)}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="4" stroke-linecap="round"/><path d="M${x1.toFixed(1)} ${y} l${-dir*9} -6 v12z" fill="${c}"/>`}else g+=`<circle cx="${x1.toFixed(1)}" cy="${y}" r="5" fill="${c}"/>`;
+    if(!delta&&has)g+=`<circle cx="${x0.toFixed(1)}" cy="${y}" r="4.5" class="rad" stroke="${c}"/>`});
+  return `<svg viewBox="0 0 ${W} ${H}" class="rarw" role="img">${g}</svg>`}
+/* 선 그래프(면 채움): 올해 실선, 전년 점선 */
+function rptLine(bars,ytd){const n=bars.length;if(!n)return '';const W=320,H=150,pl=6,pr=6,pt=14,pb=20,mx=Math.max(...bars.map(b=>Math.max(b.v,b.p||0)))*1.08||1,X=i=>pl+(W-pl-pr)*(n===1?.5:i/(n-1)),Y=v=>pt+(H-pt-pb)*(1-v/mx);
+  const path=k=>bars.map((b,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(b[k]||0).toFixed(1)}`).join(' '),id='rl'+(window.__rlI=(window.__rlI||0)+1);
+  const bi=bars.reduce((m,b,i)=>b.v>bars[m].v?i:m,0),step=ytd?1:5;
+  const xs=bars.map((b,i)=>(i%step===0||i===n-1&&!ytd&&i%step>2)?`<text x="${X(i).toFixed(1)}" y="${H-5}" text-anchor="middle" class="rlx">${esc(b.l)}</text>`:'').join('');
+  const we=ytd?'':bars.map((b,i)=>b.we?`<circle cx="${X(i).toFixed(1)}" cy="${Y(b.v).toFixed(1)}" r="2.6" class="rlw"/>`:'').join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="rlin" role="img"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".35"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>
+<path d="${path('v')} L${X(n-1).toFixed(1)} ${H-pb} L${X(0).toFixed(1)} ${H-pb}Z" fill="url(#${id})"/><path d="${path('p')}" class="rlp"/><path d="${path('v')}" class="rlc"/>${we}
+<circle cx="${X(bi).toFixed(1)}" cy="${Y(bars[bi].v).toFixed(1)}" r="4" class="rlm"/><text x="${Math.min(W-40,Math.max(40,X(bi))).toFixed(1)}" y="${(Y(bars[bi].v)-7).toFixed(1)}" text-anchor="middle" class="rlt">최고 ${esc(bars[bi].l)}${ytd?'':'일'} · ${esc(won(bars[bi].v))}</text>${xs}</svg>`}
+function rptHtml(R){const sg=v=>(v>0?'+':'')+v.toFixed(1);
+  const kpi=R.K.map(k=>`<div class="rk ${k.g==null?'':k.g?'g':'b'}${k.big?' big':''}"><em>${esc(k.t)}</em><b>${esc(k.v)}</b><span>${k.g==null?'':k.g?'▲ ':'▼ '}${esc(k.d)}</span>${k.s?`<small>${esc(k.s)}</small>`:''}</div>`).join('');
+  const sales=rptLine(R.bars,R.ytd)+`<p class="rleg"><i class="c"></i>올해 <i class="p"></i>전년${R.ytd?'':' · 점 = 주말'}</p>`;
+  const lg=(arr,val)=>{const t=arr.reduce((s,x)=>s+val(x),0)||1;return `<ul class="rlg">${arr.map((x,i)=>`<li><i style="background:${DPAL[i%DPAL.length]}"></i><span>${esc(x.n)}</span><b>${(val(x)/t*100).toFixed(1)}%</b><em>${esc(won(val(x)))}</em></li>`).join('')}</ul>`};
+  const mids=R.parts.filter(p=>p.md&&p.md.length>1).map(p=>{const top=p.md.slice(0,5),rest=p.md.slice(5),L=rest.length?[...top,{n:'그 외',a:rest.reduce((s,x)=>s+x.a,0)}]:top;
+    return `<div class="rmini"><b>${esc(p.n)}</b>${donut(L.map((x,i)=>({k:x.n,v:x.a,c:DPAL[i%DPAL.length]})),{size:96,title:'',center:won(p.a)})}<ul>${L.slice(0,4).map((x,i)=>`<li><i style="background:${DPAL[i%DPAL.length]}"></i><span>${esc(x.n)}</span><em>${(x.a/p.a*100).toFixed(0)}%</em></li>`).join('')}</ul></div>`}).join('');
+  const tot=R.parts.reduce((s,p)=>s+p.a,0),ltot=R.parts.reduce((s,p)=>s+(p.la||0),0);
+  const part=`<div class="rduo">${donut(R.parts.map((p,i)=>({k:p.n,v:p.a,c:DPAL[i%DPAL.length]})),{size:170,title:'매출',center:won(tot)})}${lg(R.parts,p=>p.a)}</div><h4 class="rsub">전년 대비 증감 (오른쪽 초록 = 늘어남)</h4>${rptArrows(R.parts.map(p=>({n:p.n,from:p.y==null?null:0,to:p.y==null?0:p.y,show:(p.p?won(p.p)+' → ':'')+won(p.a)})),{fmt:v=>'',delta:true,unit:'%'})}${mids?`<h4 class="rsub">파트 안 중분류 비중</h4><div class="rminis">${mids}</div>`:''}`;
+  const rt=R.K.filter(k=>k.rc!=null),ratio=rt.length?rptArrows(rt.map(k=>({n:k.t,from:k.rp,to:k.rc})),{fmt:v=>v.toFixed(1)+'%',lower:true,delta:true,unit:'%p'}):'';
+  const lp=R.parts.filter(p=>p.lr!=null),lossP=lp.length?rptArrows(lp.map(p=>({n:p.n,from:p.plr,to:p.lr})),{fmt:v=>v.toFixed(1)+'%',lower:true,unit:'%p'}):'';
+  const lparts=R.parts.filter(p=>p.la>0).sort((a,b)=>b.la-a.la),lossD=lparts.length?`<div class="rduo">${donut(lparts.map((p,i)=>({k:p.n,v:p.la,c:DPAL[i%DPAL.length]})),{size:170,title:'로스',center:won(ltot)})}${lg(lparts,p=>p.la)}</div>`:'';
+  const lossT=R.lossTop.length?`<h4 class="rsub">로스 금액 큰 상품 TOP 5</h4><ol class="rtop5">${R.lossTop.map((x,i)=>`<li><i>${i+1}</i><span>${esc(x.n)}</span><b>${esc(won(x.a))}</b></li>`).join('')}</ol>`:'';
   const tr=(R.mon.length>1?trendChart({title:'월별 매출',labels:R.mon.map(x=>+x.key.slice(5)+'월'),cur:R.mon.map(x=>x.amt),prev:R.mon.map(x=>x.prev_amt),fmt:v=>won(v)}):'')+
     (R.lm.length>1?trendChart({title:'월별 로스율 (매출 대비)',labels:R.lm.map(x=>+x.key.slice(5)+'월'),cur:R.lm.map(x=>x.loss_rate_vs_sales),prev:R.lm.map(x=>x.prev_loss_rate_vs_sales),fmt:v=>v.toFixed(1)+'%',lowerBetter:true,unit:'%p'}):'')+
     (R.pr.length>1?trendChart({title:'월별 점포이익',labels:R.pr.map(x=>x.l),cur:R.pr.map(x=>x.v),prev:R.pr.map(x=>x.p),fmt:v=>won(v)}):'');
-  const al=(a,s)=>a.slice(0,6).map(o=>`<li><span>${esc(o.x.name)}</span><b class="${s<0?'dn':'up'}">${s<0?'−':'+'}${o.n}</b></li>`).join('');
+  const al=(a,s)=>a.slice(0,6).map(o=>`<li><span>${esc(o.x.name)}</span><b class="${s<0?'dn':'up'}">${s<0?'▼ ':'▲ '}${o.n}</b></li>`).join('');
   const adj=R.adj.dn.length||R.adj.up.length?`<section><h3>생산 조정 <small>최근 4주 · 하루 수량</small></h3><div class="radj"><div><h4>감산 ${R.adj.dn.length}개 품목</h4><ol>${al(R.adj.dn,-1)||'<li>없음</li>'}</ol></div><div><h4>증산 ${R.adj.up.length}개 품목</h4><ol>${al(R.adj.up,1)||'<li>없음</li>'}</ol></div></div><p class="rnote">전체 목록은 「생산」에서 볼 수 있어요.</p></section>`:'';
   return `<header class="rhd"><span class="rkick">STORE REPORT</span><h2>PC이촌점 ${esc(R.lab)} 보고서</h2><p>${esc(R.per2)} · 26년 vs 25년 같은 기간</p>
 <div class="rsum">${R.good.length?`<span class="g">▲ 좋아짐 · ${esc(R.good.join(' · '))}</span>`:''}${R.bad.length?`<span class="b">▼ 챙길 것 · ${esc(R.bad.join(' · '))}</span>`:''}</div></header>
 <section><div class="rkg">${kpi}</div></section>
+${ratio?`<section><h3>비율 지표 변화 <small>전년 대비 %p · 왼쪽(초록) = 줄어서 좋아짐 · 오른쪽(빨강) = 늘어남</small></h3>${ratio}</section>`:''}
 <section><h3>${R.ytd?'월별':'일별'} 매출 <small>올해 vs 전년</small></h3>${sales}</section>
-<section><h3>파트별 매출 <small>전년 대비</small></h3>${part}</section>
-${lossP?`<section><h3>파트별 로스율 <small>진한 막대 올해 · 연한 막대 전년</small></h3>${lossP}</section>`:''}
-${lossT?`<section><h3>로스 금액 큰 상품 <small>TOP 5</small></h3>${lossT}</section>`:''}
+<section><h3>파트별 매출 <small>점유비와 전년 대비</small></h3>${part}</section>
+${lossD||lossP?`<section><h3>로스 <small>파트별 금액 비중 · 로스율 전년 → 올해</small></h3>${lossD}${lossP?`<h4 class="rsub">파트별 로스율 (전년 → 올해)</h4>${lossP}`:''}${lossT}</section>`:''}
 ${adj}
 ${tr?`<section><h3>올해 흐름 <small>1월부터</small></h3>${tr}</section>`:''}
-<p class="rnote">금액 단위 천·백만·억 · 로스 = 폐기·기부+간식(기타 재베이킹 제외) · 원가 = 제상품원가 · 제조 인건비 = 제조기사+제조지원</p>`}
+<p class="rnote">화살표 = 전년(동그라미)에서 올해(화살촉)로 · 초록 좋아짐 · 빨강 나빠짐 · 금액 단위 천·백만·억 · 로스 = 폐기·기부+간식(기타 재베이킹 제외) · 원가 = 제상품원가 · 제조 인건비 = 제조기사+제조지원</p>`}
 function rptOpen(){let ov=document.getElementById('rptx');if(!ov){ov=document.createElement('div');ov.id='rptx';ov.hidden=true;ov.innerHTML='<div class="rwrap"><div class="rtop"><b>보고서</b><div class="seg" id="rptPer"></div><button type="button" class="rprint">인쇄·PDF</button><button type="button" class="rclose">✕ 닫기</button></div><div class="rbody" id="rptBody"></div></div>';document.body.appendChild(ov);
     ov.querySelector('.rclose').onclick=()=>{ov.hidden=true;document.documentElement.classList.remove('rpton')};ov.querySelector('.rprint').onclick=()=>window.print()}
   const last=+S_END.slice(5,7);if(!RPT.per)RPT.per=String(last);
