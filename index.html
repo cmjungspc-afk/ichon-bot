@@ -3256,6 +3256,16 @@ function briefData(per,part){
         best&&worst&&best!==worst?L(`${gw}별로는 ${best.n}${jo(best.n,'이','가')} ${P(best.y)}%로 가장 좋았고, ${worst.n}${jo(worst.n,'은','는')} ${P(worst.y)}%로 가장 약했습니다.`,'.bparts'):null,
         L(`매출 순서로는 ${ps.slice(0,3).map(x=>`${x.n} ${won(x.a)}`).join(', ')}이에요.`,'.bparts'),
         tp.length?L(`가장 많이 팔린 상품은 ${tp.map(x=>`${x.key}(${won(x.amt)})`).join(', ')}입니다.`,null):null].filter(Boolean)})}catch(e){}
+  /* 1-2. 점유비 (원형 그래프 + 중분류) */
+  try{const G=salesGroups().filter(x=>x.a>0).sort((x,y)=>y.a-x.a);if(G.length>1){const t=G.reduce((s,x)=>s+x.a,0),pt=G.reduce((s,x)=>s+(x.p||0),0);
+    const sh=G.map(x=>({n:x.n,c:x.a/t*100,d:pt&&x.p?x.a/t*100-x.p/pt*100:null})),mv=sh.filter(x=>x.d!=null),upS=[...mv].sort((x,y)=>y.d-x.d)[0],dnS=[...mv].sort((x,y)=>x.d-y.d)[0];
+    /* 매장 전체 보고면 큰 파트 두 곳의 중분류도 같이 */
+    const subs=LsP?[]:PARTS.slice(1).map(([k,n,Ls])=>({n:k==='hall'?'선물류':n,items:T.sales_daily({group:'M',date_from:d0,date_to:d1,filter:{Ls},limit:40}).items.filter(x=>x.amt>0).sort((x,y)=>y.amt-x.amt)})).filter(x=>x.items.length>1).map(x=>{const s=x.items.reduce((q,z)=>q+z.amt,0);return{n:x.n,s,top:x.items.slice(0,3).map(z=>({n:z.key,c:z.amt/s*100}))}}).sort((x,y)=>y.s-x.s).slice(0,2);
+    S.push({bot:'sales',short:'점유비',kick:'SHARE',title:`${scope}${lab} 매출 점유비`,html:donutPair(G.map(x=>({key:x.n,amt:x.a,prev_amt:x.p||0})))+(subs.length?`<div class="bparts">${subs.map((s,i)=>`<span style="--i:${i}"><em>${esc(s.n)} 안에서는</em><b>${s.top.map(z=>esc(z.n)+' '+z.c.toFixed(0)+'%').join(' · ')}</b></span>`).join('')}</div>`:''),
+      lines:[L(`이어서 ${gw}별 매출 점유비입니다. 원형 그래프 왼쪽이 올해, 오른쪽이 전년이에요.`,'.dnpair'),
+        L(`가장 큰 비중은 ${sh[0].n}${jo(sh[0].n,'으로','로')} ${f1(sh[0].c)}%${sh[1]?`, 그다음은 ${sh[1].n} ${f1(sh[1].c)}%`:''}${sh[2]?`, ${sh[2].n} ${f1(sh[2].c)}% 순이에요`:'예요'}.`,'.dnlg'),
+        upS&&dnS&&upS!==dnS?L(`전년과 비교하면 ${upS.n} 비중이 ${P(r1(upS.d))}%p로 가장 많이 커졌고, ${dnS.n}${jo(dnS.n,'은','는')} ${P(r1(dnS.d))}%p로 가장 많이 줄었습니다.`,'.dnlg'):null,
+        ...subs.map(s=>L(`${s.n} 안에서는 ${s.top.map(z=>`${z.n} ${z.c.toFixed(0)}%`).join(', ')} 순으로 팔렸어요.`,'.bparts'))].filter(Boolean)})}}catch(e){}
   /* 2. 로스 */
   try{const l=T.loss_query({group:'L',date_from:d0,date_to:d1,filter:F}).total,dp=r1(l.loss_rate_vs_sales-l.prev_loss_rate_vs_sales);
     const ps=lossGroups().filter(x=>x.r!=null&&x.a>(LsP?2e4:0)).slice(0,99).sort((x,y)=>y.r-x.r);
@@ -3316,7 +3326,7 @@ ${ach!=null?`<div class="bring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22"
   if((ytd||m===last)&&PRODOK)try{const pr=prodLists(LsP),cut=pr.cut.slice(0,3),up=[...pr.up,...pr.soldout].slice(0,3),rg=`${+pr.range[0].slice(5,7)}/${+pr.range[0].slice(8)}~${+pr.range[1].slice(5,7)}/${+pr.range[1].slice(8)}`;
     S.push({bot:'prod',short:'생산',kick:'PRODUCTION',title:`${scope}생산 조정 추천`,html:`<p class="bper">최근 4주(${rg}) 기준</p><div class="bcols"><div style="--i:0"><h4 class="b">줄이기 · 컷오프</h4><ol>${cut.map(x=>`<li><span>${esc(x.name)}${isSeason(x.name)?' <i class="bt">시즌</i>':''}</span><b>${x.action} · 남음 ${x.left_rate}%</b></li>`).join('')||'<li>없어요</li>'}</ol></div>
 <div style="--i:1"><h4 class="g">늘리기</h4><ol>${up.map(x=>`<li><span>${esc(x.name)}</span><b>${x.trend!=null&&pr.up.includes(x)?'판매 '+sg(x.trend)+'%':'거의 안 남음'}</b></li>`).join('')||'<li>없어요</li>'}</ol></div></div>`,
-      lines:[L(`최근 4주(${rg}) 기준으로 생산 조정할 상품을 골라봤어요.`,null),
+      lines:[L(`최근 4주(${rg}) 기준으로 생산 조정할 상품을 골라봤어요.`,null),(()=>{try{const A=adjLists(LsP),s=a=>a.reduce((q,o)=>q+o.n,0);return A.dn.length||A.up.length?L(`전체로 보면 감산할 품목이 ${A.dn.length}개로 하루 ${s(A.dn)}개를 줄이고, 증산할 품목은 ${A.up.length}개로 하루 ${s(A.up)}개를 늘리는 걸 추천해요. 자세한 수량은 생산 화면 맨 위 목록에 있어요.`,null):null}catch(e){return null}})(),
         ...cut.map((x,i)=>L(`${i+1}. ${x.name}${jo(x.name,'은','는')} 남은 비율이 ${x.left_rate}%라 ${x.action==='감산'?'판매 상위권이니 수량을 줄여보는':'컷오프를 검토해보는'} 게 좋겠어요.`,`.bcols>div:first-child li:nth-child(${i+1})`)),
         up.length?L(`반대로 ${up.map(x=>x.name).join(', ')}${jo(up[up.length-1].name,'은','는')} 거의 안 남아서 조금 늘려봐도 좋겠어요.`,'.bcols>div:last-child'):null].filter(Boolean)})}catch(e){}
   /* 7. SKU */
@@ -3606,7 +3616,7 @@ function rptHtml(R){const sg=v=>(v>0?'+':'')+v.toFixed(1);
   const tot=R.parts.reduce((s,p)=>s+p.a,0),ltot=R.parts.reduce((s,p)=>s+(p.la||0),0);
   const part=`<div class="rduo">${donut(R.parts.map((p,i)=>({k:p.n,v:p.a,c:DPAL[i%DPAL.length]})),{size:170,title:'매출',center:won(tot)})}${lg(R.parts,p=>p.a)}</div><h4 class="rsub">전년 대비 증감 (오른쪽 초록 = 늘어남)</h4>${rptArrows(R.parts.map(p=>({n:p.n,from:p.y==null?null:0,to:p.y==null?0:p.y,show:(p.p?won(p.p)+' → ':'')+won(p.a)})),{fmt:v=>'',delta:true,unit:'%'})}${mids?`<h4 class="rsub">파트 안 중분류 비중</h4><div class="rminis">${mids}</div>`:''}`;
   const rt=R.K.filter(k=>k.rc!=null),ratio=rt.length?rptArrows(rt.map(k=>({n:k.t,from:k.rp,to:k.rc})),{fmt:v=>v.toFixed(1)+'%',lower:true,delta:true,unit:'%p'}):'';
-  const lp=R.parts.filter(p=>p.lr!=null),lossP=lp.length?rptArrows(lp.map(p=>({n:p.n,from:p.plr,to:p.lr})),{fmt:v=>v.toFixed(1)+'%',lower:true,unit:'%p'}):'';
+  const lp=R.parts.filter(p=>p.lr!=null),lossP=lp.length?rptArrows(lp.map(p=>({n:p.n,from:p.plr,to:p.lr,show:(p.plr!=null?p.plr.toFixed(1)+'% → ':'')+p.lr.toFixed(1)+'%'})),{fmt:v=>v.toFixed(1)+'%',lower:true,delta:true,unit:'%p'}):'';
   const lparts=R.parts.filter(p=>p.la>0).sort((a,b)=>b.la-a.la),lossD=lparts.length?`<div class="rduo">${donut(lparts.map((p,i)=>({k:p.n,v:p.la,c:DPAL[i%DPAL.length]})),{size:170,title:'로스',center:won(ltot)})}${lg(lparts,p=>p.la)}</div>`:'';
   const lossT=R.lossTop.length?`<h4 class="rsub">로스 금액 큰 상품 TOP 5</h4><ol class="rtop5">${R.lossTop.map((x,i)=>`<li><i>${i+1}</i><span>${esc(x.n)}</span><b>${esc(won(x.a))}</b></li>`).join('')}</ol>`:'';
   const tr=(R.mon.length>1?trendChart({title:'월별 매출',labels:R.mon.map(x=>+x.key.slice(5)+'월'),cur:R.mon.map(x=>x.amt),prev:R.mon.map(x=>x.prev_amt),fmt:v=>won(v)}):'')+
@@ -3620,7 +3630,7 @@ function rptHtml(R){const sg=v=>(v>0?'+':'')+v.toFixed(1);
 ${ratio?`<section><h3>비율 지표 변화 <small>전년 대비 %p · 왼쪽(초록) = 줄어서 좋아짐 · 오른쪽(빨강) = 늘어남</small></h3>${ratio}</section>`:''}
 <section><h3>${R.ytd?'월별':'일별'} 매출 <small>올해 vs 전년</small></h3>${sales}</section>
 <section><h3>파트별 매출 <small>점유비와 전년 대비</small></h3>${part}</section>
-${lossD||lossP?`<section><h3>로스 <small>파트별 금액 비중 · 로스율 전년 → 올해</small></h3>${lossD}${lossP?`<h4 class="rsub">파트별 로스율 (전년 → 올해)</h4>${lossP}`:''}${lossT}</section>`:''}
+${lossD||lossP?`<section><h3>로스 <small>파트별 금액 비중 · 로스율 전년 → 올해</small></h3>${lossD}${lossP?`<h4 class="rsub">파트별 로스율 변화 (왼쪽 초록 = 줄어서 좋아짐)</h4>${lossP}`:''}${lossT}</section>`:''}
 ${adj}
 ${tr?`<section><h3>올해 흐름 <small>1월부터</small></h3>${tr}</section>`:''}
 <p class="rnote">화살표 = 전년(동그라미)에서 올해(화살촉)로 · 초록 좋아짐 · 빨강 나빠짐 · 금액 단위 천·백만·억 · 로스 = 폐기·기부+간식(기타 재베이킹 제외) · 원가 = 제상품원가 · 제조 인건비 = 제조기사+제조지원</p>`}
