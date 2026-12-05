@@ -2350,7 +2350,7 @@ html body .dnwrap.dnw2{border:0!important;background:transparent!important;paddi
 #rptx .rmini li{font-size:11.5px!important}
 #rptx .rmini .dnc2{font-size:12.5px!important}
 .dnw2 .dnpair{flex-wrap:nowrap!important;gap:10px!important}.dnw2 .dn{flex:0 1 158px;min-width:0}.dnw2 .dn svg{width:100%!important;max-width:100%!important;height:auto!important;display:block;overflow:visible}.dnw2 .dnpair{padding:0 4px}
-</style></head>
+</style><style id="chlscss">.chls{display:inline-block;padding:2px 8px;border-radius:99px;background:#ef4444;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:11.5px;font-weight:800;letter-spacing:-.01em;vertical-align:1px;animation:chls 1.4s ease-in-out infinite;white-space:nowrap}@keyframes chls{50%{box-shadow:0 0 0 5px rgba(239,68,68,.22)}}@media(prefers-reduced-motion:reduce){.chls{animation:none}}</style></head>
 <body>
 <!--boot--><div id="bootx" aria-hidden="true"><style>
 html #bootx{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(900px 600px at 50% 30%,#121820,#06080b 70%);color:#ece6d8;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;transition:opacity .45s ease,visibility .45s;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -3376,7 +3376,7 @@ function adjHtml(Ls){const {dn,up}=adjLists(Ls);if(!dn.length&&!up.length)return
   const sum=a=>a.reduce((s,o)=>s+o.n,0),t=x=>(isSlow(x)?` <span class="pdt h24">${slowTag(x)}</span>`:'')+(x.is_new?' <span class="nb">신규</span>':'')+(isSeason(x.name)?' <span class="nb">시즌</span>':'');
   const row=(o,s)=>{const x=o.x,m=Math.round(x.per_day_made||0),to=Math.max(0,m+s*o.n);return `<li><span class="an">${esc(x.name)}${t(x)}${o.cut?' <span class="pdt cut">컷오프 검토</span>':''}${o.so?' <span class="pdt upt">4주 남은 0</span>':''}<small>하루 ${m}개 → <b>${to}개</b> · ${s<0?`남은 비율 ${x.left_rate}%`:`하루 판매 ${x.per_day_sold}개`}</small></span><b class="aq ${s<0?'dn':'up'}">${s<0?'−':'+'}${o.n}</b></li>`};
   return `<div class="adjx"><div class="adjc dnc"><h4>감산해야 할 것 <em>${dn.length}개 품목 · 하루 −${sum(dn)}개</em></h4>${dn.length?`<ol>${dn.map(o=>row(o,-1)).join('')}</ol>`:'<p class="s">줄일 상품이 없어요.</p>'}</div>
-<div class="adjc upc"><h4>증산해야 할 것 <em>${up.length}개 품목 · 하루 +${sum(up)}개</em></h4>${up.length?`<ol>${up.map(o=>row(o,1)).join('')}</ol>`:'<p class="s">늘릴 상품이 없어요.</p>'}</div></div>
+<div class="adjc upc"><h4>증산해야 할 것 ${up.length?'<span class="chls">찬스로스 발생!</span>':''} <em>${up.length}개 품목 · 하루 +${sum(up)}개</em></h4>${up.length?`<ol>${up.map(o=>row(o,1)).join('')}</ol>`:'<p class="s">늘릴 상품이 없어요.</p>'}</div></div>
 <p class="s" style="margin:6px 0 14px">최근 4주 기준 하루 수량이에요. 감산 = 하루에 남는 만큼, 증산 = 하루 판매의 10%만큼. 한 번에 다 바꾸기보다 1~2주 보면서 조정해 보세요.</p>`}
 function renderProd(){if(!DS||!LS)return;
   partBar($('#prodPart'),renderProd);const [pk,pl,Ls]=partOf(PART);
@@ -3623,7 +3623,7 @@ function rptHtml(R){const sg=v=>(v>0?'+':'')+v.toFixed(1);
     (R.lm.length>1?trendChart({title:'월별 로스율 (매출 대비)',labels:R.lm.map(x=>+x.key.slice(5)+'월'),cur:R.lm.map(x=>x.loss_rate_vs_sales),prev:R.lm.map(x=>x.prev_loss_rate_vs_sales),fmt:v=>v.toFixed(1)+'%',lowerBetter:true,unit:'%p'}):'')+
     (R.pr.length>1?trendChart({title:'월별 점포이익',labels:R.pr.map(x=>x.l),cur:R.pr.map(x=>x.v),prev:R.pr.map(x=>x.p),fmt:v=>won(v)}):'');
   const al=(a,s)=>a.slice(0,6).map(o=>`<li><span>${esc(o.x.name)}</span><b class="${s<0?'dn':'up'}">${s<0?'▼ ':'▲ '}${o.n}</b></li>`).join('');
-  const adj=R.adj.dn.length||R.adj.up.length?`<section><h3>생산 조정 <small>최근 4주 · 하루 수량</small></h3><div class="radj"><div><h4>감산 ${R.adj.dn.length}개 품목</h4><ol>${al(R.adj.dn,-1)||'<li>없음</li>'}</ol></div><div><h4>증산 ${R.adj.up.length}개 품목</h4><ol>${al(R.adj.up,1)||'<li>없음</li>'}</ol></div></div><p class="rnote">전체 목록은 「생산」에서 볼 수 있어요.</p></section>`:'';
+  const adj=R.adj.dn.length||R.adj.up.length?`<section><h3>생산 조정 <small>최근 4주 · 하루 수량</small></h3><div class="radj"><div><h4>감산 ${R.adj.dn.length}개 품목</h4><ol>${al(R.adj.dn,-1)||'<li>없음</li>'}</ol></div><div><h4>증산 ${R.adj.up.length}개 품목 ${R.adj.up.length?'<span class="chls">찬스로스 발생!</span>':''}</h4><ol>${al(R.adj.up,1)||'<li>없음</li>'}</ol></div></div><p class="rnote">전체 목록은 「생산」에서 볼 수 있어요.</p></section>`:'';
   return `<header class="rhd"><span class="rkick">STORE REPORT</span><h2>PC이촌점 ${esc(R.lab)} 보고서</h2><p>${esc(R.per2)} · 26년 vs 25년 같은 기간</p>
 <div class="rsum">${R.good.length?`<span class="g">▲ 좋아짐 · ${esc(R.good.join(' · '))}</span>`:''}${R.bad.length?`<span class="b">▼ 챙길 것 · ${esc(R.bad.join(' · '))}</span>`:''}</div></header>
 <section><div class="rkg">${kpi}</div></section>
