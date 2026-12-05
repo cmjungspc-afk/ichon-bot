@@ -2214,9 +2214,10 @@ html .tyneon.on,html:not(.dark) .tyneon.on{background:#24272c;border-color:#5b60
 </style>
 <style id="rptcss">
 /* 감산·증산 목록 */
-.adjh{display:flex;gap:8px;align-items:center;font-size:11px;opacity:.6;padding:0 0 3px;border-bottom:1px solid var(--line)}.adjh span{flex:1}.adjh em{font-style:normal;font-weight:700;min-width:44px;text-align:right}
+.adjh{display:flex;gap:8px;align-items:center;font-size:11px;opacity:.6;padding:0 0 3px;border-bottom:1px solid var(--line)}.adjh span{flex:1}.adjh em{font-style:normal;font-weight:700;min-width:66px;text-align:center}
 .adjc .an small u{text-decoration:none;font-weight:700;opacity:.95;margin-right:3px}.adjc .an small.kp{opacity:.4}
 .adjc .aq.kp{opacity:.3;font-size:16px}
+.adjc .aqc{flex:none;min-width:66px;display:flex;flex-direction:column;align-items:center;line-height:1.15}.adjc .aqc i{font-style:normal;font-size:11.5px;opacity:.8;white-space:nowrap}.adjc .aqc i.cur b{font-size:13px;opacity:1}.adjc .aqc i.to{opacity:.6}.adjc .aqc.kp i{opacity:.45}.adjc .aqc .aq{min-width:0;text-align:center}
 .psort{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;font-size:13px}.psort span{opacity:.7;font-weight:700}.psort em{font-style:normal;font-size:11.5px;opacity:.6}
 .psort .psb{font:inherit;font-size:13px;font-weight:700;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
 .psort .psb.on{background:var(--acc,#6f9650)!important;color:#0b0f14!important;border-color:var(--acc,#6f9650)!important}
@@ -3415,14 +3416,14 @@ function segNote(x,kind){const g=segAdj(x,kind==='dn',kind==='up')[kind],sg=kind
   return `<br><span class="cs">${ADJ_SEG.map(one).join(' · ')}</span>`}
 function adjHtml(Ls,md){const A=adjLists(Ls),sum=A.sum,SG=md==='wk'||md==='we'?ADJ_SEG.filter(z=>z[0]===md):ADJ_SEG,one=SG.length===1,pick=a=>one?a.filter(o=>o[md]).sort((p,q)=>q[md].n-p[md].n||q.w-p.w):a,dn=pick(A.dn),up=pick(A.up);if(!A.dn.length&&!A.up.length)return '';
   const t=x=>(isSlow(x)?` <span class="pdt h24">${slowTag(x)}</span>`:'')+(x.is_new?' <span class="nb">신규</span>':'')+(isSeason(x.name)?' <span class="nb">시즌</span>':'');
-  const cell=(z,s)=>z?`<b class="aq ${s<0?'dn':'up'}">${s<0?'−':'+'}${z.n}</b>`:'<b class="aq kp">–</b>';
-  const det=(k,lab,o,s)=>{const z=o[k],v=o.x[k];if(!v||!v.days)return `<small><u>${lab}</u> 판매 없음</small>`;
-    return z?`<small><u>${lab}</u> 하루 ${z.made}개 → <b>${Math.max(0,z.made+s*z.n)}개</b> · ${s<0?`남은 비율 ${z.rate}%`:`하루 판매 ${z.sold}개`}</small>`:`<small class="kp"><u>${lab}</u> 하루 ${Math.round(v.made)}개 그대로 · ${s<0?`남은 비율 ${v.lr??0}%`:`하루 판매 ${v.sold}개`}</small>`};
-  const row=(o,s)=>{const x=o.x;return `<li><span class="an">${esc(x.name)}${t(x)}${o.cut?' <span class="pdt cut">컷오프 검토</span>':''}${o.so?' <span class="pdt upt">4주 남은 0</span>':''}${SG.map(([k,lab])=>det(k,lab,o,s)).join('')}</span>${SG.map(([k])=>cell(o[k],s)).join('')}</li>`};
+  const cell=(o,k,s)=>{const z=o[k],v=o.x[k];if(!v||!v.days)return '<span class="aqc"><i class="cur">판매 없음</i><b class="aq kp">–</b></span>';const m=Math.round(v.made);
+    return z?`<span class="aqc"><i class="cur">현재 <b>${z.made}</b>개</i><b class="aq ${s<0?'dn':'up'}">${s<0?'−':'+'}${z.n}</b><i class="to">→ ${Math.max(0,z.made+s*z.n)}개</i></span>`:`<span class="aqc kp"><i class="cur">현재 <b>${m}</b>개</i><b class="aq kp">–</b><i class="to">그대로</i></span>`};
+  const det=(o,s)=>`<small>${s<0?'남은 비율':'하루 판매'} ${SG.map(([k,lab])=>{const v=o.x[k];return !v||!v.days?'':`<u>${lab}</u>${s<0?`${v.lr??0}%`:`${v.sold}개`}`}).filter(Boolean).join(' · ')}</small>`;
+  const row=(o,s)=>{const x=o.x;return `<li><span class="an">${esc(x.name)}${t(x)}${o.cut?' <span class="pdt cut">컷오프 검토</span>':''}${o.so?' <span class="pdt upt">4주 남은 0</span>':''}${det(o,s)}</span>${SG.map(([k])=>cell(o,k,s)).join('')}</li>`};
   const hd=`<div class="adjh"><span>상품</span>${SG.map(z=>`<em>${z[1]}</em>`).join('')}</div>`,hs=(q,sg)=>SG.map(([k,lab])=>`${lab} 하루 ${sg}${q[k]}개`).join(' · ');
   return `<div class="adjx"><div class="adjc dnc"><h4>감산해야 할 것 <em>${dn.length}개 품목 · ${hs(sum.dn,'−')}</em></h4>${dn.length?hd+`<ol>${dn.map(o=>row(o,-1)).join('')}</ol>`:'<p class="s">줄일 상품이 없어요.</p>'}</div>
 <div class="adjc upc"><h4>증산해야 할 것 ${up.length?'<span class="chls">찬스로스 발생!</span>':''} <em>${up.length}개 품목 · ${hs(sum.up,'+')}</em></h4>${up.length?hd+`<ol>${up.map(o=>row(o,1)).join('')}</ol>`:'<p class="s">늘릴 상품이 없어요.</p>'}</div></div>
-<p class="s" style="margin:6px 0 14px">최근 4주를 평일(월~금)과 주말(토·일)로 나눠 따로 계산한 하루 수량이에요${one?` (지금은 ${SG[0][1]}만 보는 중 · 위에서 '전체'를 누르면 둘 다 나와요)`:''}. 감산 = 그 요일대에 하루 남는 만큼, 증산 = 그 요일대 하루 판매의 10%만큼 · <b>–</b> = 그 요일대는 그대로. 한 번에 다 바꾸기보다 1~2주 보면서 조정해 보세요.</p>`}
+<p class="s" style="margin:6px 0 14px">최근 4주를 평일(월~금)과 주말(토·일)로 나눠 따로 계산한 하루 수량이에요${one?` (지금은 ${SG[0][1]}만 보는 중 · 위에서 '전체'를 누르면 둘 다 나와요)`:''}. 감산 = 그 요일대에 하루 남는 만큼, 증산 = 그 요일대 하루 판매의 10%만큼 · <b>–</b> = 그 요일대는 그대로. '현재'는 지금 하루에 만드는 수량(판매+남은 것)이고, 화살표 뒤가 조정 후 수량이에요. 한 번에 다 바꾸기보다 1~2주 보면서 조정해 보세요.</p>`}
 function renderProd(){if(!DS||!LS)return;
   partBar($('#prodPart'),renderProd);const [pk,pl,Ls]=partOf(PART);
   const isCake=PART==='cake',ck=$('#prodCake');if(ck){ck.hidden=!isCake;if(isCake)seg(ck,[['prod','제과 생산'],['whole','홀케익 판매'],['short','쇼트케익 판매']],PRODV.cake,v=>{PRODV.cake=v;renderProd()})}
