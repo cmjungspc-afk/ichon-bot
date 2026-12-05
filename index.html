@@ -2016,7 +2016,7 @@ html:not(.tech) #brief .bscope button.on{background:#f6c453!important;color:#5b4
 #brief .bduo .bnum{font-size:clamp(34px,6vh,60px)}
 #brief .bc em{font-size:11.5px}
 #brief .hr{grid-template-columns:96px 1fr 64px;font-size:15px}#brief .tk{height:18px}
-#brief .bparts b{font-size:19px}#brief .bparts em{font-size:13px}
+#brief .bparts b{font-size:19px;word-break:keep-all;overflow-wrap:anywhere}#brief .bparts em{font-size:13px}
 #brief .btl li,#brief .bcols ol,#brief .bcols ul{font-size:15.5px}
 #brief h2{font-size:clamp(22px,3.6vh,32px)}
 #brief .bph svg{width:clamp(62px,9vh,96px)!important;height:clamp(62px,9vh,96px)!important}
@@ -3386,9 +3386,9 @@ function briefData(per,part){
   /* 1-2. 점유비 (원형 그래프 + 중분류) */
   try{const G=salesGroups().filter(x=>x.a>0).sort((x,y)=>y.a-x.a);if(G.length>1){const t=G.reduce((s,x)=>s+x.a,0),pt=G.reduce((s,x)=>s+(x.p||0),0);
     const sh=G.map(x=>({n:x.n,c:x.a/t*100,d:pt&&x.p?x.a/t*100-x.p/pt*100:null})),mv=sh.filter(x=>x.d!=null),upS=[...mv].sort((x,y)=>y.d-x.d)[0],dnS=[...mv].sort((x,y)=>x.d-y.d)[0];
-    /* 매장 전체 보고면 큰 파트 두 곳의 중분류도 같이 */
-    const subs=LsP?[]:PARTS.slice(1).map(([k,n,Ls])=>({n:k==='hall'?'선물류':n,items:T.sales_daily({group:'M',date_from:d0,date_to:d1,filter:{Ls},limit:40}).items.filter(x=>x.amt>0).sort((x,y)=>y.amt-x.amt)})).filter(x=>x.items.length>1).map(x=>{const s=x.items.reduce((q,z)=>q+z.amt,0);return{n:x.n,s,top:x.items.slice(0,3).map(z=>({n:z.key,c:z.amt/s*100}))}}).sort((x,y)=>y.s-x.s).slice(0,2);
-    S.push({bot:'sales',short:'점유비',kick:'SHARE',title:`${scope}${lab} 매출 점유비`,html:donutPair(G.map(x=>({key:x.n,amt:x.a,prev_amt:x.p||0})))+(subs.length?`<div class="bparts">${subs.map((s,i)=>`<span style="--i:${i}"><em>${esc(s.n)} 안에서는</em><b>${s.top.map(z=>esc(z.n)+' '+z.c.toFixed(0)+'%').join(' · ')}</b></span>`).join('')}</div>`:''),
+    /* 매장 전체 보고면 모든 파트의 중분류 비중도 같이 (매출 큰 순) */
+    const subs=LsP?[]:PARTS.slice(1).map(([k,n,Ls])=>({n:k==='hall'?'선물류':n,items:T.sales_daily({group:'M',date_from:d0,date_to:d1,filter:{Ls},limit:40}).items.filter(x=>x.amt>0).sort((x,y)=>y.amt-x.amt)})).filter(x=>x.items.length>1).map(x=>{const s=x.items.reduce((q,z)=>q+z.amt,0);return{n:x.n,s,top:x.items.slice(0,3).map(z=>({n:z.key,c:z.amt/s*100}))}}).sort((x,y)=>y.s-x.s);
+    S.push({bot:'sales',short:'점유비',kick:'SHARE',title:`${scope}${lab} 매출 점유비`,html:donutPair(G.map(x=>({key:x.n,amt:x.a,prev_amt:x.p||0})))+(subs.length?`<div class="bparts">${subs.map((s,i)=>`<span style="--i:${i}"><em>${esc(s.n)} 안에서는</em><b>${s.top.map(z=>esc(z.n)+'&nbsp;'+z.c.toFixed(0)+'%').join('&nbsp;· ')}</b></span>`).join('')}</div>`:''),
       lines:[L(`이어서 ${gw}별 매출 점유비입니다. 원형 그래프 왼쪽이 올해, 오른쪽이 전년이에요.`,'.dnpair'),
         L(`가장 큰 비중은 ${sh[0].n}${jo(sh[0].n,'으로','로')} ${f1(sh[0].c)}%${sh[1]?`, 그다음은 ${sh[1].n} ${f1(sh[1].c)}%`:''}${sh[2]?`, ${sh[2].n} ${f1(sh[2].c)}% 순이에요`:'예요'}.`,'.dnlg'),
         upS&&dnS&&upS!==dnS?L(`전년과 비교하면 ${upS.n} 비중이 ${P(r1(upS.d))}%p로 가장 많이 커졌고, ${dnS.n}${jo(dnS.n,'은','는')} ${P(r1(dnS.d))}%p로 가장 많이 줄었습니다.`,'.dnlg'):null,
