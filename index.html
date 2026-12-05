@@ -2259,6 +2259,7 @@ table.pdtb th.ajh small{display:block;font-size:10.5px;font-weight:500;opacity:.
 html.tech .pdt.keep{background:transparent!important;border:1px solid var(--line)!important;color:var(--ink)!important}
 .cper{margin:8px 0 12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(127,127,127,.07)}
 .cper .cpt{margin:0 0 10px;font-size:13px;line-height:1.5}.cper .cpt b{display:block;font-size:15px;margin-bottom:2px}.cper .cpt u{text-decoration:none;font-weight:800}
+.cper .cpg{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.cper .cpl{display:block;font-size:13.5px;font-weight:800;margin-bottom:6px}.cper .cpl em{font-style:normal;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;border:1px solid var(--line);margin-left:6px;opacity:.85}html.tech .cper .cpl{color:var(--acc)!important}
 .cper .cpr{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}.cper .cpr i{font-style:normal;padding-bottom:9px;opacity:.6}
 .cper .cpr label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;opacity:.95;min-width:0}
 .cper .cpr label.cpm{flex:1 1 150px}
@@ -2855,8 +2856,8 @@ function lossSales(group,d0,d1,filter){if(!DS||filter.mid||filter.type||group===
   const m=new Map();for(const x of dsRows({date_from:d0,date_to:d1,filter:f})){const k=group==='L'?x.p[0]:group==='product'?norm(x.p[3]):dkey(group,x.day);m.set(k,(m.get(k)||0)+x.amt)}return m}
 T.loss_query=function({group='month',date_from,date_to,filter={},order='desc',limit=15}={}){
   filter=filter||{};const last=LS.days[LS.days.length-1];const d0=date_from||CUR0,d1=date_to&&date_to<last?date_to:last;
-  const dow=d0===d1||group==='day'||group==='weekday'||daySpan(d0,d1)<=7;const p0=dow?shiftD(d0,-364):ly(d0),p1=dow?shiftD(d1,-364):ly(d1);
-  const km=k=>group==='day'?shiftD(k,364):group==='month'?ny(k):k;
+  const dow=d0===d1||group==='day'||group==='weekday'||daySpan(d0,d1)<=7,cx=cmpX(d0,d1),coff=cx?daySpan(cx.p0,d0)-1:364;const p0=cx?cx.p0:dow?shiftD(d0,-364):ly(d0),p1=cx?cx.p1:dow?shiftD(d1,-364):ly(d1);
+  const km=k=>group==='day'?shiftD(k,coff):group==='month'?(cx?k:ny(k)):k;
   const c=lossCore(group,d0,d1,filter),p=lossCore(group,p0,p1,filter);const pm=new Map(p.g.map(x=>[km(x.key),x]));
   const sc=lossSales(group,d0,d1,filter),sp0=lossSales(group,p0,p1,filter),sp=sp0?new Map([...sp0].map(([k,v])=>[group==='product'||group==='L'?k:km(k),v])):null;
   const rate=(l,s)=>s?+(l/s*100).toFixed(1):null;
@@ -2866,11 +2867,12 @@ T.loss_query=function({group='month',date_from,date_to,filter={},order='desc',li
   else{const k=order==='diff_desc'||order==='diff_asc'?'loss_diff':order==='rate'?'loss_rate_vs_sales':'loss_amt';g.sort((a,b)=>(order==='asc'||order==='diff_asc'?1:-1)*((a[k]??-1e18)-(b[k]??-1e18)))}
   const ts=lossSales('전체',d0,d1,filter),tps=lossSales('전체',p0,p1,filter);const S=ts?.get('전체'),PS=tps?.get('전체');
   const tot={...c.tot,...(ts?{sales_amt:S??0,loss_rate_vs_sales:rate(c.tot.loss_amt,S)}:{}),prev_loss_amt:p.tot.loss_amt,prev_loss_q:p.tot.loss_q,loss_yoy:p.tot.loss_amt?+((c.tot.loss_amt-p.tot.loss_amt)/p.tot.loss_amt*100).toFixed(1):null,loss_diff:c.tot.loss_amt-p.tot.loss_amt,...(tps?{prev_loss_rate_vs_sales:rate(p.tot.loss_amt,PS)}:{})};
-  return{range:[d0,d1],compare:{range:[p0,p1],basis:dow?'전년 동요일(364일 전)':'전년 동기간(같은 날짜)'},filter,total:tot,items:g.slice(0,group==='day'?400:Math.min(limit,60))}};
+  return{range:[d0,d1],compare:{range:[p0,p1],custom:!!cx,basis:cx?'직접 고른 비교 기간':dow?'전년 동요일(364일 전)':'전년 동기간(같은 날짜)'},filter,total:tot,items:g.slice(0,group==='day'?400:Math.min(limit,60))}};
 const lyH=(c,p)=>{if(!p)return c?'<span class="dn">전년 없음</span>':'';const v=(c-p)/p*100;return `<span class="${v<=0?'up':'dn'}">${v>=0?'+':''}${v.toFixed(1)}%</span>`};
 function lbars(items,lab){const max=Math.max(...items.map(x=>x.loss_amt),1);return '<div class="bars">'+items.map(x=>`<div class="br"><span title="${esc(lab(x))}" style="white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3">${esc(lab(x))}</span><span class="t"><i style="width:${(x.loss_amt/max*100).toFixed(1)}%"></i></span><span class="v">${esc(won(x.loss_amt))} ${lyH(x.loss_amt,x.prev_loss_amt)}</span></div>`).join('')+'</div>'}
 const daySpan=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5)+1;
-function perLabel(d0,d1){const md=d=>d.slice(5).replace('-','/');if(d0===d1)return md(d0)+`(${WD[new Date(d0+'T00:00:00').getDay()]})`;const last=new Date(+d0.slice(0,4),+d0.slice(5,7),0).getDate();if(d0.endsWith('-01')&&d1.slice(0,7)===d0.slice(0,7)&&+d1.slice(8)>=last)return (+d0.slice(5,7))+'월';return md(d0)+'~'+md(d1)}
+function perLabel(d0,d1){const yp=d0.slice(0,4)!=='2026'?d0.slice(2,4)+'년 ':'',r=_perLabel(d0,d1);return yp+r}
+function _perLabel(d0,d1){const md=d=>d.slice(5).replace('-','/');if(d0===d1)return md(d0)+`(${WD[new Date(d0+'T00:00:00').getDay()]})`;const last=new Date(+d0.slice(0,4),+d0.slice(5,7),0).getDate();if(d0.endsWith('-01')&&d1.slice(0,7)===d0.slice(0,7)&&+d1.slice(8)>=last)return (+d0.slice(5,7))+'월';return md(d0)+'~'+md(d1)}
 function lossDates(q){
   const y='2026';let m;
   if(/어제/.test(q))return['2026-11-30','2026-11-30'];
@@ -2893,7 +2895,7 @@ function localLoss(q,xf={},xlab='',rng=null){
   const r=T.loss_query({group:'product',date_from:d0,date_to:d1,filter,limit:5000});const t=r.total;
   if(!t.loss_amt)return `<p><b>${esc(scope)}</b> 내역이 없어요.</p>`;
   let h=STAMP(t.loss_rate_vs_sales!=null&&t.prev_loss_rate_vs_sales!=null?stDn(t.loss_rate_vs_sales-t.prev_loss_rate_vs_sales):stDn(t.loss_yoy,5))+`<p><b>${esc(scope)}</b> ${esc(won(t.loss_amt))} · ${t.loss_q.toLocaleString()}개${t.loss_rate_vs_sales!=null?` · 매출 대비 <b>${P1(t.loss_rate_vs_sales)}%</b>`:''}${t.share!=null&&!type?` <span style="color:var(--sub)">(로스점유비 ${t.share}%)</span>`:''}</p>`+
-    `<p>전년 ${esc(won(t.prev_loss_amt))} 대비 ${lyH(t.loss_amt,t.prev_loss_amt)} (${esc(dWon(t.loss_diff))})${t.prev_loss_rate_vs_sales!=null?` · 전년 로스율 ${P1(t.prev_loss_rate_vs_sales)}%`:''} <span style="color:var(--sub);font-size:13px">${esc(r.compare.basis)}</span></p>`;
+    `<p>${r.compare.custom?'비교 기간':'전년'} ${esc(won(t.prev_loss_amt))} 대비 ${lyH(t.loss_amt,t.prev_loss_amt)} (${esc(dWon(t.loss_diff))})${t.prev_loss_rate_vs_sales!=null?` · ${r.compare.custom?'비교 기간':'전년'} 로스율 ${P1(t.prev_loss_rate_vs_sales)}%`:''} <span style="color:var(--sub);font-size:13px">${esc(r.compare.basis)}${r.compare.custom?' '+esc(perLabel(r.compare.range[0],r.compare.range[1])):''}</span></p>`;
   if(!d0){/* 1~11월 누계로 볼 때: 누계 평균(월평균·하루 평균)도 같이 */
     const mm=T.loss_query({group:'month',filter}).items.filter(x=>x.key>='2026-01'&&x.loss_amt>0),nm=mm.length,nd=Math.round((new Date(S_END)-new Date('2026-01-01'))/864e5)+1;
     if(nm>1){const av=t.loss_amt/nm,pv=t.prev_loss_amt?t.prev_loss_amt/nm:null;
@@ -2914,6 +2916,8 @@ const stUp=(v,th=1)=>v==null?'flat':v>=th?'good':v<=-th?'bad':'flat';/* 클수�
 const stDn=(v,th=0.1)=>v==null?'flat':v<=-th?'good':v>=th?'bad':'flat';/* 작을수록 좋은 값 */
 /* ---------- 일자별 매출 엔진 (26년 + 25년 비교) ---------- */
 let DS=null;const CUR0='2026-01-01';let CUR1='2026-11-30';
+/* 기간 직접 설정에서 '비교 기간'을 따로 골랐을 때만 켜짐: 그 기간(d0~d1) 조회의 비교 대상을 전년 대신 p0~p1 로 바꿈 */
+let CMPX=null;const cmpX=(d0,d1)=>CMPX&&d0===CMPX.d0&&d1===CMPX.d1?CMPX:null;
 const shiftD=(d,n)=>{const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
 const ly=d=>(+d.slice(0,4)-1)+d.slice(4),ny=d=>(+d.slice(0,4)+1)+d.slice(4);
 const wdOf=d=>WD[new Date(d+'T00:00:00').getDay()];
@@ -2934,10 +2938,10 @@ function lossMap(group,d0,d1,filter){if(!LS)return null;const f={};if(filter.L)f
 const yoyR=(c,p)=>p?+((c-p)/p*100).toFixed(1):null;
 T.sales_daily=function({group='month',date_from,date_to,filter={},order='desc',limit=15}={}){
   filter=filter||{};const d0=date_from||CUR0,d1=date_to&&date_to<CUR1?date_to:CUR1;
-  const dow=d0===d1||group==='day'||group==='weekday'||daySpan(d0,d1)<=7;
-  const p0=dow?shiftD(d0,-364):ly(d0),p1=dow?shiftD(d1,-364):ly(d1);
+  const dow=d0===d1||group==='day'||group==='weekday'||daySpan(d0,d1)<=7,cx=cmpX(d0,d1),coff=cx?daySpan(cx.p0,d0)-1:364;
+  const p0=cx?cx.p0:dow?shiftD(d0,-364):ly(d0),p1=cx?cx.p1:dow?shiftD(d1,-364):ly(d1);
   const cm=dsAgg(group,d0,d1,filter),pm0=dsAgg(group,p0,p1,filter),pm=new Map();
-  for(const [k,v] of pm0){const kk=group==='day'?shiftD(k,364):group==='month'?ny(k):k;pm.set(kk,v)}
+  for(const [k,v] of pm0){const kk=group==='day'?shiftD(k,coff):group==='month'?(cx?k:ny(k)):k;pm.set(kk,v)}
   const lm=group==='M'||group==='hour'?null:lossMap(group,d0,d1,filter);
   const keys=new Set([...cm.keys(),...(['L','M','product'].includes(group)?pm.keys():[])]);
   let items=[...keys].map(k=>{const c=cm.get(k)||{q:0,amt:0,ds:new Set()},p=pm.get(k)||{q:0,amt:0,ds:new Set()};
@@ -2948,11 +2952,11 @@ T.sales_daily=function({group='month',date_from,date_to,filter={},order='desc',l
     if(k==='yoy')items=items.filter(x=>x.prev_amt>=100000&&x.amt>0);items.sort((a,b)=>dir*((a[k]??-1e18)-(b[k]??-1e18)))}
   const tc=dsAgg('전체',d0,d1,filter).get('전체')||{q:0,amt:0,ds:new Set()},tp=dsAgg('전체',p0,p1,filter).get('전체')||{q:0,amt:0,ds:new Set()};
   const tl=lossMap('전체',d0,d1,filter),tla=tl?(tl.get('전체')||0):null;
-  return{range:[d0,d1],compare:{range:[p0,p1],basis:dow?'전년 동요일(364일 전)':'전년 동기간(같은 날짜)'},filter,
+  return{range:[d0,d1],compare:{range:[p0,p1],custom:!!cx,basis:cx?'직접 고른 비교 기간':dow?'전년 동요일(364일 전)':'전년 동기간(같은 날짜)'},filter,
     total:{q:tc.q,amt:tc.amt,days:tc.ds.size,prev_q:tp.q,prev_amt:tp.amt,yoy:yoyR(tc.amt,tp.amt),diff:tc.amt-tp.amt,...(tl?{loss_amt:tla,loss_rate:tc.amt?+(tla/tc.amt*100).toFixed(1):null}:{})},
     items:items.slice(0,group==='day'?400:limit)}};
 const yoyH=(c,p)=>{if(!p)return c?'<span class="up">신규</span>':'';const v=(c-p)/p*100;return `<span class="${v>=0?'up':'dn'}">${v>=0?'+':''}${v.toFixed(1)}%</span>`};
-const yoyLine=(t,cmp)=>`전년 ${esc(won(t.prev_amt))} 대비 ${yoyH(t.amt,t.prev_amt)} (${esc(dWon(t.amt-t.prev_amt))}) <span style="color:var(--sub);font-size:13px">${esc(cmp.basis)} ${esc(cmp.range[0]===cmp.range[1]?cmp.range[0].slice(2).replace(/-/g,'/')+'('+wdOf(cmp.range[0])+')':cmp.range[0].slice(2).replace(/-/g,'/')+'~'+cmp.range[1].slice(5).replace('-','/'))}</span>`;
+const yoyLine=(t,cmp)=>`${cmp.custom?'비교 기간':'전년'} ${esc(won(t.prev_amt))} 대비 ${yoyH(t.amt,t.prev_amt)} (${esc(dWon(t.amt-t.prev_amt))}) <span style="color:var(--sub);font-size:13px">${esc(cmp.basis)} ${esc(cmp.range[0]===cmp.range[1]?cmp.range[0].slice(2).replace(/-/g,'/')+'('+wdOf(cmp.range[0])+')':cmp.range[0].slice(2).replace(/-/g,'/')+'~'+cmp.range[1].slice(5).replace('-','/'))}</span>`;
 /* 목록 더 보기: 앞 n개 + 나머지는 접어서 */
 function MORE(arr,n,render){arr=arr||[];if(arr.length<=n)return render(arr);return render(arr.slice(0,n))+`<details class="abcd topmore"><summary>나머지 ${arr.length-n}개 더 보기 (${n+1}위~)</summary>${render(arr.slice(n),arr)}</details>`}
 function ybars(items,lab,mx,opt){const max=mx||Math.max(...items.map(x=>x.amt),1);
@@ -2975,7 +2979,7 @@ function localSales(q,xf={},xlab='',rng=null,opt={}){
     h+=`<p><b>월별</b></p><div class="tw"><table><tr><th>월</th><th class="n">매출</th><th class="n">전년비</th><th class="n">증감</th><th class="n">로스율</th></tr>`+mo.map(x=>`<tr><td>${+x.key.slice(5)}월</td><td class="n">${esc(won(x.amt))}</td><td class="n">${yoyH(x.amt,x.prev_amt)}</td><td class="n">${esc(dWon(x.diff))}</td><td class="n">${x.loss_rate!=null?x.loss_rate+'%':'-'}</td></tr>`).join('')+'</table></div>'}
   else if(d0&&d0!==d1||/일별/.test(q)){const dd=T.sales_daily({group:'day',date_from:d0,date_to:d1,filter}).items.filter(x=>x.amt||x.prev_amt);const mx=[...dd].sort((a,b)=>b.amt-a.amt)[0],mn=[...dd].sort((a,b)=>a.amt-b.amt)[0];
     if(mx)h+=`<p>최고 ${esc(mx.key.slice(5).replace('-','/'))} ${esc(won(mx.amt))} · 최저 ${esc(mn.key.slice(5).replace('-','/'))} ${esc(won(mn.amt))}</p>`;
-    if(dd.length<=31)h+='<p><b>일별</b> (전년 동요일 대비)</p>'+ybars(dd,x=>x.key.slice(5).replace('-','/')+' '+wdOf(x.key))}
+    if(dd.length<=31)h+=`<p><b>일별</b> (${r.compare.custom?'비교 기간의 같은 순서 날 대비':'전년 동요일 대비'})</p>`+ybars(dd,x=>x.key.slice(5).replace('-','/')+' '+wdOf(x.key))}
   if(d0&&d0===d1&&!name){const hr=T.sales_daily({group:'hour',date_from:d0,date_to:d1,filter}).items;const pk=[...hr].sort((a,b)=>b.amt-a.amt)[0];if(pk)h+=`<p>피크 시간 <b>${esc(pk.key)}</b> ${esc(won(pk.amt))}</p>`;
     if(!L&&!xf.Ls)h+='<p><b>대분류별</b></p>'+ybars(T.sales_daily({group:'L',date_from:d0,date_to:d1}).items.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt),x=>x.key)}
   if((!name||r.items.length>1)&&!opt.noTop)h+=`<p><b>상품 ${/감소/.test(q)?'감소폭 ':/증가/.test(q)?'증가폭 ':''}TOP ${Math.min(10,r.items.length)}</b></p>`+MORE(r.items.filter(x=>/감소/.test(q)?x.diff<0:/증가/.test(q)?x.diff>0:x.amt>0),10,(a,all)=>ybars(a,x=>x.key,all?r.items[0].amt:0));
@@ -3123,19 +3127,30 @@ function seg(el,opts,cur,cb){el.innerHTML=opts.map(([v,l,ic])=>`<button type="bu
 const UI={sku:'ytd',sales:'ytd',loss:'ytd',ltype:'',pl:'ytd',plItem:''};
 const monthEnd=m=>`2026-${String(m).padStart(2,'0')}-${String(new Date(2026,m,0).getDate()).padStart(2,'0')}`;
 /* 기간 직접 설정: 경쟁점 오픈·행사 등 세부 기간만 따로 볼 때 (매출·로스·SKU·점유비 공통, 기기에 저장) */
-let CPER={d0:'2026-11-01',d1:'2026-11-30',memo:''};try{const o=JSON.parse(localStorage.getItem('ib_cper')||'null');if(o&&/^\d{4}-\d\d-\d\d$/.test(o.d0)&&/^\d{4}-\d\d-\d\d$/.test(o.d1))CPER={d0:o.d0,d1:o.d1,memo:String(o.memo||'').slice(0,20)}}catch(e){}
-const CP_MIN='2026-01-01';
-function setCPER(d0,d1,memo){const mx=S_END;d0=d0&&d0>=CP_MIN?d0:CP_MIN;d1=d1&&d1<=mx?d1:mx;if(d0>mx)d0=mx;if(d1<CP_MIN)d1=CP_MIN;if(d0>d1){const t=d0;d0=d1;d1=t}CPER={d0,d1,memo:String(memo==null?CPER.memo:memo).slice(0,20)};try{localStorage.setItem('ib_cper',JSON.stringify(CPER))}catch(e){}}
+let CPER={d0:'2026-11-01',d1:'2026-11-30',memo:'',p0:'',p1:''};const _isD=x=>/^\d{4}-\d\d-\d\d$/.test(x||'');try{const o=JSON.parse(localStorage.getItem('ib_cper')||'null');if(o&&_isD(o.d0)&&_isD(o.d1))CPER={d0:o.d0,d1:o.d1,memo:String(o.memo||'').slice(0,20),p0:_isD(o.p0)&&_isD(o.p1)?o.p0:'',p1:_isD(o.p0)&&_isD(o.p1)?o.p1:''}}catch(e){}
+const CP_MIN='2025-01-01';/* 데이터가 있는 첫날 (2025년 날짜도 고를 수 있음) */
+/* 탭을 그리는 동안만 비교 기간 덮어쓰기를 켬 (그리기가 끝나면 자동으로 꺼짐) */
+function cmpArm(v){CMPX=v==='c'&&CPER.p0&&CPER.p1?{d0:CPER.d0,d1:CPER.d1,p0:CPER.p0,p1:CPER.p1}:null;if(CMPX)(typeof queueMicrotask==='function'?queueMicrotask:f=>setTimeout(f,0))(()=>{CMPX=null})}
+function setCPER(d0,d1,memo,p0,p1){const mx=S_END,cl=x=>x<CP_MIN?CP_MIN:x>mx?mx:x;d0=cl(_isD(d0)?d0:CPER.d0);d1=cl(_isD(d1)?d1:CPER.d1);if(d0>d1){const t=d0;d0=d1;d1=t}
+  if(p0===undefined){p0=CPER.p0;p1=CPER.p1}if(_isD(p0)&&_isD(p1)){p0=cl(p0);p1=cl(p1);if(p0>p1){const t=p0;p0=p1;p1=t}}else{p0='';p1=''}
+  CPER={d0,d1,memo:String(memo==null?CPER.memo:memo).slice(0,20),p0,p1};try{localStorage.setItem('ib_cper',JSON.stringify(CPER))}catch(e){}}
 const perName=v=>v==='ytd'?'1~11월':v==='yday'?'어제':v==='c'?perLabel(CPER.d0,CPER.d1)+(CPER.memo?` (${CPER.memo})`:''):v+'월';
 function cperBox(el,v,rerender){if(!el||!el.insertAdjacentElement)return;let b=el.nextElementSibling;const has=b&&b.classList&&b.classList.contains('cper');if(v!=='c'){if(has)b.remove();return}
   if(!has){b=document.createElement('div');b.className='cper';el.insertAdjacentElement('afterend',b)}
-  const nd=daySpan(CPER.d0,CPER.d1),md=d=>+d.slice(5,7)+'/'+ +d.slice(8),q=(l,a,z)=>`<button type="button" data-cq="${a},${z}" class="${CPER.d0===a&&CPER.d1===z?'on':''}">${l}</button>`,E=S_END;
-  b.innerHTML=`<p class="cpt"><b>기간 직접 설정</b>경쟁점 오픈·행사·공사·날씨처럼 <u>특정 기간만 따로</u> 봐야 할 때 써요. 시작일과 끝일을 고르면 그 기간 실적을 전년과 비교해 줘요.</p>
-<div class="cpr"><label>시작일<input type="date" data-cp="d0" min="${CP_MIN}" max="${E}" value="${CPER.d0}"></label><i>~</i><label>끝일<input type="date" data-cp="d1" min="${CP_MIN}" max="${E}" value="${CPER.d1}"></label><label class="cpm">메모 (선택)<input type="text" data-cp="memo" maxlength="20" placeholder="예: 경쟁점 오픈 후" value="${esc(CPER.memo||'')}"></label></div>
-<div class="cpq"><span>빠른 선택</span>${q('최근 1주',shiftD(E,-6),E)}${q('최근 2주',shiftD(E,-13),E)}${q('최근 4주',shiftD(E,-27),E)}${q('최근 8주',shiftD(E,-55),E)}</div>
-<p class="cps">지금 보는 기간 <b>${md(CPER.d0)} ~ ${md(CPER.d1)}</b> · ${nd}일${CPER.memo?` · ${esc(CPER.memo)}`:''} · 전년 비교는 ${nd<=7?'같은 요일(364일 전)':'같은 날짜'} 기준 · 데이터는 1/1 ~ ${md(E)}까지 있어요 · 이 설정은 매출·로스·SKU·점유비 탭에 같이 적용돼요.</p>`;
-  b.onchange=e=>{const t=e.target,k=t&&t.dataset&&t.dataset.cp;if(!k)return;const g=n=>b.querySelector(`[data-cp=${n}]`).value;if(k!=='memo'&&!/^\d{4}-\d\d-\d\d$/.test(t.value))return;setCPER(g('d0'),g('d1'),g('memo'));rerender()};
-  b.onclick=e=>{const t=e.target.closest&&e.target.closest('[data-cq]');if(!t)return;const [a,z]=t.dataset.cq.split(',');setCPER(a,z);rerender()}}
+  const nd=daySpan(CPER.d0,CPER.d1),md=d=>(d.slice(0,4)!=='2026'?d.slice(2,4)+'년 ':'')+ +d.slice(5,7)+'/'+ +d.slice(8),E=S_END,cus=!!(CPER.p0&&CPER.p1),q=(l,a,z)=>`<button type="button" data-cq="${a},${z}" class="${CPER.d0===a&&CPER.d1===z?'on':''}">${l}</button>`;
+  const ap0=nd<=7?shiftD(CPER.d0,-364):ly(CPER.d0),ap1=nd<=7?shiftD(CPER.d1,-364):ly(CPER.d1),bf1=shiftD(CPER.d0,-1),bf0=shiftD(CPER.d0,-nd),noPrev=ap1<CP_MIN;
+  const pq=(l,a,z,on)=>`<button type="button" data-pq="${a},${z}" class="${on?'on':''}">${l}</button>`;
+  b.innerHTML=`<p class="cpt"><b>기간 직접 설정</b>경쟁점 오픈·행사·공사·날씨처럼 <u>특정 기간만 따로</u> 봐야 할 때 써요. 볼 기간과, 그 기간을 무엇과 비교할지(전년 또는 원하는 기간)를 고를 수 있어요.</p>
+<div class="cpg"><span class="cpl">볼 기간</span><div class="cpr"><label>시작일<input type="date" data-cp="d0" min="${CP_MIN}" max="${E}" value="${CPER.d0}"></label><i>~</i><label>끝일<input type="date" data-cp="d1" min="${CP_MIN}" max="${E}" value="${CPER.d1}"></label><label class="cpm">메모 (선택)<input type="text" data-cp="memo" maxlength="20" placeholder="예: 경쟁점 오픈 후" value="${esc(CPER.memo||'')}"></label></div>
+<div class="cpq"><span>빠른 선택</span>${q('최근 1주',shiftD(E,-6),E)}${q('최근 2주',shiftD(E,-13),E)}${q('최근 4주',shiftD(E,-27),E)}${q('최근 8주',shiftD(E,-55),E)}${q('작년 12월','2025-12-01','2025-12-31')}</div></div>
+<div class="cpg"><span class="cpl">비교 기간 <em>${cus?'직접 설정':'자동 · 전년'}</em></span><div class="cpr"><label>시작일<input type="date" data-cp="p0" min="${CP_MIN}" max="${E}" value="${cus?CPER.p0:(noPrev?'':ap0)}"></label><i>~</i><label>끝일<input type="date" data-cp="p1" min="${CP_MIN}" max="${E}" value="${cus?CPER.p1:(noPrev?'':ap1)}"></label></div>
+<div class="cpq"><span>빠른 선택</span>${pq('전년 같은 기간 (자동)','','',!cus)}${bf0>=CP_MIN?pq(`바로 앞 ${nd}일 (${md(bf0)}~${md(bf1)})`,bf0,bf1,cus&&CPER.p0===bf0&&CPER.p1===bf1):''}</div></div>
+<p class="cps">지금 <b>${md(CPER.d0)} ~ ${md(CPER.d1)}</b> (${nd}일${CPER.memo?` · ${esc(CPER.memo)}`:''})${noPrev&&!cus?'을 보고 있어요 (비교 대상 없음).':`을 <b>${cus?`${md(CPER.p0)} ~ ${md(CPER.p1)}`:`${md(ap0)} ~ ${md(ap1)}`}</b> ${cus?`(${daySpan(CPER.p0,CPER.p1)}일 · 직접 설정)`:`(전년 ${nd<=7?'같은 요일':'같은 날짜'})`}과 비교 중이에요.`}${cus?` 화면에 '전년'이라고 적힌 숫자는 이 비교 기간 숫자예요.${daySpan(CPER.p0,CPER.p1)!==nd?' 두 기간의 날 수가 달라서 합계 비교는 감안해서 보세요.':''}`:''}${noPrev&&!cus?' 2025년 기간은 그 전년(2024년) 데이터가 없어서, 비교하려면 아래 비교 기간을 직접 골라 주세요.':''} 데이터는 25년 1/1 ~ 26년 ${+E.slice(5,7)}/${+E.slice(8)}까지 있고, 이 설정은 매출·로스·SKU·점유비 탭에 같이 적용돼요.</p>`;
+  b.onchange=e=>{const t=e.target,k=t&&t.dataset&&t.dataset.cp;if(!k)return;const g=n=>{const i=b.querySelector(`[data-cp=${n}]`);return i?i.value:''};
+    /* 시작일을 끝일보다 뒤로(또는 끝일을 시작일보다 앞으로) 고르면 반대쪽 날짜를 같은 날로 맞춤 */
+    if(k==='p0'||k==='p1'){let a=g('p0'),z=g('p1');if(_isD(a)&&_isD(z)){if(a>z){if(k==='p0')z=a;else a=z}setCPER(CPER.d0,CPER.d1,null,a,z)}else if(!a&&!z)setCPER(CPER.d0,CPER.d1,null,'','');else if(_isD(a)||_isD(z)){const one=_isD(a)?a:z;setCPER(CPER.d0,CPER.d1,null,one,one)}else return}
+    else{if(k!=='memo'&&!_isD(t.value))return;let a=g('d0'),z=g('d1');if(_isD(a)&&_isD(z)&&a>z){if(k==='d0')z=a;else if(k==='d1')a=z}setCPER(a,z,g('memo'))}rerender()};
+  b.onclick=e=>{const t=e.target.closest&&e.target.closest('[data-cq],[data-pq]');if(!t)return;if(t.dataset.cq!=null){const [a,z]=t.dataset.cq.split(',');setCPER(a,z,null)}else{const [a,z]=t.dataset.pq.split(',');setCPER(CPER.d0,CPER.d1,null,a||'',z||'')}rerender()}}
 function perOpts(maxM){const o=[['ytd',`누적 1~${maxM}월`]];for(let m=maxM;m>=1;m--)o.push([String(m),`${m}월`]);o.push(['yday','어제']);o.push(['c','기간 설정']);return o}
 function rangeOf(v){if(v==='c')return[CPER.d0,CPER.d1];if(v==='ytd')return[null,null];if(v==='yday')return['2026-11-30','2026-11-30'];return[`2026-${v.padStart(2,'0')}-01`,monthEnd(+v)]}
 const qOf=v=>v==='ytd'||v==='c'?'':v==='yday'?'어제 ':`${v}월 `;
@@ -3149,7 +3164,7 @@ function partBar(el,rerender){seg(el,PARTS.map(x=>[x[0],x[1],ICON[PICON[x[0]]]])
   try{const sec=el.closest&&el.closest('section');if(!sec||!sec.querySelector)return;let b=sec.querySelector(':scope > .pbanner');
     if(!b){const c=sec.querySelector(':scope > .cards');b=document.createElement('div');b.className='pbanner';if(c&&c.parentNode===sec)sec.insertBefore(b,c);else sec.appendChild(b)}
     const P=PARTS.find(x=>x[0]===PART)||PARTS[0];b.className='pbanner p-'+(P[0]||'all');b.innerHTML=`<span class="pbi">${ICON[PICON[P[0]]]||''}</span><span><b>${esc(P[0]?P[1]:'전체 매장')}</b> 데이터를 보고 있어요${P[2]?` <em>(${esc(P[2].join('·'))})</em>`:''}</span>`}catch(e){}}
-function renderSales(){if(!DS)return;const v=UI.sales,[d0,d1]=rangeOf(v);const [pk,pl,Ls]=partOf(PART);const xf=Ls?{Ls}:{};
+function renderSales(){if(!DS)return;const v=UI.sales,[d0,d1]=rangeOf(v);cmpArm(v);const [pk,pl,Ls]=partOf(PART);const xf=Ls?{Ls}:{};
   partBar($('#salesPart'),renderSales);seg($('#salesPer'),perOpts(11),v,x=>{UI.sales=x;renderSales()});cperBox($('#salesPer'),v,renderSales);
   $('#salesMain').innerHTML=salesLine(xf,/^\d+$/.test(v)?+v:null,Ls?pl:'전체 매장',v==='c'?[d0,d1]:null)+(v==='ytd'?localSales('월별 매출',xf,Ls?pl:'',null,{noTop:1}):localSales(qOf(v)+'매출',xf,Ls?pl:'',v==='c'?[d0,d1]:null,{noTop:1}));/* 상품 TOP은 아래 카드에만 (중복 X) */
   const gk=Ls?'M':'L';$('#catsT').textContent=Ls?`${pl} 중분류별`:'대분류별';
@@ -3170,7 +3185,7 @@ function gmq(){if(_GMQ)return _GMQ;const D=DS,M=new Map();for(const r of D.r){if
 const NOSKU_L=['소모품','소모','장비,기타','재료','케이터링'],OPT_RE=/추가$|변경\)?$|사이즈업|^해피오더\)옵션|얼음컵|케이터링G/;
 const isOpt=i=>{const p=DS.p[i];return NOSKU_L.includes(p[0])||OPT_RE.test(p[3]||'')||/_(체인지|추가)$/.test(p[2]||'')};
 const skuOK=(i,lo,hi)=>{if(isOpt(i))return false;const o=gmq().get(i)||{},a=lo.slice(0,7),b=hi.slice(0,7);for(const m in o)if(m>=a&&m<=b&&o[m]>MIS_MAX)return true;return false};
-function skuCalc(d0,d1,Ls){const D=DS,days=D.days,lo=d0||'2026-01-01',hi=d1||S_END,py=x=>(+x.slice(0,4)-1)+x.slice(4),plo=py(lo),phi=py(hi);
+function skuCalc(d0,d1,Ls){const D=DS,days=D.days,lo=d0||'2026-01-01',hi=d1||S_END,py=x=>(+x.slice(0,4)-1)+x.slice(4),scx=cmpX(lo,hi),plo=scx?scx.p0:py(lo),phi=scx?scx.p1:py(hi);
   const cur=new Map(),prv=new Map(),ok=i=>{const p=D.p[i];return (!Ls||Ls.includes(p[0]))&&(!SKUF||SKUF(p))},mq=new Map(),add=(M,i,m,q)=>{const o=M.get(i)||{};o[m]=(o[m]||0)+q;M.set(i,o)},pmq=new Map();
   let allAmt=0,allPAmt=0;
   for(const r of D.r){const d=days[r[0]];if(!ok(r[1])||!(r[3]>0))continue;
@@ -3204,7 +3219,7 @@ function renderSku(){if(!DS)return;const ck=$('#skuCk'),O=SKUSP[PART],k=O&&O.som
   if(ck){ck.hidden=!O;if(O)seg(ck,O.map(x=>[x[0],x[1]]),k,x=>{UI.skuSp[PART]=x;renderSku()})}
   SKUF=o&&o[2]||null;SKUTY=!!SKUF&&PART==='cake';
   try{_renderSku();if(SKUF){const t=$('#skuT');if(t)t.textContent=t.textContent.replace(/^\S+ SKU 현황/,o[1]+' SKU 현황');const g=$('#skuGT');if(g)g.textContent=o[1]+(SKUTY?' 종류별 SKU':' 중분류별 SKU')}}finally{SKUF=null;SKUTY=false}}
-function _renderSku(){if(!DS)return;const v=UI.sku,[d0,d1]=rangeOf(v);const [pk,pl,Ls]=partOf(PART);
+function _renderSku(){if(!DS)return;const v=UI.sku,[d0,d1]=rangeOf(v);cmpArm(v);const [pk,pl,Ls]=partOf(PART);
   partBar($('#skuPart'),renderSku);seg($('#skuPer'),perOpts(11),v,x=>{UI.sku=x;renderSku()});cperBox($('#skuPer'),v,renderSku);
   const R=skuCalc(d0,d1,Ls),sg=x=>(x>0?'+':'')+x,per=perName(v);
   $('#skuT').textContent=(Ls?pl+' ':'전체 매장 ')+'SKU 현황';$('#skuS').textContent=`26년 ${per} vs 25년 같은 기간 · 한 달에 1~3개만 찍힌 상품(펀칭 실수)과 옵션(샷추가·사이즈업·오트변경 등)·케이터링류·소모품은 SKU에서 뺌 (매출 합계에는 포함)`;
@@ -3224,7 +3239,7 @@ function _renderSku(){if(!DS)return;const v=UI.sku,[d0,d1]=rangeOf(v);const [pk,
   $('#skuNew').innerHTML=lst(R.nw.slice(0,15),x=>`<tr><td>${esc(x.name)}${isSeason(x.name)?' <span class="pdt h24">시즌</span>':''}</td><td class="n">${esc(won(x.amt))}</td></tr>`)+(R.nw.length>15?`<p class="s">외 ${R.nw.length-15}개</p>`:'');
   $('#skuGone').innerHTML=lst(R.gone.slice(0,15),x=>`<tr><td>${esc(x.name)}${isSeason(x.name)?' <span class="pdt h24">시즌</span>':''}</td><td class="n">${esc(won(x.prev))}</td></tr>`)+(R.gone.length>15?`<p class="s">외 ${R.gone.length-15}개</p>`:'');
 }
-function renderLoss(){if(!LS)return;const v=UI.loss,[d0,d1]=rangeOf(v),t=UI.ltype;const [pk,pl,Ls]=partOf(PART);const xf=Ls?{Ls}:{};
+function renderLoss(){if(!LS)return;const v=UI.loss,[d0,d1]=rangeOf(v),t=UI.ltype;cmpArm(v);const [pk,pl,Ls]=partOf(PART);const xf=Ls?{Ls}:{};
   partBar($('#lossPart'),renderLoss);seg($('#lossPer'),perOpts(11),v,x=>{UI.loss=x;renderLoss()});cperBox($('#lossPer'),v,renderLoss);
   seg($('#lossType'),[['','전체 로스'],['폐기·기부','폐기·기부'],['간식','간식 (직원)'],['고객증정','고객증정']],t,x=>{UI.ltype=x;renderLoss()});
   const q=qOf(v)+(t&&t!=='기타'?t+' ':'')+'로스';
@@ -3680,11 +3695,11 @@ function salesLineDay(xf,sel,pname,rng){const mm=String(sel||1).padStart(2,'0'),
     if(e0*e1<0){const t=e0/(e0-e1),xm=X(i)+(X(i+1)-X(i))*t,vm=a.amt+(b.amt-a.amt)*t;band+=seg(X(i),a.amt,a.prev_amt,xm,vm,vm,e0>0)+seg(xm,vm,vm,X(i+1),b.amt,b.prev_amt,e1>0)}else band+=seg(X(i),a.amt,a.prev_amt,X(i+1),b.amt,b.prev_amt,e0+e1>=0)}
   const bi=R.reduce((m,x,i)=>x.amt>R[m].amt?i:m,0),wi=R.reduce((m,x,i)=>x.amt<R[m].amt?i:m,0);
   const stp=Math.max(1,Math.ceil(n/7)),big=n>70;const pts=R.map((x,i)=>{const dt=new Date(x.key+'T00:00:00'),dw=dt.getDay(),we=dw===0||dw===6,dd=+x.key.slice(8),up=x.amt>=(x.prev_amt||0);
-    return `<circle cx="${X(i).toFixed(1)}" cy="${Y(x.amt).toFixed(1)}" r="${i===bi?5.5:big?(we?2.2:1.2):we?3.6:2.2}" fill="${i===bi?'#f6c56b':'#6f9650'}" stroke="#5b4636" stroke-width="${(we&&!big)||i===bi?1.5:0}"><title>${md(x.key)}(${'일월화수목금토'[dw]}) ${won(x.amt)} · 전년 같은 요일 ${won(x.prev_amt||0)}${x.prev_amt?' ('+(up?'+':'')+x.yoy.toFixed(0)+'%)':''}</title></circle>`+
+    return `<circle cx="${X(i).toFixed(1)}" cy="${Y(x.amt).toFixed(1)}" r="${i===bi?5.5:big?(we?2.2:1.2):we?3.6:2.2}" fill="${i===bi?'#f6c56b':'#6f9650'}" stroke="#5b4636" stroke-width="${(we&&!big)||i===bi?1.5:0}"><title>${md(x.key)}(${'일월화수목금토'[dw]}) ${won(x.amt)} · ${rng&&CMPX?'비교 기간':'전년 같은 요일'} ${won(x.prev_amt||0)}${x.prev_amt?' ('+(up?'+':'')+x.yoy.toFixed(0)+'%)':''}</title></circle>`+
       ((rng?(i%stp===0&&n-1-i>=stp/2||i===n-1):(dd===1||dd%5===0||i===n-1&&dd%5>2))?`<text x="${X(i).toFixed(1)}" y="${H-10}" text-anchor="middle" class="lgx">${rng?md(x.key):dd+'일'}</text>`:'')}).join('');
   const lab=(i,t,c,dy)=>`<text x="${Math.min(W-60,Math.max(pl+50,X(i))).toFixed(1)}" y="${(Y(R[i].amt)+dy).toFixed(1)}" text-anchor="middle" class="lga" fill="${c}">${t} ${rng?md(R[i].key):+R[i].key.slice(8)+'일'} ${esc(won(R[i].amt))}</text>`;
   const up=R.filter(x=>x.prev_amt&&x.amt>=x.prev_amt).length,dn=R.filter(x=>x.prev_amt&&x.amt<x.prev_amt).length;
-  return `<div class="lgw"><p class="sixt" style="margin:0 0 2px">${pname?esc(pname)+' · ':''}${rng?esc(perName('c')):+sel+'월'} 일별 매출 흐름 <span>실선 = 올해 · 점선 = 전년 같은 요일 · <i class="lgk u"></i>전년보다 많은 날 ${up}일 · <i class="lgk d"></i>적은 날 ${dn}일 · 큰 점 = 주말</span></p><svg viewBox="0 0 ${W} ${H}" class="lgs" role="img" aria-label="${rng?'설정한 기간':+sel+'월'} 일별 매출 올해와 전년">${g}${band}<path d="${path('prev_amt')}" class="lgp"/><path d="${path('amt')}" class="lgc"/>${pts}${lab(bi,'최고','#2b8a3e',-11)}${wi!==bi?lab(wi,'최저','#c0392b',16):''}</svg></div>`}
+  return `<div class="lgw"><p class="sixt" style="margin:0 0 2px">${pname?esc(pname)+' · ':''}${rng?esc(perName('c')):+sel+'월'} 일별 매출 흐름 <span>실선 = ${rng?'고른 기간':'올해'} · 점선 = ${rng&&CMPX?'비교 기간(같은 순서 날)':'전년 같은 요일'} · <i class="lgk u"></i>${rng&&CMPX?'비교 기간':'전년'}보다 많은 날 ${up}일 · <i class="lgk d"></i>적은 날 ${dn}일 · 큰 점 = 주말</span></p><svg viewBox="0 0 ${W} ${H}" class="lgs" role="img" aria-label="${rng?'설정한 기간':+sel+'월'} 일별 매출 올해와 전년">${g}${band}<path d="${path('prev_amt')}" class="lgp"/><path d="${path('amt')}" class="lgc"/>${pts}${lab(bi,'최고','#2b8a3e',-11)}${wi!==bi?lab(wi,'최저','#c0392b',16):''}</svg></div>`}
 function salesLine(xf,sel,pname,rng){if(rng){return salesLineDay(xf,null,pname,rng)}if(sel){const d=salesLineDay(xf,sel,pname);if(d)return d}
   const R=T.sales_daily({group:'month',date_from:'2026-01-01',date_to:S_END,filter:xf,limit:99}).items.filter(x=>x.key>='2026-01').sort((a,b)=>a.key.localeCompare(b.key));if(!R.length)return '';
   const W=640,H=230,pl=44,pr=14,pt=34,pb=30,mx=Math.max(...R.map(x=>Math.max(x.amt,x.prev_amt||0)))*1.08,mn=Math.min(...R.map(x=>Math.min(x.amt,x.prev_amt||x.amt)))*.85;
@@ -3725,7 +3740,7 @@ const SHUI={per:'ytd'};
 function shTable(L,tot,ptot,lab,top){const r1=v=>Math.round(v*10)/10;const rows=L.filter(x=>x.amt>0||x.prev_amt>0).sort((a,b)=>b.amt-a.amt).slice(0,top||99);const mx=Math.max(...rows.map(x=>x.amt/tot*100),1);
   return `<div class="scroll"><table class="pls shr"><tr><th>${lab}</th><th class="n">매출</th><th class="n">점유비</th><th class="n">전년 점유비</th><th class="n">증감</th></tr>`+rows.map(x=>{const c=tot?r1(x.amt/tot*100):0,p=ptot?r1((x.prev_amt||0)/ptot*100):0,d=r1(c-p);
    return `<tr><td>${esc(x.key)}</td><td class="n">${esc(won(x.amt))}</td><td class="n"><span class="shbar"><i style="width:${(c/mx*100).toFixed(0)}%"></i></span><b>${c.toFixed(1)}%</b></td><td class="n">${p.toFixed(1)}%</td><td class="n"><span class="dlt ${Math.abs(d)<0.05?'':d>0?'up':'dn'}">${d>0?'+':''}${d.toFixed(1)}%p</span></td></tr>`}).join('')+'</table></div>'}
-function renderShare(){if(!DS)return;const v=SHUI.per,[d0,d1]=rangeOf(v);const [pk,pl,Ls]=partOf(PART);
+function renderShare(){if(!DS)return;const v=SHUI.per,[d0,d1]=rangeOf(v);cmpArm(v);const [pk,pl,Ls]=partOf(PART);
   partBar($('#shPart'),renderShare);seg($('#shPer'),perOpts(11),v,x=>{SHUI.per=x;renderShare()});cperBox($('#shPer'),v,renderShare);
   const per=perName(v);
   const A=T.sales_daily({group:'L',date_from:d0,date_to:d1,limit:99});const tot=A.total.amt,ptot=A.total.prev_amt;
