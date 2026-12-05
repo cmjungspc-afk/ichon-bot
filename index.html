@@ -2416,19 +2416,19 @@ html #rptx .rk.g span,html #rptx .rk.b span{font-size:11px!important;font-weight
 #rptx section{padding:11px!important;margin-bottom:10px!important}
 #rptx h3{font-size:14px!important}
 /* 중분류 미니 도넛 */
-#rptx .rminis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-@media(max-width:400px){#rptx .rminis{grid-template-columns:1fr 1fr}}
+#rptx .rminis{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+@media(max-width:400px){#rptx .rminis{grid-template-columns:1fr}}
 #rptx .rmini{border:1px solid var(--ln);border-radius:11px;padding:8px;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;min-width:0}
 #rptx .rmini>b{grid-column:1/-1;font-size:12.5px;color:var(--ink)!important}
 #rptx .rmini .dn{margin:0;color:var(--ink)}#rptx .rmini .dn svg{width:68px;height:68px}
 #rptx .rmini .dnc2{font-size:13px!important}
 #rptx .rmini ul{list-style:none;margin:0;padding:0;min-width:0}
-#rptx .rmini li{display:grid;grid-template-columns:7px 1fr auto;gap:4px;align-items:center;font-size:10.5px;line-height:1.5}
+#rptx .rmini li{display:grid;grid-template-columns:7px minmax(0,1fr) auto;gap:6px;align-items:center;font-size:10.5px;line-height:1.55}
 #rptx .rmini li i{width:7px;height:7px;border-radius:50%}#rptx .rmini li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rptx .rmini li em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
 #rptx .rduo .dn svg{width:140px;height:140px}
 
 @media(max-width:480px){#rptx .rminis{grid-template-columns:1fr!important}}
-#rptx .rmini ul{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#rptx .rmini ul{display:grid;grid-template-columns:1fr;gap:0}/* 이름이 잘리지 않게 한 줄에 하나씩 */
 #rptx .rmini li{font-size:11.5px!important}
 #rptx .rmini .dnc2{font-size:12.5px!important}
 .dnw2 .dnpair{flex-wrap:nowrap!important;gap:10px!important}.dnw2 .dn{flex:0 1 158px;min-width:0}.dnw2 .dn svg{width:100%!important;max-width:100%!important;height:auto!important;display:block;overflow:visible}.dnw2 .dnpair{padding:0 4px}
