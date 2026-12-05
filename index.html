@@ -2214,13 +2214,18 @@ html .tyneon.on,html:not(.dark) .tyneon.on{background:#24272c;border-color:#5b60
 </style>
 <style id="rptcss">
 /* 감산·증산 목록 */
-.pbanner .adjdl{order:9;margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;font:inherit;font-family:"Noto Sans KR",sans-serif;font-size:13.5px;font-weight:800;padding:9px 12px;border-radius:10px;border:2px solid #5b4636;background:#5b4636;color:#fff;cursor:pointer;white-space:nowrap}
+.pbanner .adjdls{order:9;margin-left:auto;flex:none;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.pbanner .adjdl{flex:none;display:inline-flex;align-items:center;gap:6px;font:inherit;font-family:"Noto Sans KR",sans-serif;font-size:13.5px;font-weight:800;padding:9px 12px;border-radius:10px;border:2px solid #5b4636;background:#5b4636;color:#fff;cursor:pointer;white-space:nowrap}
+.pbanner .adjdl.img{background:#fff;color:#5b4636}
 .pbanner .adjdl:disabled{opacity:.6}
 html.tech .pbanner .adjdl{background:var(--acc)!important;border:1px solid var(--acc)!important;border-radius:6px!important;color:#0b0f14!important;box-shadow:0 0 14px rgba(200,255,46,.35)}
 html.tech .pbanner .adjdl *{color:#0b0f14!important}
+html.tech .pbanner .adjdl.img{background:transparent!important;color:var(--acc)!important;box-shadow:none}html.tech .pbanner .adjdl.img *{color:var(--acc)!important}
 html.tech:not(.tdark) .pbanner .adjdl{background:var(--acct)!important;border-color:var(--acct)!important;box-shadow:none}
+html.tech:not(.tdark) .pbanner .adjdl.img{background:transparent!important;color:var(--acct)!important}html.tech:not(.tdark) .pbanner .adjdl.img *{color:var(--acct)!important}
 html.tech.report .pbanner .adjdl{background:var(--ink)!important;border-color:var(--ink)!important;border-radius:0!important;box-shadow:none;color:var(--surf)!important}html.tech.report .pbanner .adjdl *{color:var(--surf,#fff)!important}
-@media(max-width:520px){.pbanner{flex-wrap:wrap}.pbanner .adjdl{padding:8px 10px;font-size:12.5px}}
+html.tech.report .pbanner .adjdl.img{background:transparent!important;color:var(--ink)!important}html.tech.report .pbanner .adjdl.img *{color:var(--ink)!important}
+@media(max-width:700px){.pbanner{flex-wrap:wrap}.pbanner .adjdls{width:100%;margin-left:0}.pbanner .adjdl{flex:1 1 0;justify-content:center;padding:9px 8px;font-size:12.5px}}
 .adjh{display:flex;gap:8px;align-items:center;font-size:11px;opacity:.6;padding:0 0 3px;border-bottom:1px solid var(--line)}.adjh span{flex:1}.adjh em{font-style:normal;font-weight:700;min-width:66px;text-align:center}
 .adjc .an small u{text-decoration:none;font-weight:700;opacity:.95;margin-right:3px}.adjc .an small.kp{opacity:.4}
 .adjc .aq.kp{opacity:.3;font-size:16px}
@@ -3453,11 +3458,44 @@ function adjWorkbook(D){const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('증�
   block('감산해야 할 것',D.dn,-1,D.sum.dn);block('증산해야 할 것',D.up,1,D.sum.up);
   line('※ 최근 4주 평균으로 계산한 추천이에요. 한 번에 다 바꾸기보다 1~2주 보면서 조정해 주세요.',{size:9,color:'FF555555'});
   ws.views=[{showGridLines:false}];return wb}
-async function adjExport(Ls,pl,btn){const lab=btn&&btn.querySelector('span'),o=lab?lab.textContent:'';const say=t=>{if(lab)lab.textContent=t};
-  try{if(btn)btn.disabled=true;say('만드는 중…');await tyLoadXL();const D=adjSheetData(Ls,pl);if(!D.dn.length&&!D.up.length){say('조정할 상품 없음');return}
-    const buf=await adjWorkbook(D).xlsx.writeBuffer(),bl=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),u=URL.createObjectURL(bl),a=document.createElement('a');
-    a.href=u;a.download=adjFileName(D);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);say('✓ 저장했어요')}
-  catch(e){say('저장 실패 · 다시 눌러 주세요')}finally{if(btn)btn.disabled=false;setTimeout(()=>{if(lab&&lab.isConnected!==false)lab.textContent=o},2600)}}
+/* 증감산표를 이미지(PNG)로 — 엑셀과 같은 표를 캔버스에 그림 (카톡 공유용, 흰 바탕) */
+function adjCanvas(D){const CW=[40,58,270,60,60,66,60,60,66,66,66,150],PAD=24,W=CW.reduce((a,b)=>a+b,0)+PAD*2,RH=32,HH=26,FF='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  const X=[PAD];CW.forEach((w,i)=>X.push(X[i]+w));
+  const blkH=n=>36+HH*2+(n?n*RH:RH)+18,H=PAD+40+22+20+14+blkH(D.dn.length)+blkH(D.up.length)+26+PAD;
+  const sc=Math.max(1,Math.min(2,Math.sqrt(13e6/(W*H)))),cv=document.createElement('canvas');cv.width=Math.round(W*sc);cv.height=Math.round(H*sc);
+  const g=cv.getContext('2d');g.scale(sc,sc);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textBaseline='middle';
+  const font=(px,b)=>{g.font=`${b?700:400} ${px}px ${FF}`};
+  const txt=(t,x,y,w,o={})=>{t=String(t);let px=o.px||13;font(px,o.b);while(px>10&&g.measureText(t).width>w-10){px-=.5;font(px,o.b)}if(g.measureText(t).width>w-10){while(t.length>1&&g.measureText(t+'…').width>w-10)t=t.slice(0,-1);t+='…'}
+    g.fillStyle=o.c||'#111';g.textAlign=o.al||'center';g.fillText(t,o.al==='left'?x+6:x+w/2,y)};
+  const box=(x,y,w,h,bg)=>{if(bg){g.fillStyle=bg;g.fillRect(x,y,w,h)}g.strokeStyle='#9aa3ad';g.lineWidth=1;g.strokeRect(x+.5,y+.5,w,h)};
+  let y=PAD;const t=new Date();
+  txt(`PC이촌점 ${D.part} 증감산표 (평일 / 주말)`,PAD,y+20,W-PAD*2,{px:23,b:1});y+=40;
+  txt(`기준: 최근 4주 ${D.range} 하루 평균 · 평일 = 월~금, 주말 = 토·일 · 뽑은 날 ${t.getMonth()+1}/${t.getDate()}`,PAD,y+11,W-PAD*2,{px:13});y+=22;
+  txt(`현재 = 지금 하루에 만드는 수량(판매 + 남은 것) · 감산 = 하루 남는 만큼 · 증산 = 하루 판매의 20% · "–" = 그 요일대는 그대로`,PAD,y+10,W-PAD*2,{px:12,c:'#555'});y+=20+14;
+  const block=(title,rows,s,sum)=>{const col=s<0?'#1d4ed8':'#dc2626',bg=s<0?'#dbeafe':'#fee2e2',sg=s<0?'−':'+';
+    g.fillStyle=bg;g.fillRect(PAD,y,W-PAD*2,30);txt(`${title}  —  ${rows.length}개 품목 · 평일 하루 ${sg}${sum.wk}개 · 주말 하루 ${sg}${sum.we}개`,PAD+4,y+15,W-PAD*2,{px:15,b:1,c:col,al:'left'});y+=36;
+    const hb='#374151',hc={px:12.5,b:1,c:'#fff'};
+    [[0,'No'],[1,'파트'],[2,'상품'],[11,'비고']].forEach(([i,l])=>{box(X[i],y,CW[i],HH*2,hb);txt(l,X[i],y+HH,CW[i],hc)});
+    [[3,'평일 (월~금)',3],[6,'주말 (토·일)',3],[9,s<0?'남은 비율 (%)':'하루 판매 (개)',2]].forEach(([i,l,n])=>{const w=X[i+n]-X[i];box(X[i],y,w,HH,hb);txt(l,X[i],y+HH/2,w,hc)});
+    ['현재','조정','조정 후','현재','조정','조정 후','평일','주말'].forEach((l,k)=>{const i=3+k;box(X[i],y+HH,CW[i],HH,hb);txt(l,X[i],y+HH*1.5,CW[i],hc)});y+=HH*2;
+    if(!rows.length){box(PAD,y,W-PAD*2,RH);txt(s<0?'줄일 상품이 없어요.':'늘릴 상품이 없어요.',PAD,y+RH/2,W-PAD*2,{px:13,c:'#555'});y+=RH+18;return}
+    rows.forEach((v,ri)=>{const zb=ri%2?'#f6f7f9':null;v.forEach((x,i)=>{const adj=i===4||i===7,num=typeof x==='number';
+        box(X[i],y,CW[i],RH,adj&&num?bg:zb);
+        let tx=x,o={px:13};if(adj){if(num){tx=(x>0?'+':'−')+Math.abs(x);o={px:16,b:1,c:col}}else o={px:13,c:'#9ca3af'}}
+        else if(i===5||i===8)o={px:15,b:num};else if(i===9||i===10){if(num)tx=x.toFixed(1)}else if(i===2)o={px:14,al:'left',b:0};else if(i===11)o={px:12,al:'left',c:'#444'};else if(i===0)o={px:12,c:'#666'};
+        txt(tx,X[i],y+RH/2+.5,CW[i],o)});y+=RH});
+    y+=18};
+  block('감산해야 할 것',D.dn,-1,D.sum.dn);block('증산해야 할 것',D.up,1,D.sum.up);
+  txt('※ 최근 4주 평균으로 계산한 추천이에요. 한 번에 다 바꾸기보다 1~2주 보면서 조정해 주세요.',PAD,y+10,W-PAD*2,{px:12,c:'#555',al:'left'});
+  return cv}
+async function adjExport(Ls,pl,btn,kind){const lab=btn&&btn.querySelector('span'),o=lab?lab.textContent:'';const say=t=>{if(lab)lab.textContent=t};
+  const save=(bl,name)=>{const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+  try{if(btn)btn.disabled=true;say('만드는 중…');const D=adjSheetData(Ls,pl);if(!D.dn.length&&!D.up.length){say('조정할 상품 없음');return}
+    if(kind==='img'){try{if(document.fonts&&document.fonts.load)await Promise.race([Promise.all([document.fonts.load('700 14px "Noto Sans KR"'),document.fonts.load('400 14px "Noto Sans KR"')]),new Promise(z=>setTimeout(z,2500))])}catch(e){}
+      const cv=adjCanvas(D),bl=await new Promise(ok=>cv.toBlob(ok,'image/png'));if(!bl)throw new Error('img');save(bl,adjFileName(D).replace(/\.xlsx$/,'.png'))}
+    else{await tyLoadXL();const buf=await adjWorkbook(D).xlsx.writeBuffer();save(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),adjFileName(D))}
+    say('✓ 저장했어요')}
+  catch(e){say('저장 실패 · 다시 눌러 주세요')}finally{if(btn)btn.disabled=false;setTimeout(()=>{if(lab)lab.textContent=o},2600)}}
 function adjHtml(Ls,md){const A=adjLists(Ls),sum=A.sum,SG=md==='wk'||md==='we'?ADJ_SEG.filter(z=>z[0]===md):ADJ_SEG,one=SG.length===1,pick=a=>one?a.filter(o=>o[md]).sort((p,q)=>q[md].n-p[md].n||q.w-p.w):a,dn=pick(A.dn),up=pick(A.up);if(!A.dn.length&&!A.up.length)return '';
   const t=x=>(isSlow(x)?` <span class="pdt h24">${slowTag(x)}</span>`:'')+(x.is_new?' <span class="nb">신규</span>':'')+(isSeason(x.name)?' <span class="nb">시즌</span>':'');
   const cell=(o,k,s)=>{const z=o[k],v=o.x[k];if(!v||!v.days)return '<span class="aqc"><i class="cur">판매 없음</i><b class="aq kp">–</b></span>';const m=Math.round(v.made);
@@ -3502,7 +3540,7 @@ function renderProd(){if(!DS||!LS)return;
   const goneRows=[...gm.values()].sort((a,b)=>(b.last_sale||'').localeCompare(a.last_sale||'')).map(g=>{const d=g.last_sale?shiftD(g.last_sale,1):null;const ds=d?`${+d.slice(5,7)}/${+d.slice(8)}부`:'';const z=g.z&&g.z.days?g.z:null;
     return `<tr class="gone"><td class="pn"><s>${esc(g.name)}</s> <span class="pdt cut">컷오프${ds?` (${ds})`:''}</span></td><td class="n"><s>${z?z.made:'-'}</s></td><td class="n"><s>${z?z.sold:'-'}</s></td><td class="n"><s>${z?(z.lr??0)+'%':'-'}</s></td></tr>`}).join('');
   const sth=k=>`<th class="n" data-ps="${k}"${SK.k===k?` data-sort="${SK.d}"`:''}>${SKN[k]}</th>`,sbt=k=>`<button type="button" class="psb${SK.k===k?' on':''}" data-ps="${k}">${SKN[k]} ${SK.k===k?(SK.d==='desc'?'▼':'▲'):'⇅'}</button>`;
-  {const sec=$('#prodPart').closest&&$('#prodPart').closest('section'),bn=sec&&sec.querySelector&&sec.querySelector(':scope > .pbanner');if(bn&&bn.insertAdjacentHTML&&(r.cut.length||r.down.length||r.up.length||r.soldout.length)){bn.insertAdjacentHTML('afterbegin','<button type="button" class="adjdl" title="평일/주말 증감산표를 엑셀로 받기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>증감산표 받기</span></button>');const db=bn.querySelector('.adjdl');if(db)db.onclick=()=>adjExport(Ls,pl,db)}}
+  {const sec=$('#prodPart').closest&&$('#prodPart').closest('section'),bn=sec&&sec.querySelector&&sec.querySelector(':scope > .pbanner');if(bn&&bn.insertAdjacentHTML&&(r.cut.length||r.down.length||r.up.length||r.soldout.length)){bn.insertAdjacentHTML('afterbegin','<div class="adjdls"><button type="button" class="adjdl" data-k="xl" title="평일/주말 증감산표를 엑셀로 받기"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg><span>증감산표 엑셀 받기</span></button><button type="button" class="adjdl img" data-k="img" title="평일/주말 증감산표를 이미지로 받기 (카톡 공유용)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-7 8"/></svg><span>증감산표 이미지 받기</span></button></div>');bn.querySelectorAll('.adjdl').forEach(db=>{db.onclick=()=>adjExport(Ls,pl,db,db.dataset.k)})}}
   $('#prodList').innerHTML=adjHtml(Ls,md)+`<div class="psort"><span>정렬</span>${sbt('made')}${sbt('sold')}${sbt('lr')}<em>${SK.d==='desc'?'내림차순 (큰 것부터)':'오름차순 (작은 것부터)'} · 한 번 더 누르면 반대로</em></div><div class="tw"><table class="pdtb"><thead><tr><th>상품</th>${sth('made')}${sth('sold')}${sth('lr')}</tr></thead><tbody>${rows}${goneRows?`<tr class="gsep"><td colspan="4">✂️ 이미 컷오프된 상품 (최근 1주 넘게 판매 없음)</td></tr>`+goneRows:''}</tbody></table></div>`+
     relaunchHtml(Ls)+'<p class="s" style="margin-top:8px">하루 생산 = (판매+폐기·기부)÷판매나 로스가 있던 날 · 로스율 = 폐기·기부÷생산(간식·기타 제외) · 신규 = 판매 시작 2주 이내 · 컷오프 추천/감산 추천 = 추천 상위 10개 · 빨간 줄 = 이미 컷오프(날짜부터 판매 없음) · 증산 추천 = 기타까지 합쳐도 거의 안 남는데 잘 팔리는 상품(상위 10개) · 48시간 품목(제빵: 호두호밀·저지방·브리오쉬·밤식빵 / 제과: 구겔호프·초코퍼지·컵케이크·두바이타르트·두쫀볼·마들렌·스콘·파운드조각 / 냉장제과: 티라미수·고구마스퀘어·초코파이·푸딩·클라우드·바스크)은 이틀 동안 파니까, 남은 비율 30% 이상이거나 거의 품절(1% 이하)일 때만 추천에 넣어요</p>'}
 /* ---------- 원형(도넛) 그래프 ---------- */
