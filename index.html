@@ -643,6 +643,9 @@ html.dark .ckt{background:#3a2430;border-color:#6b4050}
 html.dark .upd{background:#2c3a24;color:#cfe8b8;border-color:#8fb870}
 
 /* 도넛 그래프 */
+.ctot{margin:2px 0 12px;padding:10px 12px;border-radius:14px;border:2px solid #e3d6bf;background:#fffdf7}.ctot p{margin:0}.ctl{font-size:13px;color:var(--sub)}.ctv{font-size:22px;margin:2px 0!important}.ctv b{font-size:26px}.ctv span{font-size:14px;color:var(--sub)}.cts{font-size:13.5px}
+html.dark .ctot{border-color:#5a4a3a;background:#2a231c}html.tech .ctot{border:1px solid var(--line)!important;background:var(--surf2)!important}
+.csub{margin:12px 2px 4px;font-size:13px;color:var(--sub)}.csub b{color:var(--ink,#5b4636);font-size:14px;margin-right:6px}html.dark .csub b{color:#e9f5b0}
 .dnwrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:4px 0 10px;padding:10px;border:2px dashed #e3d6bf;border-radius:16px;background:#fffdf7}
 .dnpair{display:flex;gap:10px;flex-wrap:wrap}.dn{margin:0}
 .dnc1{font-family:"Jua",sans-serif;font-size:14px;fill:#8a6d4f}.dnc2{font-family:"Jua",sans-serif;font-size:15px;fill:#3a281c}
@@ -3203,8 +3206,12 @@ function renderSales(){if(!DS)return;const v=UI.sales,[d0,d1]=rangeOf(v);cmpArm(
   seg($('#salesPer'),perOpts(11),v,x=>{UI.sales=x;renderSales()});cperBox($('#salesPer'),v,renderSales);
   $('#salesMain').innerHTML=salesLine(xf,/^\d+$/.test(v)?+v:null,Ls?pl:'전체 매장',v==='c'?[d0,d1]:null)+(v==='ytd'?localSales('월별 매출',xf,Ls?pl:'',null,{noTop:1}):localSales(qOf(v)+'매출',xf,Ls?pl:'',v==='c'?[d0,d1]:null,{noTop:1}));/* 상품 TOP은 아래 카드에만 (중복 X) */
   const gk=mid?'product':Ls?'M':'L';$('#catsT').textContent=mid?`${mid} 상품별`:Ls?`${pl} 중분류별`:'대분류별';
-  const L=T.sales_daily({group:gk,date_from:d0,date_to:d1,filter:xf,limit:5000}).items.filter(x=>x.amt>0||(mid&&x.prev_amt>0)).sort((a,b)=>b.amt-a.amt);
-  $('#cats').innerHTML=donutPair(L,'')+ybars(mid?L.filter(x=>x.amt>0).slice(0,8):L,x=>x.key);
+  const cr=T.sales_daily({group:gk,date_from:d0,date_to:d1,filter:xf,limit:5000}),L=cr.items.filter(x=>x.amt>0||(mid&&x.prev_amt>0)).sort((a,b)=>b.amt-a.amt),cn=cr.compare&&cr.compare.custom?'비교 기간':'전년',ct=cr.total;
+  {const sp=$('#catsT').nextElementSibling;if(sp)sp.textContent=`합계 → 점유비 → 금액 순 · 비교 대상 = ${cn}`}
+  /* 합계(총매출 증감) → 점유비(합계=100%) → 금액(각각의 증감) 순으로, 각 칸이 무슨 숫자인지 이름표를 붙임 */
+  $('#cats').innerHTML=(ct?`<div class="ctot"><p class="ctl">${esc(mid?pl0+' · '+mid:Ls?pl:'전체 매장')} 총매출</p><p class="ctv"><b>${esc(won(ct.amt))}</b> ${yoyH(ct.like_amt??ct.amt,ct.prev_amt)} <span>(${esc(dWon((ct.like_amt??ct.amt)-ct.prev_amt))})</span></p><p class="cts">${cn} ${esc(won(ct.prev_amt))} · ${esc(cr.compare.basis)} ${esc(rngS(cr.compare.range[0],cr.compare.range[1]))}${cr.compare.like?` · 전년 자료가 25년 1월부터라 ${esc(rngS(cr.compare.like[0],cr.compare.like[1]))}(${esc(won(ct.like_amt))})끼리만 비교`:''}</p></div>`:'')+
+    `<p class="csub"><b>매출 점유비</b> 총매출을 100%로 본 비중 · 오른쪽 ▲▼ = ${cn} 점유비보다 몇 %p 늘고 줄었는지</p>`+donutPair(L,'')+
+    `<p class="csub"><b>매출 금액</b> ${mid?'상위 8개 · ':''}오른쪽 % = ${cn} 매출 대비 증감률</p>`+ybars(mid?L.filter(x=>x.amt>0).slice(0,8):L,x=>x.key);
   {const all=T.sales_daily({group:'product',date_from:d0,date_to:d1,filter:xf,limit:5000}).items.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt),tp=all.slice(0,10),rest=all.slice(10),mx=tp.length?tp[0].amt:1;$('#salesTopT').textContent=(Ls?pl+' ':'')+'상품 TOP '+tp.length;
     /* 매출등급 A·B·C — SKU 탭의 '매출 집중도(ABC)'와 같은 기준(A=매출의 80%, B=그다음 15%, C=나머지 5%) */
     let AB=new Map(),GC={A:[0,0],B:[0,0],C:[0,0]},GT=0;{const sf=SKUF;try{if(mid)SKUF=p=>p[1]===mid&&(!sf||sf(p));for(const x of skuCalc(d0,d1,Ls).it){AB.set(x.name,x.abc);GC[x.abc][0]++;GC[x.abc][1]+=x.amt;GT+=x.amt}}catch(e){AB=new Map()}finally{SKUF=sf}}
@@ -3285,7 +3292,7 @@ function renderLoss(){if(!LS)return;const v=UI.loss,[d0,d1]=rangeOf(v),t=UI.ltyp
   {const pr=prodLists(Ls),cr=pr.cut;$('#cutCard').hidden=!cr.length||!!UI.ltype;$('#cutBox').innerHTML=cr.length?`<p style="color:var(--sub);font-size:13px;margin:0 0 6px">${esc(Ls?pl:'전체 매장')} · 최근 4주(11/02~11/29) · ${cr.length}개 · 시즌·이벤트 포함</p>`+cutHtml(cr)+seasonNote(pr.cutSeason):'';
    const prodOK=!(Ls&&Ls.every(l=>NOPROD_L.includes(l)));$('#upCard').hidden=!prodOK||!!UI.ltype;if(prodOK)$('#upBox').innerHTML=`<p style="color:var(--sub);font-size:13px;margin:0 0 6px">${esc(Ls?pl:'전체 매장')} · 최근 4주(11/02~11/29) · 시즌·이벤트 포함</p>`+upHtml(pr)}
   const f={...xf,...(t?{type:t}:{})};$('#lossLT').textContent=Ls?`${pl} 중분류별 로스`:'대분류별 로스';
-  {const LI=T.loss_query({group:Ls?'mid':'L',date_from:d0,date_to:d1,filter:f}).items.filter(x=>x.loss_amt>0);$('#lossL').innerHTML=donutPair(LI.map(x=>({key:x.key,amt:x.loss_amt,prev_amt:x.prev_loss_amt||0})),'')+lbars(LI,x=>x.key)}
+  {const LI=T.loss_query({group:Ls?'mid':'L',date_from:d0,date_to:d1,filter:f}).items.filter(x=>x.loss_amt>0);$('#lossL').innerHTML=`<p class="csub"><b>로스 점유비</b> 로스 합계를 100%로 본 비중 · 오른쪽 ▲▼ = ${CMPX?'비교 기간':'전년'} 대비 %p</p>`+donutPair(LI.map(x=>({key:x.key,amt:x.loss_amt,prev_amt:x.prev_loss_amt||0})),'')+`<p class="csub"><b>로스 금액</b> 오른쪽 % = ${CMPX?'비교 기간':'전년'} 대비 증감률</p>`+lbars(LI,x=>x.key)}
   $('#lossWd').innerHTML=d0&&d0===d1?'<p class="s">하루만 선택돼서 요일별은 생략했어요.</p>':lbars(T.loss_query({group:'weekday',date_from:d0,date_to:d1,filter:f}).items,x=>x.key+'요일');
   const lq=T.loss_query({group:'month',filter:{...xf,...(t?{type:t}:{})}});const lr=Object.fromEntries(lq.items.map(x=>[x.key,x]));const mo=T.sales_daily({group:'month',filter:xf}).items;const mx=Math.max(...mo.map(x=>x.amt),1);
   $('#lossMT').textContent=(Ls?pl+' ':'')+'월별 '+(t?t.replace(' (직원)','')+' ':'로스 ')+'흐름';
@@ -3729,7 +3736,7 @@ function donutPair(rows,lab){/* rows: [{key,amt,prev_amt}] → 올해·전년 �
   const top=[...rows].filter(x=>x.amt>0||x.prev_amt>0).sort((a,b)=>b.amt-a.amt);const main=top.slice(0,7),rest=top.slice(7);
   const L=[...main];if(rest.length)L.push({key:'그 외 '+rest.length+'개',amt:rest.reduce((a,x)=>a+x.amt,0),prev_amt:rest.reduce((a,x)=>a+(x.prev_amt||0),0)});
   const t=L.reduce((a,x)=>a+x.amt,0),pt=L.reduce((a,x)=>a+(x.prev_amt||0),0);
-  const cur=donut(L.map((x,i)=>({k:x.key,v:x.amt,c:DPAL[i]})),{size:pt?158:200,title:'올해',center:won(t)}),prv=pt?donut(L.map((x,i)=>({k:x.key,v:x.prev_amt||0,c:DPAL[i]})),{size:158,title:'전년',center:won(pt)}):'';
+  const cur=donut(L.map((x,i)=>({k:x.key,v:x.amt,c:DPAL[i]})),{size:pt?158:200,title:CMPX?'고른 기간':'올해',center:won(t)}),prv=pt?donut(L.map((x,i)=>({k:x.key,v:x.prev_amt||0,c:DPAL[i]})),{size:158,title:CMPX?'비교 기간':'전년',center:won(pt)}):'';
   const mxs=Math.max(...L.map(x=>t?x.amt/t*100:0),1);
   const lg=L.map((x,i)=>{const c=t?x.amt/t*100:0,p=pt?(x.prev_amt||0)/pt*100:0,d=Math.round((c-p)*10)/10;return `<li><i style="background:${DPAL[i]}"></i><span>${esc(x.key)}<u style="--w:${(c/mxs*100).toFixed(1)}%;--c:${DPAL[i]}"></u></span><b>${c.toFixed(1)}%</b>${pt?`<em class="${Math.abs(d)<0.05?'':d>0?'up':'dn'}">${Math.abs(d)<0.05?'–':(d>0?'▲':'▼')+Math.abs(d).toFixed(1)+'%p'}</em>`:''}</li>`}).join('');
   return `<div class="dnwrap dnw2"><div class="dnpair">${cur}${prv}</div><ul class="dnlg">${lg}</ul></div>`}
