@@ -2580,7 +2580,7 @@ function unlock(){try{ctx()}catch(e){}}
 ['pointerdown','touchstart','keydown'].forEach(function(e){addEventListener(e,unlock,{once:true,passive:true})});
 var wt=null;function ready(cb,hint){var x=mk();if(!x){cb();return}try{x.resume()}catch(e){}setTimeout(function(){if(x.state==='running'){cb();return}try{hint()}catch(e){}var fin=false;function f(){if(fin)return;fin=true;wt=null;cb()}wt=function(){x.resume().then(f,f)};setTimeout(f,2200)},90)}
 return{ready:ready,waiting:function(){return!!wt},release:function(){if(wt)wt()},start:function(){try{P.start()}catch(e){}},step:function(k){try{P.step(k)}catch(e){}},done:function(){played=1;try{P.done()}catch(e){}},tap:function(){if(played)return;played=1;go(P.done)}}})((document.documentElement.getAttribute('data-theme')||'tech'),'ib_sound');
-var S=["보안 모듈 로드 · AES-256", "매출 · 로스 · 손익 데이터셋 준비", "분석 엔진 연결 · Claude", "음성 보고 모듈 · Google TTS", "리포트 렌더링 준비"],L=document.getElementById('bxl'),bar=document.getElementById('bxb'),sub=document.getElementById('bxs'),t0=performance.now(),k=0,done=false;
+var S=["매출 · 로스 · 손익 데이터셋 준비", "분석 엔진 연결 · Claude", "음성 보고 모듈 · Google TTS", "리포트 렌더링 준비"],L=document.getElementById('bxl'),bar=document.getElementById('bxb'),sub=document.getElementById('bxs'),t0=performance.now(),k=0,done=false;
 L.innerHTML=S.map(function(s){return '<li><b></b><span>'+s+'</span><small></small></li>'}).join('');var li=L.children;
 function end(){if(done)return;done=true;B.classList.add('out');setTimeout(function(){B.remove()},500)}
 B.addEventListener('click',function(){if(SFX.waiting()){SFX.release();return}SFX.tap();end()});
