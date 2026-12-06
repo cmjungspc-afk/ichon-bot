@@ -2991,7 +2991,14 @@ function localSales(q,xf={},xlab='',rng=null,opt={}){
   const r=T.sales_daily({group:'product',date_from:d0,date_to:d1,filter,limit:5000,order:/감소/.test(q)?'diff_asc':/증가/.test(q)?'diff_desc':'desc'});const t=r.total;
   if(!t.amt&&!t.prev_amt)return `<p><b>${esc(scope)}</b> 매출 내역이 없어요.</p>`;
   const avg=t.days>1?` · 일평균 ${esc(won(Math.round(t.amt/t.days)))}`:'';
-  let h=STAMP(stUp(t.yoy))+`<p><b>${esc(scope)} 매출 ${esc(won(t.amt))}</b> · ${t.q.toLocaleString()}개${avg}</p><p>${yoyLine(t,r.compare)}</p>${t.loss_amt!=null?`<p>로스 ${esc(won(t.loss_amt))} · 매출 대비 ${t.loss_rate}%</p>`:''}`;
+  /* 판매 수량: 합계(비교 대비) + 평일·주말 하루 평균 수량(같은 요일끼리 비교) */
+  const qLine=(()=>{if(!t.q&&!t.prev_q)return '';const cn=r.compare&&r.compare.custom?'비교 기간':'전년',pc=(a,b)=>{if(!b)return '';const v=(a-b)/b*100;return ` <span class="${v>=0?'up':'dn'}">${v>=0?'▲':'▼'}${Math.abs(v).toFixed(1)}%</span>`};
+    let wq=0,wd=0,eq=0,ed=0,pwq=0,pwd=0,peq=0,ped=0;try{for(const x of T.sales_daily({group:'weekday',date_from:d0||CUR0,date_to:d1||CUR1,filter}).items){const we=x.key==='토'||x.key==='일';if(we){eq+=x.q;ed+=x.days;peq+=x.prev_q||0;ped+=x.prev_days||0}else{wq+=x.q;wd+=x.days;pwq+=x.prev_q||0;pwd+=x.prev_days||0}}}catch(e){}
+    const av=(q,d)=>d?q/d:0,f1=v=>v>=100?Math.round(v).toLocaleString():v.toFixed(1),aw=av(wq,wd),ae=av(eq,ed),bw=av(pwq,pwd),be=av(peq,ped);
+    const tot=`판매 수량 <b>${t.q.toLocaleString()}개</b>${t.prev_q&&!(r.compare&&r.compare.like)?` <span style="color:var(--sub)">(${cn} ${t.prev_q.toLocaleString()}개)</span>${pc(t.q,t.prev_q)}`:''}`;
+    const dd=(wd||ed)?` · 하루 평균 <b>평일 ${f1(aw)}개</b>${pc(aw,bw)} · <b>주말 ${f1(ae)}개</b>${pc(ae,be)}`:'';
+    return `<p class="qln">${tot}${dd}${(wd||ed)?` <span style="color:var(--sub);font-size:13px">(평일 월~금 ${wd}일 · 주말 토·일 ${ed}일, ▲▼ = ${cn} ${cn==='전년'?'같은 요일 ':''}하루 평균 대비)</span>`:''}</p>`})();
+  let h=STAMP(stUp(t.yoy))+`<p><b>${esc(scope)} 매출 ${esc(won(t.amt))}</b> · ${t.q.toLocaleString()}개${avg}</p><p>${yoyLine(t,r.compare)}</p>${qLine}${t.loss_amt!=null?`<p>로스 ${esc(won(t.loss_amt))} · 매출 대비 ${t.loss_rate}%</p>`:''}`;
   if(/요일/.test(q)){const w=T.sales_daily({group:'weekday',date_from:d0,date_to:d1,filter}).items;
     return h+'<p><b>요일별 일평균</b> (전년 동요일 대비)</p>'+ybars(w.map(x=>({...x,amt:Math.round(x.amt/x.days),prev_amt:x.prev_days?Math.round(x.prev_amt/x.prev_days):0})),x=>x.key+'요일')}
   if(!d0&&!/일별|감소|증가|줄어|늘어|빠진|떨어/.test(q)){const mo=T.sales_daily({group:'month',filter}).items;
@@ -3720,7 +3727,7 @@ function renderProd(){if(!DS||!LS)return;
   const tag=x=>{const a=cutM.get(x.name),vs=sgs.map(k=>ajv(x,k)),hd=vs.some(v=>v<0),hu=vs.some(v=>v>0),isCut=a&&a.action==='컷오프';
     return (isSeason(x.name)?' <span class="pdt h24">시즌</span>':'')+(x.is_new?` <span class="nb">신규 ${esc(x.first_sale.slice(5).replace('-','/'))}~</span>`:'')+(isCut?` <span class="pdt ${cutCls(a)}">${cutLab(a)}</span>`:'')+(hd&&!isCut?' <span class="pdt dn2">감산</span>':'')+(hu?' <span class="pdt upt">증산</span> <span class="chls sm">찬스로스 발생!</span>':'')+(!isCut&&!hd&&!hu?' <span class="pdt keep">유지</span>':'')+(isSlow(x)?` <span class="pdt h24">${slowTag(x)}</span>`:'')};
   /* 전년비: 1년 전 같은 4주(같은 요일, 364일 전)를 같은 계산으로 구해서 상품마다 여닫는 줄로 보여 줌 */
-  const PY=prodCalc({Ls,end:shiftD(r.range[1],-364)}),PYM=new Map(PY.items.map(y=>[norm(y.name),y])),pyb=n=>norm(String(n||'').replace(/^(\d{2}[^)]{0,3}|N|뉴|RB[^)]{0,2})\)\s*/,'').replace(/_\d{2}$/,'')),PYB=new Map();for(const y of PY.items){const k=pyb(y.name);const o=PYB.get(k);if(!o||y.sold>o.sold)PYB.set(k,y)}const pyGet=x=>PYM.get(norm(x.name))||PYB.get(pyb(x.name)),pyR=`${+PY.range[0].slice(5,7)}/${+PY.range[0].slice(8)}~${+PY.range[1].slice(5,7)}/${+PY.range[1].slice(8)}`;
+  const PY=prodCalc({Ls,end:shiftD(r.range[1],-364)}),PYM=new Map(PY.items.map(y=>[norm(y.name),y])),pyb=n=>norm(String(n||'').replace(/^(\d{2}[^)]{0,3}|N|뉴|RB[^)]{0,2})\)\s*/,'').replace(/_\d{2}$/,'').replace(/x-?mas/ig,'').replace(/\((홀|whole)\)$/i,'')),PYB=new Map();for(const y of PY.items){const k=pyb(y.name);const o=PYB.get(k);if(!o||y.sold>o.sold)PYB.set(k,y)}const pyGet=x=>PYM.get(norm(x.name))||PYB.get(pyb(x.name)),pyR=`${+PY.range[0].slice(5,7)}/${+PY.range[0].slice(8)}~${+PY.range[1].slice(5,7)}/${+PY.range[1].slice(8)}`;
   const pyc=(a,b,u)=>{if(b==null||a==null)return '';const d=u==='p'?Math.round((a-b)*10)/10:b?Math.round((a-b)/b*1000)/10:null;if(d==null)return '';const good=u==='p'?d<=0:d>=0;return ` <em class="${Math.abs(d)<0.05||u==='n'?'z':good?'up':'dn'}">${Math.abs(d)<0.05?'–':(d>0?'▲':'▼')+Math.abs(d).toFixed(1)+(u==='p'?'%p':'%')}</em>`};
   const pyRow=x=>{const y=pyGet(x),z=V(x),w=y?V(y):null,op=PRODV.pyAll||PRODV.pyOpen.has(x.name);
     const body=!w||!w.days?`<span class="pyn">전년 같은 기간(${pyR}) 이 이름으로 판 기록 없음 — 올해 나온 상품이거나 이름이 바뀐 상품이에요</span>`:
