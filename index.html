@@ -1083,7 +1083,7 @@ html.tech .krow{background:transparent!important;border:0!important;border-botto
 html.tech .krow .krl{color:var(--ink)!important;text-align:left!important;font-size:13px!important}
 html.tech .krow.ks .krl{border-left:3px solid var(--acc2)}html.tech .krow.kl .krl{border-left:3px solid var(--bad)}html.tech .krow.kc .krl{border-left:3px solid var(--warn)}
 html.tech .krow.kb .krl{border-left:3px solid var(--vio)}html.tech .krow.ksm .krl{border-left:3px solid var(--good)}html.tech .krow.kop .krl{border-left:3px solid var(--acc)}
-html.tech .krow .krl{padding-left:7px!important}
+html.tech .krow .krl{padding-left:7px!important}html.tech .six .krow,html.tech .kpis.mk .krow,html.tech #kpis .krow{grid-template-columns:72px repeat(3,minmax(0,1fr))!important}html.tech .krow .krl{word-break:keep-all;white-space:normal}.krow .kpi > b{white-space:nowrap}
 html.tech .kpi,html.tech .krow .kpi{background:var(--surf2)!important;border:1px solid var(--line)!important;border-radius:2px!important;color:var(--ink)!important}
 html.tech .kpi b{color:var(--ink)!important}
 html.tech .kpi span{color:var(--sub)!important}
@@ -1297,7 +1297,7 @@ html.tech .tab[aria-pressed=true] .ic,html.tech:not(.tdark) .tab[aria-pressed=tr
 /* ===== 전체 점검: 우선순위 높은 옛 규칙 덮기 ===== */
 html.tech header h1,html.tech header h1 *{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;background:none!important}
 html.tech .ck.miss,html.tech .ck.past{color:var(--sub)!important}
-html.tech .krow .krl,html.tech .krow.ks .krl,html.tech .krow.kc .krl,html.tech .krow.kb .krl,html.tech .krow.kmf .krl{color:var(--ink)!important}
+html.tech .krow .krl,html.tech .krow.ks .krl,html.tech .krow.kc .krl,html.tech .krow.kb .krl,html.tech .krow.kmf .krl,html.tech .krow.ksm .krl{color:var(--ink)!important}
 html.tech .plcore .pigl,html.tech .plgrp .pigl,html.tech #lossType::before,html.tech #kxSub-labor::before,html.tech #shSel::before{color:var(--sub)!important}
 html.tech .dpdrop b,html.tech .dpbody h4{color:var(--ink)!important}
 /* 소리·다크·확대 버튼 */
@@ -2532,6 +2532,10 @@ html #bootx .skip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom))
 @keyframes lgrdr{0%{box-shadow:0 0 0 0 rgba(255,140,180,.8)}100%{box-shadow:0 0 0 10px rgba(255,140,180,0)}}
 @media (prefers-reduced-motion:reduce){#bootx .sec li.lg,#bootx .sec li.lg .rdr{animation:none}}
 </style>
+<script id="kfit">/* 요약 줄(매출·로스·원가… 칸) 숫자가 칸보다 길면 글자 크기를 줄여서 잘리지 않게, 라벨(점포이익 등)도 한 줄로 */
+(function(){var busy=0;function fit(){busy=0;var L=document.querySelectorAll('.krow .kpi > b');for(var i=0;i<L.length;i++){var b=L[i],k=b.parentElement;if(!k.offsetParent)continue;b.style.removeProperty('font-size');var cs=getComputedStyle(k),av=k.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2;if(av<=0)continue;var fs=parseFloat(getComputedStyle(b).fontSize),n=0;while(b.scrollWidth>av&&n<14&&fs>11){fs*=.93;b.style.setProperty('font-size',fs.toFixed(1)+'px','important');n++}}}
+function q(){if(!busy){busy=1;requestAnimationFrame(function(){setTimeout(fit,30)})}}
+try{new MutationObserver(q).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']})}catch(e){}addEventListener('resize',q);addEventListener('load',q)})();</script>
 <script id="secjs">(function(){var B=document.getElementById('bootx');if(!B)return;var T0=performance.now(),TOT={'ichon-bot':2770,'card-proof':2600,'ichon-pl':2100,'ichon-schedule':2080}[location.pathname.split('/')[1]]||2300;var host=B.querySelector('.bx,.pw');if(!host)return;
 var el=document.createElement('div');el.className='sec';
 el.innerHTML='<div class="sech"><svg viewBox="0 0 24 24" fill="none" stroke="#2fbf71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="rgba(47,191,113,.15)"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><div><b>보안 · 유출 점검</b><small>열 때마다 자동으로 확인해요</small></div><span class="secb">점검 중</span></div><ul><li><i></i><span>보안 연결 (HTTPS · TLS)</span><em></em></li><li><i></i><span>암호화 엔진 자가진단 (AES-256)</span><em></em></li><li><i></i><span>공식 주소 확인 · 복제·도용 차단</span><em></em></li><li><i></i><span>화면 가로채기(iframe) 차단</span><em></em></li><li class="lg"><i></i><span><b class="rdr">📡</b>이 기기의 접속 기록을 남기고 있어요</span><em></em></li><li class="lg"><i></i><span><b class="rdr">🔏</b>워터마크를 생성 중이에요</span><em></em></li></ul>';
