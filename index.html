@@ -3742,7 +3742,7 @@ function renderProd(){if(!DS||!LS)return;
   const sth=k=>`<th class="n" data-ps="${k}"${SK.k===k?` data-sort="${SK.d}"`:''}>${SKN[k].replace(' ','<br>')}</th>`,sbt=k=>`<button type="button" class="psb${SK.k===k?' on':''}" data-ps="${k}">${SKN[k]} ${SK.k===k?(SK.d==='desc'?'▼':'▲'):'⇅'}</button>`;
   {const sec=$('#prodPart').closest&&$('#prodPart').closest('section'),bn=sec&&sec.querySelector&&sec.querySelector(':scope > .pbanner');if(bn&&bn.insertAdjacentHTML&&(r.cut.length||r.down.length||r.up.length||r.soldout.length)){bn.insertAdjacentHTML('afterbegin','<div class="adjdls"><button type="button" class="adjdl" data-k="xl" title="평일/주말 증감산표를 엑셀로 받기"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg><span>증감산표 엑셀 받기</span></button><button type="button" class="adjdl img" data-k="img" title="평일/주말 증감산표를 이미지로 받기 (카톡 공유용)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-7 8"/></svg><span>증감산표 이미지 받기</span></button></div>');bn.querySelectorAll('.adjdl').forEach(db=>{db.onclick=()=>adjExport(Ls,pl,db,db.dataset.k)})}}
   $('#prodList').innerHTML=adjHtml(Ls,md)+relaunchHtml(Ls)+`<div class="psort"><span>정렬</span>${sbt('made')}${sbt('sold')}${sbt('lr')}<button type="button" class="psb pyall${PRODV.pyAll?' on':''}" data-pyall="1" title="상품마다 1년 전 같은 4주와 비교한 줄을 한꺼번에 열고 닫아요">${PRODV.pyAll?'전년비 모두 접기':'전년비 모두 펼치기'}</button><em>${SK.d==='desc'?'내림차순 (큰 것부터)':'오름차순 (작은 것부터)'} · 한 번 더 누르면 반대로</em></div><div class="tw"><table class="pdtb"><thead><tr><th>상품</th>${sth('made')}${sth('sold')}${sth('lr')}<th class="n ajh">조정<small>${sgs.length>1?'평일/주말':md==='wk'?'평일':'주말'}</small></th></tr></thead><tbody>${rows}${goneRows?`<tr class="gsep"><td colspan="5">✂️ 이미 컷오프된 상품 (최근 1주 넘게 판매 없음)</td></tr>`+goneRows:''}</tbody></table></div>`+
-    '<p class="s" style="margin-top:8px">선물류 중 기본선물류·조합형선물류(세트)는 생산·컷오프·증감산 판단에서 뺐어요(간식용선물류는 포함) · 하루 생산 = (판매+폐기·기부)÷판매나 로스가 있던 날 · 로스율 = 폐기·기부÷생산(간식·기타 제외) · 신규 = 판매 시작 2주 이내 · <b style="color:#f87171">컷오프 추천(빨강)</b> = 파트 안 판매 하위 절반 + 로스율 35% 이상으로 극단적인 상품 · 컷오프 검토 = 판매 하위 절반 + 로스율 20% 이상 · <b>조정</b> = 평일/주말 하루 조정 수량(위 증감산 목록과 같은 계산, 0 = 조정 없음) · 감산·증산 = 2개 이상 조정이 필요한 상품 · 유지 = 0 / 0 · 빨간 줄 = 이미 컷오프(날짜부터 판매 없음) · 48시간 품목(제빵: 호두호밀·저지방·브리오쉬·밤식빵 / 제과: 구겔호프·초코퍼지·컵케이크·두바이타르트·두쫀볼·마들렌·스콘·파운드조각 / 냉장제과: 티라미수·고구마스퀘어·초코파이·푸딩·클라우드·바스크)은 이틀 동안 파니까, 남은 비율 30% 이상이거나 거의 품절(1% 이하)일 때만 추천에 넣어요</p>'}
+    '<p class="s" style="margin-top:8px">선물류 중 기본선물류·조합형선물류(세트)는 생산·컷오프·증감산 판단에서 뺐어요(간식용선물류는 포함) · 하루 생산 = (판매+폐기·기부)÷판매나 로스가 있던 날 · 로스율 = 폐기·기부÷생산(간식·기타 제외) · 신규 = 판매 시작 2주 이내 · <b style="color:#f87171">컷오프 추천(빨강)</b> = 파트 안 판매 하위 절반 + 로스율 35% 이상으로 극단적인 상품 · 컷오프 검토 = 판매 하위 절반 + 로스율 20% 이상 · <b>조정</b> = 평일/주말 하루 조정 수량(위 증감산 목록과 같은 계산, 0 = 조정 없음) · 감산·증산 = 2개 이상 조정이 필요한 상품 · 유지 = 0 / 0 · 빨간 줄 = 이미 컷오프(날짜부터 판매 없음) · 2일판매 품목(제빵: 호두호밀·저지방·브리오쉬·밤식빵 / 제과: 구겔호프·초코퍼지·컵케이크·두바이타르트·두쫀볼·마들렌·스콘·파운드조각 / 냉장제과: 티라미수·고구마스퀘어·초코파이·푸딩·클라우드·바스크)은 이틀 동안 파니까, 남은 비율 30% 이상이거나 거의 품절(1% 이하)일 때만 추천에 넣어요</p>'}
 /* ---------- 원형(도넛) 그래프 ---------- */
 const DPAL=THEME==='cute'?['#e0664f','#6f9650','#2b6cb0','#e09a2f','#d26a8a','#8a6ad0','#3aa98a','#b5542f','#5b8fd0','#a0a04a','#8a7a66','#c0c0c0']:THEME==='report'?['#2b2b2b','#8c1c13','#7a7a7a','#c9a36b','#3d5a80','#b8b2a7','#5f7f5a','#d8d2c6','#4a4a4a','#a7a29a','#666','#999']:['#d7ff5a','#9be870','#5fd08d','#34b3a0','#2a93a8','#3373a6','#445a94','#4b4a78','#5d677a','#48505f','#3a4150','#2e3440'];
 function donut(items,{size=210,title='',center=''}={}){const tot=items.reduce((a,x)=>a+Math.max(0,x.v),0);if(!tot)return '';
@@ -4146,13 +4146,13 @@ const LEFT=['폐기·기부'];
 /* 주문 후 만드는 상품(미리 만들지 않음) → 생산 조정 대상에서 제외 */
 const NOPROD_L=['음료','케이터링','OEM','주류','와인','소모품','소모','재료','장비,기타'];/* 음료·케이터링=주문 후 제조, OEM·주류 등=완제품. 선물류는 간식용선물류만 생산 조정에 넣음(기본·조합형 선물류는 GIFT_SET_M으로 제외) */
 const GIFT_SET_M=['기본선물류','조합형선물류'];/* 선물류 중 기본·조합형 선물류(세트·완제품)는 생산·컷오프·증감산 판단에서 뺌. 간식용선물류(마들렌·사브레 등)는 그대로 넣음 */const isMTO=p=>NOPROD_L.includes(p[0])||(p[0]==='선물류'&&GIFT_SET_M.includes(p[1]))||(p[0]==='케이크'&&(p[1]==='홀케익'||p[1]==='쇼트케익'||/_쇼트|\(쇼트|_홀|\(홀\)/.test(p[3]||'')))/* 홀·쇼트케익은 케익 담당이 따로 관리 → 생산·추천에서 제외 */||(p[0]==='델리'&&(p[1]==='브런치'||p[1]==='기타'))||/추가|사이즈업|변경|\(선택|토핑/.test(p[3]||'');// 남은 수량으로 보는 로스 유형
-/* 48시간 품목(이틀 판매): 제빵·제과·냉장제과 — 다음 날까지 파니까 평소엔 추천에서 빼고, 정도가 심할 때만 넣음 */
+/* 2일판매 품목(이틀 판매): 제빵·제과·냉장제과 — 다음 날까지 파니까 평소엔 추천에서 빼고, 정도가 심할 때만 넣음 */
 const H48_RE=/호두\s*호밀|저지방|브리오[쉬슈]|밤\s*식빵|구겔호프|초코\s*퍼지|컵\s*케이[크익]|두바이.*타르트|두쫀볼|레몬\s*마[들드]렌|스콘|파운드|초코\s*마[들드]렌|바닐라\s*마[들드]렌|티라미수\s*스퀘어|고구마\s*스퀘어|초코\s*파이|푸딩|클라우드(?!카스텔라)|바스크/;
-const is24h=x=>H48_RE.test(x.name||x.p&&x.p[3]||'');/* 이름은 예전 그대로 두지만 뜻은 '48시간 품목' */
+const is24h=x=>H48_RE.test(x.name||x.p&&x.p[3]||'');/* 이름은 예전 그대로 두지만 뜻은 '2일판매 품목' */
 /* '여러날' 상품: 선물류만 (샌드에는 여러날 상품 없음 — HMR·핫샌드·타르타르도 당일 상품, 2026-12-06 정정) */
 const isMulti=x=>{const L=x.L||x.p&&x.p[0]||'';return L==='선물류'};
 const isSlow=x=>is24h(x)||isMulti(x);
-const slowTag=x=>is24h(x)?'48시간':isMulti(x)?'여러날':'';
+const slowTag=x=>is24h(x)?'2일판매':isMulti(x)?'여러날':'';
 const P_END='2026-11-29';/* 생산 판단: 최근 4주(월~일) */const S_END='2026-11-30';/* 매출·로스 마지막 날 */
 let FIRST=null;function firstSale(){if(FIRST)return FIRST;FIRST=new Map();for(const r of DS.r){const k=DS.k[r[1]],d=DS.days[r[0]];if(r[2]>0&&(!FIRST.has(k)||d<FIRST.get(k)))FIRST.set(k,d)}return FIRST}
 function prodCalc({Ls=null,weeks=4,end=P_END}={}){
@@ -4175,7 +4175,7 @@ function prodCalc({Ls=null,weeks=4,end=P_END}={}){
   return{range:[d0,d1],prev:[q0,q1],yoy:[y0,y1],items,gone}}
 function prodLists(Ls){const r=prodCalc({Ls});const it=r.items.filter(x=>!x.stopped&&(x.sold||0)+(x.left||0)>MIS_MAX&&(x.sold||0)>0);
   /* 모든 판단은 최근 4주(한 달) 기준 */
-  const slowRate=x=>x.left_rate,slowLeft=x=>x.left;/* 48시간 품목은 정도가 심할 때만 추천에 넣음 *//* 최근 1주 판매 없음 = 이미 컷오프된 상품은 추천에서 뺌 */
+  const slowRate=x=>x.left_rate,slowLeft=x=>x.left;/* 2일판매 품목은 정도가 심할 때만 추천에 넣음 *//* 최근 1주 판매 없음 = 이미 컷오프된 상품은 추천에서 뺌 */
   const down=it.filter(x=>slowLeft(x)>=5&&slowRate(x)>=(isSlow(x)?30:15)).sort((a,b)=>b.left_amt-a.left_amt);
   /* 증산: 폐기·기부뿐 아니라 '기타'(남아서 재생산)까지 합쳐도 거의 안 남는 상품만 */
   const up=it.filter(x=>x.sold>=20&&(x.remain_rate??100)<=(isSlow(x)?1:3)&&(!isSlow(x)||(x.trend??0)>=30||(x.yoy??0)>=30)&&((x.trend??0)>=10||(x.yoy??0)>=10)).sort((a,b)=>(b.trend??b.yoy??0)-(a.trend??a.yoy??0));
@@ -4188,7 +4188,7 @@ function prodLists(Ls){const r=prodCalc({Ls});const it=r.items.filter(x=>!x.stop
   const cutSeason=[];/* 시즌·이벤트도 추천에 넣고 '시즌' 표시만 */
   const cut=it.filter(x=>bad(x)).map(x=>({...x,urgency:+cutScore(x).toFixed(2),action:x.sold_rank&&x.part_n&&x.sold_rank>x.part_n/2&&slowRate(x)>=CUT.cutRate?'컷오프':'감산'})).map(x=>({...x,hard:x.action==='컷오프'&&slowRate(x)>=CUT.hardRate})).sort((a,b)=>b.urgency-a.urgency);
   return{...r,down,up,soldout,cut,cutSeason,pool:it}}
-const CUT={minRate:10,minLeft:5,top:5,topPct:.2,topMin:10,h24Rate:30,cutRate:20,hardRate:35};/* 컷오프 검토 = 파트 안 판매 하위 절반 + 로스율 20% 이상(48시간·여러날은 30%), 그중 35% 이상으로 극단적이면 '컷오프 추천'(빨강), 나머지는 감산 */const cutLab=x=>x.hard?'컷오프 추천':x.action==='컷오프'?'컷오프 검토':'감산 추천',cutCls=x=>x.hard?'cut':x.action==='컷오프'?'cutk':'dn2';/* 위급도 = 남은 비율(%) × 4주 남은 금액(만원) */
+const CUT={minRate:10,minLeft:5,top:5,topPct:.2,topMin:10,h24Rate:30,cutRate:20,hardRate:35};/* 컷오프 검토 = 파트 안 판매 하위 절반 + 로스율 20% 이상(2일판매·여러날은 30%), 그중 35% 이상으로 극단적이면 '컷오프 추천'(빨강), 나머지는 감산 */const cutLab=x=>x.hard?'컷오프 추천':x.action==='컷오프'?'컷오프 검토':'감산 추천',cutCls=x=>x.hard?'cut':x.action==='컷오프'?'cutk':'dn2';/* 위급도 = 남은 비율(%) × 4주 남은 금액(만원) */
 const cutScore=x=>x.left_rate*(x.left_amt/10000)/100;
 /* 시즌 상품: 입시·크리스마스·여름·가정의달·빼빼로·빙수·겨울·봄·하계·복날·발렌타인/화이트(VW)·딸기(B)·가을(A)·summer(s), X-MAS, 福(설) */
 const SEASON_RE=/^\d{2}(입|크|크_[^)]*|여|가|빼|빙|겨|봄|하|복|VW|B|A|s)\)|_\d{2}크$|X-MAS|福/;
