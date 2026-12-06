@@ -3206,7 +3206,8 @@ function partBar(el,rerender){seg(el,PARTS.map(x=>[x[0],x[1],ICON[PICON[x[0]]]])
     if(!b){const c=sec.querySelector(':scope > .cards');b=document.createElement('div');b.className='pbanner';if(c&&c.parentNode===sec)sec.insertBefore(b,c);else sec.appendChild(b)}
     const P=PARTS.find(x=>x[0]===PART)||PARTS[0];b.className='pbanner p-'+(P[0]||'all');b.innerHTML=`<span class="pbi">${ICON[PICON[P[0]]]||''}</span><span><b>${esc(P[0]?P[1]:'전체 매장')}</b> 데이터를 보고 있어요${P[2]?` <em>(${esc(P[2].join('·'))})</em>`:''}</span>`}catch(e){}}
 /* 배너에 세부 유형·기간까지 붙여 형광으로: [샌드 · 브런치 · 11월] 데이터를 보고 있어요 */
-function pbCtx(el,ex){try{const sec=el.closest('section'),sp=sec&&sec.querySelector(':scope > .pbanner > span:last-child'),b=sp&&sp.querySelector('b');if(!b)return;const xs=(ex||[]).filter(Boolean);if(xs.length)b.textContent=b.textContent+' · '+xs.join(' · ');if(ex&&ex[0]){const em=sp.querySelector('em');em&&em.remove()}}catch(e){}}
+/* 규칙: [탭 · 파트 · 세부 유형 · 기간(또는 요일)] 데이터를 보고 있어요 — 예: 매출 · 전체 매장 · 11월 / 생산 · 제빵 · 평일 */
+function pbCtx(el,ex,tab){try{const sec=el.closest('section'),sp=sec&&sec.querySelector(':scope > .pbanner > span:last-child'),b=sp&&sp.querySelector('b');if(!b)return;b.textContent=[tab,b.textContent,...(ex||[])].filter(Boolean).join(' · ');const em=sp.querySelector('em');em&&em.remove()}catch(e){}}
 /* 세부 유형(중분류) 고르기 — 파트를 고른 뒤 그 안의 한 유형만 볼 때 (예: 샌드 → 브런치만). 파트별로 따로 기억 */
 let SMID={};try{SMID=JSON.parse(localStorage.getItem('ib_smid')||'{}')||{}}catch(e){SMID={}}
 function midBar(el,pk,Ls,rerender){if(!el||!el.insertAdjacentElement)return '';let b=el.nextElementSibling;const has=b&&b.classList&&b.classList.contains('mids');
@@ -3217,7 +3218,7 @@ function midBar(el,pk,Ls,rerender){if(!el||!el.insertAdjacentElement)return '';l
   seg(b,[['','전체'],...ms.map(m=>[m,m])],cur,v=>{SMID[pk]=v;try{localStorage.setItem('ib_smid',JSON.stringify(SMID))}catch(e){}rerender()});return cur}
 function renderSales(){if(!DS)return;const v=UI.sales,[d0,d1]=rangeOf(v);cmpArm(v);const [pk,pl0,Ls]=partOf(PART);
   partBar($('#salesPart'),renderSales);const mid=midBar($('#salesPart'),pk,Ls,renderSales),xf=Ls?{Ls,...(mid?{M:mid}:{})}:{},pl=mid?`${pl0} · ${mid}`:pl0;
-  pbCtx($('#salesPart'),[mid,perName(v)]);
+  pbCtx($('#salesPart'),[mid,perName(v)],'매출');
   seg($('#salesPer'),perOpts(11),v,x=>{UI.sales=x;renderSales()});cperBox($('#salesPer'),v,renderSales);
   $('#salesMain').innerHTML=salesLine(xf,/^\d+$/.test(v)?+v:null,Ls?pl:'전체 매장',v==='c'?[d0,d1]:null)+(v==='ytd'?localSales('월별 매출',xf,Ls?pl:'',null,{noTop:1}):localSales(qOf(v)+'매출',xf,Ls?pl:'',v==='c'?[d0,d1]:null,{noTop:1}));/* 상품 TOP은 아래 카드에만 (중복 X) */
   const gk=mid?'product':Ls?'M':'L';$('#catsT').textContent=mid?`${mid} 상품별`:Ls?`${pl} 중분류별`:'대분류별';
@@ -3287,7 +3288,7 @@ function renderSku(){if(!DS)return;const ck=$('#skuCk'),O=SKUSP[PART],k=O&&O.som
   try{_renderSku();if(SKUF){const t=$('#skuT');if(t)t.textContent=t.textContent.replace(/^\S+ SKU 현황/,o[1]+' SKU 현황');const g=$('#skuGT');if(g)g.textContent=o[1]+(SKUTY?' 종류별 SKU':' 중분류별 SKU')}}finally{SKUF=null;SKUTY=false}}
 function _renderSku(){if(!DS)return;const v=UI.sku,[d0,d1]=rangeOf(v);cmpArm(v);const [pk,pl,Ls]=partOf(PART);
   partBar($('#skuPart'),renderSku);seg($('#skuPer'),perOpts(11),v,x=>{UI.sku=x;renderSku()});cperBox($('#skuPer'),v,renderSku);
-  {const O=SKUSP[PART],o=O&&O.find(x=>x[0]===UI.skuSp[PART]&&x[0]!=='all');pbCtx($('#skuPart'),[o?(o[1]===pl?'브런치 제외':o[1]):'',perName(v)])}
+  {const O=SKUSP[PART],o=O&&O.find(x=>x[0]===UI.skuSp[PART]&&x[0]!=='all');pbCtx($('#skuPart'),[o?(o[1]===pl?'브런치 제외':o[1]):'',perName(v)],'SKU')}
   const R=skuCalc(d0,d1,Ls),sg=x=>(x>0?'+':'')+x,per=perName(v);
   $('#skuT').textContent=(Ls?pl+' ':'전체 매장 ')+'SKU 현황';$('#skuS').textContent=`26년 ${per} vs 25년 같은 기간 · 한 달에 1~3개만 찍힌 상품(펀칭 실수)과 옵션(샷추가·사이즈업·오트변경 등)·케이터링류·소모품은 SKU에서 뺌 (매출 합계에는 포함)`;
   const dn=R.n-R.pn,ap=R.n?R.allAmt/R.n:0,pap=R.pn?R.allPAmt/R.pn:0,dap=pap?(ap-pap)/pap*100:null,top20=R.it.slice(0,Math.max(1,Math.ceil(R.n*.2))).reduce((a,x)=>a+x.amt,0),t20=R.tot?top20/R.tot*100:0;
@@ -3308,7 +3309,7 @@ function _renderSku(){if(!DS)return;const v=UI.sku,[d0,d1]=rangeOf(v);cmpArm(v);
 }
 function renderLoss(){if(!LS)return;const v=UI.loss,[d0,d1]=rangeOf(v),t=UI.ltype;cmpArm(v);const [pk,pl,Ls]=partOf(PART);const xf=Ls?{Ls}:{};
   partBar($('#lossPart'),renderLoss);seg($('#lossPer'),perOpts(11),v,x=>{UI.loss=x;renderLoss()});cperBox($('#lossPer'),v,renderLoss);
-  pbCtx($('#lossPart'),['',perName(v)]);
+  pbCtx($('#lossPart'),[UI.ltype||'',perName(v)],'로스');
   seg($('#lossType'),[['','전체 로스'],['폐기·기부','폐기·기부'],['간식','간식 (직원)'],['고객증정','고객증정']],t,x=>{UI.ltype=x;renderLoss()});
   const q=qOf(v)+(t&&t!=='기타'?t+' ':'')+'로스';
   let main=localLoss(q,xf,Ls?pl:'',v==='c'?[d0,d1]:null);
@@ -3707,7 +3708,7 @@ function adjHtml(Ls,md){const A=adjLists(Ls),sum=A.sum,SG=md==='wk'||md==='we'?A
 <div class="adjc upc"><h4>증산해야 할 것 ${up.length?'<span class="chls">찬스로스 발생!</span>':''} <em>${up.length}개 품목 · ${hs(sum.up,'+')}</em></h4>${up.length?hd+`<ol>${up.map(o=>row(o,1)).join('')}</ol>`:'<p class="s">늘릴 상품이 없어요.</p>'}</div></div>
 <p class="s" style="margin:6px 0 14px">최근 4주를 평일(월~금)과 주말(토·일)로 나눠 따로 계산한 하루 수량이에요${one?` (지금은 ${SG[0][1]}만 보는 중 · 위에서 '전체'를 누르면 둘 다 나와요)`:''}. <b>감산 = 로스율 ${TG()}% 목표</b>(다 줄이면 일찍 품절되니까, 줄인 뒤에도 ${TG()}%쯤 남게 계산 · 목표는 위 − / + 버튼으로 바꿀 수 있어요 · 1개만 줄이는 건 애매해서 2개 이상일 때만 추천), 증산 = 그 요일대 하루 판매의 20%만큼(감산·증산 모두 1개짜리는 애매해서 빼고 2개 이상만) · <b>–</b> = 그 요일대는 그대로. '현재'는 지금 하루에 만드는 수량(판매+남은 것)이고, 화살표 뒤가 조정 후 수량이에요. 한 번에 다 바꾸기보다 1~2주 보면서 조정해 보세요.</p>`}
 function renderProd(){if(!DS||!LS)return;
-  partBar($('#prodPart'),renderProd);const [pk,pl,Ls]=partOf(PART);
+  partBar($('#prodPart'),renderProd);const [pk,pl,Ls]=partOf(PART);pbCtx($('#prodPart'),[PRODV.mode==='wk'?'평일':PRODV.mode==='we'?'주말':'최근 4주'],'생산');
   const isCake=PART==='cake',ck=$('#prodCake');if(ck){ck.hidden=!isCake;if(isCake)seg(ck,[['prod','제과 생산'],['whole','홀케익 판매'],['short','쇼트케익 판매']],PRODV.cake,v=>{PRODV.cake=v;renderProd()})}
   if(isCake&&PRODV.cake!=='prod'){const M=PRODV.cake==='whole'?'홀케익':'쇼트케익';$('#prodMode').hidden=false;
     seg($('#prodMode'),[['4w','최근 4주'],['m11','11월'],['ytd','1~11월']],PRODV.cper,v=>{PRODV.cper=v;renderProd()});
@@ -3857,7 +3858,7 @@ function shTable(L,tot,ptot,lab,top){const r1=v=>Math.round(v*10)/10;const rows=
    return `<tr><td>${esc(x.key)}</td><td class="n">${esc(won(x.amt))}</td><td class="n"><span class="shbar"><i style="width:${(c/mx*100).toFixed(0)}%"></i></span><b>${c.toFixed(1)}%</b></td><td class="n">${p.toFixed(1)}%</td><td class="n"><span class="dlt ${Math.abs(d)<0.05?'':d>0?'up':'dn'}">${d>0?'+':''}${d.toFixed(1)}%p</span></td></tr>`}).join('')+'</table></div>'}
 function renderShare(){if(!DS)return;const v=SHUI.per,[d0,d1]=rangeOf(v);cmpArm(v);const [pk,pl,Ls]=partOf(PART);
   partBar($('#shPart'),renderShare);seg($('#shPer'),perOpts(11),v,x=>{SHUI.per=x;renderShare()});cperBox($('#shPer'),v,renderShare);
-  pbCtx($('#shPart'),['',perName(v)]);
+  pbCtx($('#shPart'),['',perName(v)],'점유비');
   const per=perName(v);
   const A=T.sales_daily({group:'L',date_from:d0,date_to:d1,limit:99});const tot=A.total.amt,ptot=A.total.prev_amt;
   const byL=Object.fromEntries(A.items.map(x=>[x.key,x]));
