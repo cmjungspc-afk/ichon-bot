@@ -599,6 +599,7 @@ html.dark .pdw .pwl{background:#3a2f25}html.dark .pwi input{background:#1f1914;c
 
 /* 생산 탭: 전체/평일/주말 크게 + 한 줄 표 */
 .pmode{gap:8px!important;margin:6px 0 10px}
+.pmode.pdow{gap:6px!important;margin:-2px 0 10px}.pmode.pdow .sb,html.tech .pmode.pdow .sb{font-size:14px!important;min-height:34px!important;padding:4px 6px!important}.pmode.pdow .sb:first-child{flex:1.6 1 0}
 .pmode .sb{font-size:17px!important;min-height:46px!important;padding:6px 16px!important;flex:1 1 0;justify-content:center}
 .pmode .sb[aria-pressed="true"]{background:#6f9650!important;color:#fff!important;border-color:#3f5f2c!important;box-shadow:0 3px 0 #3f5f2c!important}
 table.pdtb{width:100%}table.pdtb tr.pyt{cursor:pointer}table.pdtb .pyc{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;font-size:11.5px;color:var(--sub);border:1px solid currentColor;opacity:.8;white-space:nowrap}
@@ -2697,6 +2698,7 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
   <div class="seg part" id="prodPart" role="group" aria-label="파트"></div>
   <div class="seg pmode ckseg" id="prodCake" role="group" aria-label="케익 보기" hidden></div>
   <div class="seg pmode" id="prodMode" role="group" aria-label="평일·주말"></div>
+  <div class="seg pmode pdow" id="prodDow" role="group" aria-label="요일" hidden></div>
   <div class="cards">
     <div class="card wide"><div id="prodHead"></div><div id="prodList"></div></div>
   </div>
@@ -3566,26 +3568,26 @@ function relaunchHtml(Ls){const {a,b}=relaunchCalc(Ls);if(!a.length&&!b.length)r
   return `<div class="relb"><h4>재생산 추천 <em>${a.length+b.length}개 품목</em></h4><p class="s">지금은 안 만들지만(최근 2주 판매 없음) 성적이 좋았던 상품이에요. 다시 만들어 볼 만해요. 크리스마스 같은 시즌·이벤트 상품은 뺐어요. 하루 판매·로스율은 ${a.length?'빠지기 직전 4주':''}${a.length&&b.length?' / ':''}${b.length?'작년 같은 시기 4주':''} 기준.</p>
    <div class="tw"><table class="pdtb"><thead><tr><th>상품</th><th class="n">하루 판매</th><th class="n">로스율</th><th class="n">마지막 판매</th></tr></thead><tbody>${a.length?`<tr class="gsep rl"><td colspan="4">① 빠졌지만 잘 팔리던 상품 (${a.length}개)</td></tr>`+a.map(row).join(''):''}${b.length?`<tr class="gsep rl"><td colspan="4">② 작년 이맘때 잘 팔렸는데 지금 없는 상품 (${b.length}개)</td></tr>`+b.map(row).join(''):''}</tbody></table></div></div>`}
 /* ---------- 생산 탭: 파트별 상품 한 줄씩 (전체/평일/주말) ---------- */
-const PRODV={mode:'all',cake:'prod',cper:'4w',sort:{k:'lr',d:'desc'},pyAll:false,pyOpen:new Set()};
+const PRODV={mode:'all',dow:null,cake:'prod',cper:'4w',sort:{k:'lr',d:'desc'},pyAll:false,pyOpen:new Set()};
 
 /* 감산·증산 수량 목록 — 평일(월~금)·주말(토·일)을 따로 계산: 감산 = 그 요일대 목표 로스율(기본 7%)에 맞춤(줄인 뒤에도 목표만큼은 남게, −), 증산 = 그 요일대 하루 판매의 20%(+) */
-const ADJ_SEG=[['wk','평일',20],['we','주말',8]];/* 목표 로스율: 기본 7%, 생산 화면에서 3~15% 사이로 바꿀 수 있음(기기에 저장). 감산 = 줄인 뒤에도 목표만큼은 남게 */let LOSS_TGT=.07;try{const v=+localStorage.getItem('ib_ltgt');if(v>=3&&v<=15)LOSS_TGT=v/100}catch(e){}const TG=()=>Math.round(LOSS_TGT*100);function setTG(p){p=Math.max(3,Math.min(15,Math.round(p)));LOSS_TGT=p/100;try{localStorage.setItem('ib_ltgt',String(p))}catch(e){}}const DN_MIN=2;/* −1개는 애매해서 추천하지 않음 *//* 조정 후 수량 = 하루 판매 ÷ (1−목표) 을 반올림(목표 로스율에 가장 가깝게). 단 그렇게 하면 목표의 절반 남짓도 안 남는(사실상 품절) 경우엔 1개 더 남김 */const dnTo=z=>{const sd=z.sold||0;let t=Math.round(sd/(1-LOSS_TGT));if(t<=0||(t-sd)/t<LOSS_TGT*.55)t++;return t};const dnN=z=>Math.round(z.made||0)-dnTo(z);const UP_PCT=.2,UP_MIN=2,upN=z=>Math.round((z.sold||0)*UP_PCT);/* +1개도 애매해서 2개 이상일 때만 *//* 증산 = 그 요일대 하루 판매의 20% (최소 +1) */
+const ADJ_SEG=[['wk','평일',20],['we','주말',8]],DOW_SEG=[1,2,3,4,5,6,0].map(w=>['d'+w,'일월화수목금토'[w]+'요일',4]),SEG_ALL=[...ADJ_SEG,...DOW_SEG],segOf=k=>SEG_ALL.find(z=>z[0]===k);/* 목표 로스율: 기본 7%, 생산 화면에서 3~15% 사이로 바꿀 수 있음(기기에 저장). 감산 = 줄인 뒤에도 목표만큼은 남게 */let LOSS_TGT=.07;try{const v=+localStorage.getItem('ib_ltgt');if(v>=3&&v<=15)LOSS_TGT=v/100}catch(e){}const TG=()=>Math.round(LOSS_TGT*100);function setTG(p){p=Math.max(3,Math.min(15,Math.round(p)));LOSS_TGT=p/100;try{localStorage.setItem('ib_ltgt',String(p))}catch(e){}}const DN_MIN=2;/* −1개는 애매해서 추천하지 않음 *//* 조정 후 수량 = 하루 판매 ÷ (1−목표) 을 반올림(목표 로스율에 가장 가깝게). 단 그렇게 하면 목표의 절반 남짓도 안 남는(사실상 품절) 경우엔 1개 더 남김 */const dnTo=z=>{const sd=z.sold||0;let t=Math.round(sd/(1-LOSS_TGT));if(t<=0||(t-sd)/t<LOSS_TGT*.55)t++;return t};const dnN=z=>Math.round(z.made||0)-dnTo(z);const UP_PCT=.2,UP_MIN=2,upN=z=>Math.round((z.sold||0)*UP_PCT);/* +1개도 애매해서 2개 이상일 때만 *//* 증산 = 그 요일대 하루 판매의 20% (최소 +1) */
 /* 한 상품의 평일/주말별 판정. inDn·inUp = 4주 전체 기준 추천에 들어 있는 상품(어느 한쪽에는 반드시 넣음) */
 function segAdj(x,inDn,inUp){const slow=isSlow(x),D={},U={},ks=ADJ_SEG.map(z=>z[0]);
-  for(const [k,,nd] of ADJ_SEG){const z=x[k];if(!z||!z.days)continue;const sc=nd/28,lr=z.lr??0,rr=z.rr??100,tr=z.trend??0,yy=z.yoy??0;
+  for(const [k,,nd] of SEG_ALL){const z=x[k];if(!z||!z.days)continue;const sc=nd/28,lr=z.lr??0,rr=z.rr??100,tr=z.trend??0,yy=z.yoy??0;
     if(z.l>=CUT.minLeft&&lr>=(slow?CUT.h24Rate:CUT.minRate)&&dnN(z)>=DN_MIN)D[k]=1;
     else if(upN(z)>=UP_MIN&&((z.s>=20&&rr<=(slow?1:3)&&(tr>=10||yy>=10)&&(!slow||tr>=30||yy>=30))||(z.s>=Math.max(20,40*sc)&&z.l===0&&z.e===0)))U[k]=1}
   if(inDn&&!D.wk&&!D.we){const c=ks.filter(k=>x[k]&&x[k].days&&x[k].l>0&&!U[k]&&dnN(x[k])>=DN_MIN).sort((p,q)=>(x[q].lr??0)-(x[p].lr??0))[0];if(c)D[c]=1}
   if(inUp&&!U.wk&&!U.we){const c=ks.filter(k=>x[k]&&x[k].days&&x[k].s>0&&!D[k]&&upN(x[k])>=UP_MIN).sort((p,q)=>(x[p].rr??100)-(x[q].rr??100)),ok=c.filter(k=>(x[k].rr??100)<=(slow?1:3));for(const k of (ok.length?ok:c.slice(0,1)))U[k]=1}
-  const mk=(S,f)=>{const o={x};let any=false;for(const k of ks){if(S[k]){o[k]=f(x[k]);any=true}else o[k]=null}if(!any)return null;o.n=Math.max(o.wk?o.wk.n:0,o.we?o.we.n:0);o.w=(o.wk?o.wk.n*5:0)+(o.we?o.we.n*2:0);return o};
+  const mk=(S,f)=>{const o={x};let any=false;for(const [k] of SEG_ALL){if(S[k]){o[k]=f(x[k]);any=true}else o[k]=null}if(!any)return null;o.n=Math.max(o.wk?o.wk.n:0,o.we?o.we.n:0);o.w=(o.wk?o.wk.n*5:0)+(o.we?o.we.n*2:0);return o};
   return{dn:mk(D,z=>({n:dnN(z),made:Math.round(z.made||0),rate:z.lr??0,after:+((1-(z.sold||0)/dnTo(z))*100).toFixed(1)})),up:mk(U,z=>({n:upN(z),made:Math.round(z.made||0),sold:z.sold}))}}
 /* 어떤 기간의 생산 품목 로스율(수량 기준: 남은 ÷ 만든) — 전년 같은 4주와 비교할 때 씀. prodCalc와 같은 기준(주문제조 제외, 그 기간 마지막 1주에 판 상품만) */
 function prodRateOf(Ls,a,b){const f=Ls?{Ls}:{},m=new Map(),we=d=>{const w=new Date(d+'T00:00:00').getDay();return w===0||w===6?1:0};
-  for(const x of dsRows({date_from:a,date_to:b,filter:f})){if(isMTO(x.p))continue;const k=norm(x.p[3]);let o=m.get(k);if(!o){o={s:[0,0],l:[0,0],ls:null};m.set(k,o)}o.s[we(x.day)]+=x.q;if(x.q>0&&(!o.ls||x.day>o.ls))o.ls=x.day}
+  for(const x of dsRows({date_from:a,date_to:b,filter:f})){if(isMTO(x.p))continue;const k=norm(x.p[3]);let o=m.get(k);if(!o){o={s:[0,0],l:[0,0],sd:[0,0,0,0,0,0,0],ld:[0,0,0,0,0,0,0],ls:null};m.set(k,o)}o.s[we(x.day)]+=x.q;o.sd[new Date(x.day+'T00:00:00').getDay()]+=x.q;if(x.q>0&&(!o.ls||x.day>o.ls))o.ls=x.day}
   const ti=LEFT.map(t=>LS.types.indexOf(t));
-  for(const r of LS.r){const day=LS.days[r[0]];if(day<a||day>b)continue;const p=LS.p[r[1]];if(Ls&&!Ls.includes(p[2]))continue;const o=m.get(norm(p[1]));if(!o)continue;let lq=0;for(let i=6;i<r.length;i+=3)if(ti.includes(r[i]))lq+=r[i+1];o.l[we(day)]+=lq}
-  const cut=shiftD(b,-7),S=[0,0],Lq=[0,0];for(const o of m.values()){const sv=o.s[0]+o.s[1],lv=o.l[0]+o.l[1];if(!o.ls||o.ls<=cut||sv+lv<=MIS_MAX||sv<=0)continue;for(const w of [0,1]){S[w]+=o.s[w];Lq[w]+=o.l[w]}}
-  const rt=(sv,lv)=>sv+lv?+(lv/(sv+lv)*100).toFixed(1):null;return{all:rt(S[0]+S[1],Lq[0]+Lq[1]),wk:rt(S[0],Lq[0]),we:rt(S[1],Lq[1]),n:[...m.values()].length}}
+  for(const r of LS.r){const day=LS.days[r[0]];if(day<a||day>b)continue;const p=LS.p[r[1]];if(Ls&&!Ls.includes(p[2]))continue;const o=m.get(norm(p[1]));if(!o)continue;let lq=0;for(let i=6;i<r.length;i+=3)if(ti.includes(r[i]))lq+=r[i+1];o.l[we(day)]+=lq;o.ld[new Date(day+'T00:00:00').getDay()]+=lq}
+  const cut=shiftD(b,-7),S=[0,0],Lq=[0,0],SD=[0,0,0,0,0,0,0],LD=[0,0,0,0,0,0,0];for(const o of m.values()){const sv=o.s[0]+o.s[1],lv=o.l[0]+o.l[1];if(!o.ls||o.ls<=cut||sv+lv<=MIS_MAX||sv<=0)continue;for(const w of [0,1]){S[w]+=o.s[w];Lq[w]+=o.l[w]}for(let w=0;w<7;w++){SD[w]+=o.sd[w];LD[w]+=o.ld[w]}}
+  const rt=(sv,lv)=>sv+lv?+(lv/(sv+lv)*100).toFixed(1):null;return{all:rt(S[0]+S[1],Lq[0]+Lq[1]),wk:rt(S[0],Lq[0]),we:rt(S[1],Lq[1]),...Object.fromEntries(SD.map((v,w)=>['d'+w,rt(v,LD[w])])),n:[...m.values()].length}}
 function adjLists(Ls){const r=prodLists(Ls),dn=[],up=[];
   const cutA=new Map(r.cut.map(x=>[x.name,x.action])),hardS=new Set(r.cut.filter(x=>x.hard).map(x=>x.name)),dnAll=new Set([...r.cut,...r.down].map(x=>x.name)),upAll=new Set([...r.up,...r.soldout].map(x=>x.name)),soAll=new Set(r.soldout.map(x=>x.name));
   for(const x of r.pool){const g=segAdj(x,dnAll.has(x.name),upAll.has(x.name));
@@ -3596,7 +3598,7 @@ function adjLists(Ls){const r=prodLists(Ls),dn=[],up=[];
   /* 현재 로스율(수량 기준: 남은 ÷ 만든) → 감산을 다 적용했을 때 예상 로스율 */
   const rt=ks=>{let S=0,Lq=0,Rd=0;for(const x of r.pool)for(const k of ks){const z=x[k];if(z&&z.days){S+=z.s;Lq+=z.l}}for(const o of dn)for(const k of ks){if(o[k])Rd+=Math.min(o[k].n*o.x[k].days,o.x[k].l)}
     return{cur:S+Lq?+(Lq/(S+Lq)*100).toFixed(1):0,exp:S+Lq-Rd>0?+((Lq-Rd)/(S+Lq-Rd)*100).toFixed(1):0}};
-  return{r,dn,up,sum:{dn:{wk:tot(dn,'wk'),we:tot(dn,'we')},up:{wk:tot(up,'wk'),we:tot(up,'we')}},rate:(()=>{const o={all:rt(['wk','we']),wk:rt(['wk']),we:rt(['we'])};try{const py=prodRateOf(Ls,r.yoy[0],r.yoy[1]);for(const k of ['all','wk','we'])o[k].prev=py[k]}catch(e){}return o})()}}
+  const ww=o=>o.wk||o.we;return{r,dn:dn.filter(ww),up:up.filter(ww),dnX:dn,upX:up,sum:{dn:Object.fromEntries(SEG_ALL.map(([k])=>[k,tot(dn,k)])),up:Object.fromEntries(SEG_ALL.map(([k])=>[k,tot(up,k)]))},rate:(()=>{const o={all:rt(['wk','we']),wk:rt(['wk']),we:rt(['we'])};for(const [k] of DOW_SEG)o[k]=rt([k]);try{const py=prodRateOf(Ls,r.yoy[0],r.yoy[1]);for(const k in o)if(py[k]!==undefined)o[k].prev=py[k]}catch(e){}return o})()}}
 /* 추천 카드·표에 붙이는 평일/주말 한 줄 */
 function segNote(x,kind){const g=segAdj(x,kind==='dn',kind==='up')[kind],sg=kind==='dn'?'−':'+';
   const one=([k,lab])=>{const v=x[k];if(!v||!v.days)return `${lab} 판매 없음`;const z=g&&g[k];return `${lab} 하루 ${v.made}개 만들어 ${v.sold}개 팔림(남은 ${v.lr??0}%) → ${z?`<b class="${kind==='dn'?'dn':'up'}">${sg}${z.n}개</b>`:'그대로'}`};
@@ -3609,7 +3611,7 @@ function adjSheetData(Ls,pl){const A=adjLists(Ls),r=A.r,md=d=>d.slice(5).replace
   const note=o=>[o.hard?'컷오프 추천':o.cut?'컷오프 검토':'',o.so?'4주 남은 0':'',isSlow(o.x)?slowTag(o.x):'',o.x.is_new?'신규':'',isSeason(o.x.name)?'시즌':''].filter(Boolean).join(' · ');
   const rows=(a,s)=>ord(a).map((o,i)=>{const x=o.x,m=k=>{const v=x[k];return !v||!v.days?'–':s<0?(o[k]?`${(v.lr??0).toFixed(1)} → ${o[k].after.toFixed(1)}`:(v.lr??0)):v.sold};return[i+1,pn(x),x.name,...seg(o,'wk',s),...seg(o,'we',s),m('wk'),m('we'),note(o)]});
   const RL=(()=>{try{const q=relaunchCalc(Ls),f=(arr,grp)=>arr.map(o=>({o,grp}));const all=[...f(q.a,'빠졌지만 잘 팔리던 상품'),...f(q.b,'작년 이맘때 잘 팔린 상품')];const srt=Ls?all:all.map((z,i)=>[z,i]).sort((p,q)=>pi({L:p[0].o.L})-pi({L:q[0].o.L})||p[1]-q[1]).map(z=>z[0]);return srt.map((z,i)=>[i+1,pn({L:z.o.L}),z.o.name,z.o.pd,z.o.lr,z.o.ls?`${z.o.ls<'2026-01-01'?'25년 ':''}${+z.o.ls.slice(5,7)}/${+z.o.ls.slice(8)}`:'-',z.grp+' · '+z.o.why])}catch(e){return[]}})();
-  return{re:RL,rate:A.rate,part:Ls?pl:'전체 매장',range:`${md(r.range[0])}~${md(r.range[1])}`,r0:r.range[0],r1:r.range[1],sum:A.sum,dn:rows(A.dn,-1),up:rows(A.up,1)}}
+  return{re:RL,rate:A.rate,part:Ls?pl:'전체 매장',range:`${md(r.range[0])}~${md(r.range[1])}`,r0:r.range[0],r1:r.range[1],sum:A.sum,dn:rows(A.dn.filter(o=>o.wk||o.we),-1),up:rows(A.up.filter(o=>o.wk||o.we),1)}}
 function adjFileName(D){return `PC이촌점_${D.part.replace(/[()\s]/g,'')}_증감산표_평일주말_${D.r0.slice(5).replace('-','')}-${D.r1.slice(5).replace('-','')}.xlsx`}
 function adjWorkbook(D){const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('증감산표',{pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.4,right:.4,top:.5,bottom:.5,header:.2,footer:.2}}});
   const W=[5,9,30,8,8,8,8,8,8,13,13,20];W.forEach((w,i)=>ws.getColumn(i+1).width=w);const NC=W.length,F='맑은 고딕',thin={style:'thin',color:{argb:'FF9AA3AD'}},bd={top:thin,left:thin,bottom:thin,right:thin};
@@ -3701,7 +3703,7 @@ async function adjExport(Ls,pl,btn,kind){const lab=btn&&btn.querySelector('span'
     else{await tyLoadXL();const buf=await adjWorkbook(D).xlsx.writeBuffer();save(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),adjFileName(D))}
     say('✓ 저장했어요')}
   catch(e){say('저장 실패 · 다시 눌러 주세요')}finally{if(btn)btn.disabled=false;setTimeout(()=>{if(lab)lab.textContent=o},2600)}}
-function adjHtml(Ls,md){const A=adjLists(Ls),sum=A.sum,SG=md==='wk'||md==='we'?ADJ_SEG.filter(z=>z[0]===md):ADJ_SEG,one=SG.length===1,pick=a=>one?a.filter(o=>o[md]).sort((p,q)=>q[md].n-p[md].n||q.w-p.w):a,dn=pick(A.dn),up=pick(A.up);if(!A.dn.length&&!A.up.length)return '';
+function adjHtml(Ls,md){const A=adjLists(Ls),sum=A.sum,SG=segOf(md)&&md!=='all'?[segOf(md)]:ADJ_SEG,one=SG.length===1,pick=a=>one?a.filter(o=>o[md]).sort((p,q)=>q[md].n-p[md].n||q.w-p.w):a,dn=pick(one?A.dnX:A.dn),up=pick(one?A.upX:A.up);if(!A.dnX.length&&!A.upX.length)return '';
   const t=x=>(isSlow(x)?` <span class="pdt h24">${slowTag(x)}</span>`:'')+(x.is_new?' <span class="nb">신규</span>':'')+(isSeason(x.name)?' <span class="nb">시즌</span>':'');
   const cell=(o,k,s)=>{const z=o[k],v=o.x[k];if(!v||!v.days)return '<span class="aqc"><i class="cur">판매 없음</i><b class="aq kp">–</b></span>';const m=Math.round(v.made);
     return z?`<span class="aqc"><i class="cur">현재 <b>${z.made}</b>개</i><b class="aq ${s<0?'dn':'up'}">${s<0?'−':'+'}${z.n}</b><i class="to">→ ${Math.max(0,z.made+s*z.n)}개</i></span>`:`<span class="aqc kp"><i class="cur">현재 <b>${m}</b>개</i><b class="aq kp">–</b><i class="to">그대로</i></span>`};
@@ -3713,7 +3715,7 @@ function adjHtml(Ls,md){const A=adjLists(Ls),sum=A.sum,SG=md==='wk'||md==='we'?A
 <div class="adjc upc"><h4>증산해야 할 것 ${up.length?'<span class="chls">찬스로스 발생!</span>':''} <em>${up.length}개 품목 · ${hs(sum.up,'+')}</em></h4>${up.length?hd+`<ol>${up.map(o=>row(o,1)).join('')}</ol>`:'<p class="s">늘릴 상품이 없어요.</p>'}</div></div>
 <p class="s" style="margin:6px 0 14px">최근 4주를 평일(월~금)과 주말(토·일)로 나눠 따로 계산한 하루 수량이에요${one?` (지금은 ${SG[0][1]}만 보는 중 · 위에서 '전체'를 누르면 둘 다 나와요)`:''}. <b>감산 = 로스율 ${TG()}% 목표</b>(다 줄이면 일찍 품절되니까, 줄인 뒤에도 ${TG()}%쯤 남게 계산 · 목표는 위 − / + 버튼으로 바꿀 수 있어요 · 1개만 줄이는 건 애매해서 2개 이상일 때만 추천), 증산 = 그 요일대 하루 판매의 20%만큼(감산·증산 모두 1개짜리는 애매해서 빼고 2개 이상만) · <b>–</b> = 그 요일대는 그대로. '현재'는 지금 하루에 만드는 수량(판매+남은 것)이고, 화살표 뒤가 조정 후 수량이에요. 한 번에 다 바꾸기보다 1~2주 보면서 조정해 보세요.</p>`}
 function renderProd(){if(!DS||!LS)return;
-  partBar($('#prodPart'),renderProd);const [pk,pl,Ls]=partOf(PART);pbCtx($('#prodPart'),[PRODV.mode==='wk'?'평일':PRODV.mode==='we'?'주말':'최근 4주'],'생산');
+  partBar($('#prodPart'),renderProd);const [pk,pl,Ls]=partOf(PART);pbCtx($('#prodPart'),[PRODV.dow!=null&&PRODV.mode!=='all'?segOf('d'+PRODV.dow)[1]:PRODV.mode==='wk'?'평일':PRODV.mode==='we'?'주말':'최근 4주'],'생산');
   const isCake=PART==='cake',ck=$('#prodCake');if(ck){ck.hidden=!isCake;if(isCake)seg(ck,[['prod','제과 생산'],['whole','홀케익 판매'],['short','쇼트케익 판매']],PRODV.cake,v=>{PRODV.cake=v;renderProd()})}
   if(isCake&&PRODV.cake!=='prod'){const M=PRODV.cake==='whole'?'홀케익':'쇼트케익';$('#prodMode').hidden=false;
     seg($('#prodMode'),[['4w','최근 4주'],['m11','11월'],['ytd','1~11월']],PRODV.cper,v=>{PRODV.cper=v;renderProd()});
@@ -3728,20 +3730,21 @@ function renderProd(){if(!DS||!LS)return;
     $('#prodList').innerHTML=`<div class="tw"><table class="pdtb"><thead><tr><th>상품</th><th class="n">판매</th><th class="n">하루</th><th class="n">매출</th><th class="n">전년 수량</th><th class="n">전년 대비</th></tr></thead><tbody>`+
       it.map((x,i)=>`<tr${x.q===0?' class="gone"':''}><td class="pn"><span class="pi">${i+1}</span>${x.q===0?`<s>${esc(x.key)}</s>`:esc(x.key)}</td><td class="n"><b>${x.q.toLocaleString()}</b></td><td class="n">${(x.q/nd).toFixed(1)}</td><td class="n">${esc(won(x.amt))}</td><td class="n">${(x.prev_q||0).toLocaleString()}</td><td class="n">${x.prev_amt?`<span class="${x.yoy>=0?'up':'dn'}">${x.yoy>=0?'+':''}${x.yoy}%</span>`:'<span class="up">신규</span>'}</td></tr>`).join('')+'</tbody></table></div><p class="s" style="margin-top:8px">홀케익·쇼트케익은 케익 담당이 따로 관리해서 생산·로스 추천에서는 뺐어요. 전년 대비는 매출 기준.</p>';return}
   $('#prodMode').hidden=false;
-  seg($('#prodMode'),[['all','전체'],['wk','평일 (월~금)'],['we','주말 (토·일)']],PRODV.mode,v=>{PRODV.mode=v;renderProd()});
+  seg($('#prodMode'),[['all','전체'],['wk','평일 (월~금)'],['we','주말 (토·일)']],PRODV.mode,v=>{PRODV.mode=v;PRODV.dow=null;renderProd()});
+  {const pd=$('#prodDow');if(pd){pd.hidden=PRODV.mode==='all';if(PRODV.mode!=='all'){const ds=PRODV.mode==='wk'?[1,2,3,4,5]:[6,0];seg(pd,[['x',PRODV.mode==='wk'?'평일 전체':'주말 전체'],...ds.map(w=>[String(w),'일월화수목금토'[w]])],PRODV.dow==null?'x':String(PRODV.dow),v=>{PRODV.dow=v==='x'?null:+v;renderProd()})}}}
   if(Ls&&Ls.every(l=>NOPROD_L.includes(l))){$('#prodHead').innerHTML=`<p><b>${esc(pl)}</b>는 주문 후 만들거나 완제품이라 생산 수량 관리 대상이 아니에요.</p>`;$('#prodList').innerHTML='';return}
   const r=prodLists(Ls),cutM=new Map(r.cut.map((x,i)=>[x.name,x]).filter(([n,x],i)=>x.action==='컷오프'||i<10)),upS=new Set([...r.up,...r.soldout].slice(0,10).map(x=>x.name));const rng=`${r.range[0].slice(5).replace('-','/')}~${r.range[1].slice(5).replace('-','/')}`;
-  const md=PRODV.mode,V=x=>md==='wk'?x.wk:md==='we'?x.we:{made:x.per_day_made,sold:x.per_day_sold,lr:x.left_rate,days:x.active_days};
+  const md=PRODV.mode!=='all'&&PRODV.dow!=null?'d'+PRODV.dow:PRODV.mode,V=x=>md==='wk'?x.wk:md==='we'?x.we:md[0]==='d'?x[md]:{made:x.per_day_made,sold:x.per_day_sold,lr:x.left_rate,days:x.active_days};
   const NW=skuNow(Ls),nwN=new Set([...NW.ids].map(i=>DS.p[i][3])),cur=r.items.filter(x=>nwN.has(x.name)),fw=d=>+d.slice(5,7)+'/'+ +d.slice(8);/* 현재 SKU = 최근 1주 판매 상품 */
   const SK=PRODV.sort,sv=x=>{const z=V(x);return SK.k==='made'?z.made:SK.k==='sold'?z.sold:(z.lr??-1)},SKN={made:'하루 생산',sold:'하루 판매',lr:'로스율'};
   const it=cur.filter(x=>V(x).days>0).sort((a,b)=>(SK.d==='desc'?sv(b)-sv(a):sv(a)-sv(b))||b.left_amt-a.left_amt);
   {const pb=$('#prodList');if(pb&&!pb._ps&&pb.addEventListener){pb._ps=1;pb.addEventListener('click',e=>{const tg=e.target.closest&&e.target.closest('[data-tg]');if(tg){setTG(TG()+(+tg.dataset.tg));renderProd();return}const pa=e.target.closest&&e.target.closest('[data-pyall]');if(pa){PRODV.pyAll=!PRODV.pyAll;PRODV.pyOpen.clear();renderProd();return}
         const pr=e.target.closest&&e.target.closest('tr[data-py]');if(pr&&!e.target.closest('th')){const nm=pr.dataset.py,dt=pr.nextElementSibling,op=pr.getAttribute('aria-expanded')!=='true';if(PRODV.pyAll){PRODV.pyAll=false;pb.querySelectorAll('tr[data-py]').forEach(t=>{if(t.getAttribute('aria-expanded')==='true')PRODV.pyOpen.add(t.dataset.py)})}
           op?PRODV.pyOpen.add(nm):PRODV.pyOpen.delete(nm);pr.setAttribute('aria-expanded',op);if(dt&&dt.classList.contains('pyx'))dt.hidden=!op;const c=pr.querySelector('.pyc');if(c)c.textContent=(op?'▾':'▸')+' 전년';const ab=pb.querySelector('[data-pyall]');if(ab){ab.classList.remove('on');ab.textContent='전년비 모두 펼치기'}return}const h=e.target.closest&&e.target.closest('[data-ps]');if(!h)return;const k=h.dataset.ps,c=PRODV.sort;PRODV.sort=c.k===k?{k,d:c.d==='desc'?'asc':'desc'}:{k,d:'desc'};renderProd()})}}
-  const ml=md==='wk'?'평일(월~금)':md==='we'?'주말(토·일)':'전체';
+  const ml=md==='wk'?'평일(월~금)':md==='we'?'주말(토·일)':md[0]==='d'?segOf(md)[1]:'전체';
   $('#prodHead').innerHTML=`<p style="margin:0 0 6px"><b style="font-size:18px">${esc(Ls?pl:'전체 매장')} 생산 현황 · ${ml} <span class="sku">현재 SKU ${new Set(cur.map(x=>x.L+"|"+skuBase(x.name))).size}개</span></b><br><span class="s">현재 SKU = 최근 1주(${fw(NW.lo)}~${fw(NW.end)}) 판매 상품 (시즌·이벤트 포함) · 숫자는 최근 4주(${rng}) ${ml} 하루 평균 · ${SKN[SK.k]} ${SK.k==='lr'?(SK.d==='desc'?'높은':'낮은'):(SK.d==='desc'?'많은':'적은')} 순</span></p>`;
   /* 모든 상품에 평일/주말 조정 수량(없으면 0)과 추천(컷오프 추천·컷오프 검토·감산·증산·유지)을 표시 — 위 증감산 목록과 같은 계산 */
-  const AJ=adjLists(Ls),DNM=new Map(AJ.dn.map(o=>[o.x.name,o])),UPM=new Map(AJ.up.map(o=>[o.x.name,o])),sgs=md==='wk'||md==='we'?[md]:['wk','we'];
+  const AJ=adjLists(Ls),DNM=new Map(AJ.dnX.map(o=>[o.x.name,o])),UPM=new Map(AJ.upX.map(o=>[o.x.name,o])),sgs=md!=='all'?[md]:['wk','we'];
   const ajv=(x,k)=>{const d=DNM.get(x.name),u=UPM.get(x.name);if(!x[k]||!x[k].days)return null;return d&&d[k]?-d[k].n:u&&u[k]?u[k].n:0};
   const ajc=x=>sgs.map(k=>{const v=ajv(x,k);return v==null?'<i class="z">–</i>':v<0?`<i class="dn">−${-v}</i>`:v>0?`<i class="up">+${v}</i>`:'<i class="z">0</i>'}).join('<u>/</u>');
   const tag=x=>{const a=cutM.get(x.name),vs=sgs.map(k=>ajv(x,k)),hd=vs.some(v=>v<0),hu=vs.some(v=>v>0),isCut=a&&a.action==='컷오프';
@@ -4179,17 +4182,17 @@ let FIRST=null;function firstSale(){if(FIRST)return FIRST;FIRST=new Map();for(co
 function prodCalc({Ls=null,weeks=4,end=P_END}={}){
   const d1=end,d0=shiftD(end,-7*weeks+1),q1=shiftD(d0,-1),q0=shiftD(d0,-7*weeks),y0=shiftD(d0,-364),y1=shiftD(d1,-364);
   const f=Ls?{Ls}:{};const m=new Map();
-  const g=k=>{let x=m.get(k);if(!x){x={name:null,M:'',L:'',sq:0,sa:0,pq:0,yq:0,lq:0,la:0,dq:0,days:new Set(),ad:new Set(),wd:Array.from({length:7},()=>({s:0,l:0,e:0})),pw:[0,0],yw:[0,0]};m.set(k,x)}return x};const isWE=d=>{const w=new Date(d+'T00:00:00').getDay();return w===0||w===6?1:0};
+  const g=k=>{let x=m.get(k);if(!x){x={name:null,M:'',L:'',sq:0,sa:0,pq:0,yq:0,lq:0,la:0,dq:0,days:new Set(),ad:new Set(),wd:Array.from({length:7},()=>({s:0,l:0,e:0})),pw:[0,0],yw:[0,0],pd:[0,0,0,0,0,0,0],yd:[0,0,0,0,0,0,0]};m.set(k,x)}return x};const isWE=d=>{const w=new Date(d+'T00:00:00').getDay();return w===0||w===6?1:0};
   for(const x of dsRows({date_from:q0,date_to:d1,filter:f})){if(isMTO(x.p))continue;const k=norm(x.p[3]);const o=g(k);o.name=o.name||x.p[3];o.M=x.p[1];o.L=x.p[0];if(x.q>0&&(!o.ls||x.day>o.ls))o.ls=x.day;
-    if(x.day>=d0){o.sq+=x.q;o.sa+=x.amt;o.days.add(x.day);o.ad.add(x.day);if(x.q>0&&(!o.fc||x.day<o.fc))o.fc=x.day;o.wd[new Date(x.day+'T00:00:00').getDay()].s+=x.q}else{o.pq+=x.q;o.pw[isWE(x.day)]+=x.q}}
-  for(const x of dsRows({date_from:y0,date_to:y1,filter:f})){if(isMTO(x.p))continue;const o=m.get(norm(x.p[3]));if(o){o.yq+=x.q;o.yw[isWE(x.day)]+=x.q}}
+    if(x.day>=d0){o.sq+=x.q;o.sa+=x.amt;o.days.add(x.day);o.ad.add(x.day);if(x.q>0&&(!o.fc||x.day<o.fc))o.fc=x.day;o.wd[new Date(x.day+'T00:00:00').getDay()].s+=x.q}else{o.pq+=x.q;o.pw[isWE(x.day)]+=x.q;o.pd[new Date(x.day+'T00:00:00').getDay()]+=x.q}}
+  for(const x of dsRows({date_from:y0,date_to:y1,filter:f})){if(isMTO(x.p))continue;const o=m.get(norm(x.p[3]));if(o){o.yq+=x.q;o.yw[isWE(x.day)]+=x.q;o.yd[new Date(x.day+'T00:00:00').getDay()]+=x.q}}
   const ti=LEFT.map(t=>LS.types.indexOf(t)),di=LS.types.indexOf('폐기·기부'),ei=LS.types.indexOf('기타');
   for(const r of LS.r){const day=LS.days[r[0]];if(day<d0||day>d1)continue;const p=LS.p[r[1]];if(Ls&&!Ls.includes(p[2]))continue;
     const o=m.get(norm(p[1]));if(!o)continue;let lq=0,la=0,dq=0,eq=0;for(let i=6;i<r.length;i+=3){if(r[i]===ei)eq+=r[i+1];if(ti.includes(r[i])){lq+=r[i+1];la+=r[i+2];if(r[i]===di)dq+=r[i+1]}}
     o.eq=(o.eq||0)+eq;o.lq+=lq;o.la+=la;o.dq+=dq;if(lq)o.ad.add(day);{const z=o.wd[new Date(day+'T00:00:00').getDay()];z.l+=lq;z.e+=eq}}
   const FS=firstSale(),newSince=shiftD(d0,-28);
-  const items=[...m.values()].filter(o=>o.sq>0||o.lq>0).map(o=>{const made=o.sq+o.lq;const fd=FS.get(norm(o.name))||null;const ap=fd&&fd>=newSince?fd:(o.pq===0&&o.sq>0?o.fc:null);const nw=!!ap&&ap>=shiftD(end,-13);const sp=(want)=>{let n=0;for(const d of o.ad){const w=new Date(d+'T00:00:00').getDay();if((w===0||w===6)===want)n++}let sv=0,lv=0,ev=0;o.wd.forEach((z,w)=>{if((w===0||w===6)===want){sv+=z.s;lv+=z.l;ev+=z.e||0}});const pq=o.pw[want?1:0],yq=o.yw[want?1:0];return{days:n,made:n?+((sv+lv)/n).toFixed(1):0,sold:n?+(sv/n).toFixed(1):0,lr:(sv+lv)?+(lv/(sv+lv)*100).toFixed(1):null,s:sv,l:lv,e:ev,left:n?+(lv/n).toFixed(1):0,rr:(sv+lv+ev)?+((lv+ev)/(sv+lv+ev)*100).toFixed(1):null,trend:pq?+((sv-pq)/pq*100).toFixed(1):null,yoy:yq?+((sv-yq)/yq*100).toFixed(1):null}};
-    return{name:o.name,first_sale:ap||fd,is_new:nw,last_sale:o.ls||null,wk:sp(false),we:sp(true),stopped:!o.ls||o.ls<=shiftD(end,-7),L:o.L,M:o.M,etc:o.eq||0,remain_rate:(o.sq+o.lq+(o.eq||0))?+((o.lq+(o.eq||0))/(o.sq+o.lq+(o.eq||0))*100).toFixed(1):null,sold:o.sq,sales_amt:o.sa,left:o.lq,left_amt:o.la,disposed:o.dq,
+  const items=[...m.values()].filter(o=>o.sq>0||o.lq>0).map(o=>{const made=o.sq+o.lq;const fd=FS.get(norm(o.name))||null;const ap=fd&&fd>=newSince?fd:(o.pq===0&&o.sq>0?o.fc:null);const nw=!!ap&&ap>=shiftD(end,-13);const sp=(want,dw)=>{const ok=w=>dw!=null?w===dw:(w===0||w===6)===want;let n=0;for(const d of o.ad){if(ok(new Date(d+'T00:00:00').getDay()))n++}let sv=0,lv=0,ev=0;o.wd.forEach((z,w)=>{if(ok(w)){sv+=z.s;lv+=z.l;ev+=z.e||0}});const pq=dw!=null?o.pd[dw]:o.pw[want?1:0],yq=dw!=null?o.yd[dw]:o.yw[want?1:0];return{days:n,made:n?+((sv+lv)/n).toFixed(1):0,sold:n?+(sv/n).toFixed(1):0,lr:(sv+lv)?+(lv/(sv+lv)*100).toFixed(1):null,s:sv,l:lv,e:ev,left:n?+(lv/n).toFixed(1):0,rr:(sv+lv+ev)?+((lv+ev)/(sv+lv+ev)*100).toFixed(1):null,trend:pq?+((sv-pq)/pq*100).toFixed(1):null,yoy:yq?+((sv-yq)/yq*100).toFixed(1):null}};
+    return{name:o.name,first_sale:ap||fd,is_new:nw,last_sale:o.ls||null,wk:sp(false),we:sp(true),...Object.fromEntries([0,1,2,3,4,5,6].map(w=>['d'+w,sp(null,w)])),stopped:!o.ls||o.ls<=shiftD(end,-7),L:o.L,M:o.M,etc:o.eq||0,remain_rate:(o.sq+o.lq+(o.eq||0))?+((o.lq+(o.eq||0))/(o.sq+o.lq+(o.eq||0))*100).toFixed(1):null,sold:o.sq,sales_amt:o.sa,left:o.lq,left_amt:o.la,disposed:o.dq,
     left_rate:made?+(o.lq/made*100).toFixed(1):null,prev4w_sold:o.pq,trend:o.pq?+((o.sq-o.pq)/o.pq*100).toFixed(1):null,yoy_sold:o.yq,yoy:o.yq?+((o.sq-o.yq)/o.yq*100).toFixed(1):null,
     active_days:o.ad.size,per_day_made:o.ad.size?+((o.sq+o.lq)/o.ad.size).toFixed(1):0,disposed_rate:(o.sq+o.lq)?+(o.dq/(o.sq+o.lq)*100).toFixed(1):null,days:o.days.size,per_day_sold:o.days.size?+(o.sq/o.days.size).toFixed(1):0,per_day_left:o.days.size?+(o.lq/o.days.size).toFixed(1):0,wd:o.wd}});
   const gone=[...m.values()].filter(o=>o.pq>=10&&(!o.ls||o.ls<=shiftD(end,-7))).map(o=>({name:o.name,L:o.L,M:o.M,last_sale:o.ls||null,prev4w_sold:o.pq,sold:o.sq})).sort((a,b)=>b.prev4w_sold-a.prev4w_sold);
@@ -4219,7 +4222,7 @@ T.production_check=function({part,Ls,weeks=4}={}){const P=part?PARTS.find(x=>x[1
   return{basis:`최근 ${weeks}주 ${r.range[0]}~${r.range[1]} vs 직전 ${weeks}주 ${r.prev[0]}~${r.prev[1]}, 전년 동요일 ${r.yoy[0]}~${r.yoy[1]}. 남은 수량=로스 중 ${LEFT.join('·')}`,
     cutoff:r.cut.slice(0,CUT.top).map(sl),cutoff_rule:`위급도(남은 비율×남은 금액) 높은 순 상위 ${CUT.top}개. 대상: 남은 비율 ${CUT.minRate}% 이상 & 4주 남음 ${CUT.minLeft}개 이상, 주문제조·완제품 제외(시즌·이벤트는 포함, 시즌 표시). action=컷오프는 파트 안 판매 하위 절반이면서 남은 비율 ${CUT.cutRate}% 이상인 상품만(hard=true면 ${CUT.hardRate}% 이상으로 극단적 → '컷오프 추천', 아니면 '컷오프 검토'), 나머지는 action=감산(수량만 줄이기). 신규는 출시일 표시`,season_excluded:r.cutSeason.map(x=>x.name),
     reduce:r.down.slice(0,15).map(sl),increase:r.up.slice(0,15).map(sl),zero_left_bestsellers:r.soldout.slice(0,10).map(sl),
-    by_daytype:(()=>{try{const A=adjLists(L),f=o=>({name:o.x.name,weekday:o.wk,weekend:o.we,...(o.cut?{cutoff_review:true}:{})});return{rule:'평일(월~금)·주말(토·일)을 따로 계산한 하루 수량. reduce의 n=그 요일대 로스율 '+TG()+'% 목표로 줄일 하루 수량(줄인 뒤에도 '+TG()+'%쯤 남게), increase의 n=그 요일대 하루 판매의 20%만큼 늘리기. null=그 요일대는 그대로',total_per_day:A.sum,reduce:A.dn.slice(0,20).map(f),increase:A.up.slice(0,20).map(f)}}catch(e){return null}})()}};
+    by_daytype:(()=>{try{const A=adjLists(L),f=o=>({name:o.x.name,weekday:o.wk,weekend:o.we,...(o.cut?{cutoff_review:true}:{})});return{rule:'평일(월~금)·주말(토·일)을 따로 계산한 하루 수량. reduce의 n=그 요일대 로스율 '+TG()+'% 목표로 줄일 하루 수량(줄인 뒤에도 '+TG()+'%쯤 남게), increase의 n=그 요일대 하루 판매의 20%만큼 늘리기. null=그 요일대는 그대로',total_per_day:A.sum,reduce:A.dn.filter(o=>o.wk||o.we).slice(0,20).map(f),increase:A.up.filter(o=>o.wk||o.we).slice(0,20).map(f)}}catch(e){return null}})()}};
 const pPart=Ls=>PARTS.find(x=>x[2]&&Ls&&x[2].join()===Ls.join());
 function prodTable(rows,cols){return `<div class="tw"><table><tr>${cols.map(c=>`<th${c[2]?' class="n"':''}>${c[0]}</th>`).join('')}</tr>`+rows.map(x=>`<tr>${cols.map(c=>`<td${c[2]?' class="n"':''}>${c[1](x)}</td>`).join('')}</tr>`).join('')+'</table></div>'}
 const trendH=v=>v==null?'<span class="up">신규</span>':`<span class="${v>=0?'up':'dn'}">${v>=0?'+':''}${v}%</span>`;
