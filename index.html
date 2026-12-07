@@ -14,7 +14,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0b0d10"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="이촌봇">
-<script id="thm">(function(){var t='tech',d=null,d1=null,d2=null;try{if(localStorage.getItem('ib_darkV')!=='2'){localStorage.setItem('ib_dark2','1');localStorage.setItem('ib_dark_r','1');localStorage.setItem('ib_dark_c','1');localStorage.setItem('ib_darkV','2')}}catch(e){}try{t=localStorage.getItem('ib_theme')||'tech';d=localStorage.getItem('ib_dark2');d1=localStorage.getItem('ib_dark_c');d2=localStorage.getItem('ib_dark_r')}catch(e){}
+<script id="thm">(function(){var t='tech',d=null,d1=null,d2=null;try{if(localStorage.getItem('ib_darkV')!=='2'){localStorage.setItem('ib_dark2','1');localStorage.setItem('ib_dark_r','1');localStorage.setItem('ib_dark_c','1');localStorage.setItem('ib_darkV','2')}}catch(e){}try{t='tech';/* 테마는 관제실 하나만 (2026-12-07) */d=localStorage.getItem('ib_dark2');d1=localStorage.getItem('ib_dark_c');d2=localStorage.getItem('ib_dark_r')}catch(e){}
 if(/[?&]reset=1/.test(location.search)){t='tech';d=null;d1=null;d2=null}if(t==='office')t='report';if(['tech','report','cute'].indexOf(t)<0)t='tech';var c=document.documentElement;c.setAttribute('data-theme',t);
 c.className=t==='cute'?(d1==='1'?'dark':''):('tech'+(t==='report'?(' report'+(d2==='0'?'':' tdark')):(d==='0'?'':' tdark')))})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4642,7 +4642,7 @@ initBuilder();
   const DK=THEME==='cute'?'ib_dark_c':THEME==='report'?'ib_dark_r':'ib_dark2';let dark=ls(DK,THEME!=='cute'),snow=THEME==='cute',music=ls('ib_sound',true),sfx=music;
   const IC={music:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M15.5 9c1 .8 1.5 1.8 1.5 3s-.5 2.2-1.5 3M18 6.5c1.8 1.5 2.7 3.3 2.7 5.5S19.8 16 18 17.5"/></svg>',dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg>',snow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>'};
   const bar=document.createElement('div');bar.className='sndbar';
-  bar.innerHTML=`<div class="zrow"><button type="button" id="bZin" class="zb" aria-label="확대">＋</button><button type="button" id="bZout" class="zb" aria-label="축소">－</button></div><div class="prow"><button type="button" id="bMusic" class="pill">소리 <em></em></button><button type="button" id="bDark" class="pill">다크 <em></em></button></div>`;
+  bar.innerHTML=`<div class="zrow"><button type="button" id="bZin" class="zb" aria-label="확대">＋</button><button type="button" id="bZout" class="zb" aria-label="축소">－</button></div><div class="prow"><button type="button" id="bDark" class="pill">다크 <em></em></button><button type="button" id="bMusic" class="pill">소리 <em></em></button></div>`;
   document.body.appendChild(bar);
   const apply=()=>{const H=document.documentElement;if(THEME==='cute'){H.classList.remove('tech','tdark','office');H.classList.toggle('dark',dark)}else{H.classList.remove('dark');H.classList.add('tech');H.classList.toggle('report',THEME==='report');H.classList.remove('office');H.classList.toggle('tdark',dark)}document.documentElement.classList.toggle('nosnow',!snow);
     const set=(id,on)=>{const b=document.getElementById(id);b.classList.toggle('on',on);b.classList.toggle('off',!on);b.setAttribute('aria-pressed',on);const e=b.querySelector('em');if(e)e.textContent=on?'ON':'OFF'};set('bMusic',music);set('bDark',dark)};
@@ -4728,15 +4728,6 @@ initBuilder();
   document.getElementById('bZin').addEventListener('click',()=>setZ(zm+.1));
   document.getElementById('bZout').addEventListener('click',()=>setZ(zm-.1));
   if(THEME==='cute'){const mc=document.querySelector('.mascot');if(mc)mc.innerHTML=MASCOT_C;const ii=document.querySelector('#instBtn .iic');if(ii)ii.innerHTML=MASCOT_C}
-  /* 테마 고르기 */
-  try{const tb=document.createElement('button');tb.type='button';tb.id='bTheme';tb.className='pill';tb.innerHTML='테마 <em></em>';const NM={tech:'관제실',report:'보고서',cute:'손그림'};tb.querySelector('em').textContent=NM[THEME];
-   const pr=bar.querySelector('.prow');pr.insertBefore(tb,pr.firstChild);
-   const mn=document.createElement('div');mn.className='thmenu';mn.hidden=true;
-   mn.innerHTML='<p>테마 고르기</p>'+[['tech','관제실','어두운 계기판 · 형광 포인트'],['report','보고서','종이 질감 · 넘기는 소리 · 재무제표'],['cute','손그림','아기자기 · 눈 내리는 매장']].map(([k,n,d])=>`<button type="button" data-th="${k}" aria-pressed="${k===THEME}"><span class="sw sw-${k}"></span><b>${n}</b><small>${d}</small></button>`).join('');
-   bar.appendChild(mn);
-   tb.addEventListener('click',e=>{e.stopPropagation();mn.hidden=!mn.hidden});
-   document.addEventListener('click',e=>{if(!mn.hidden&&!e.target.closest('.thmenu')&&e.target!==tb)mn.hidden=true});
-   mn.addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;try{localStorage.setItem('ib_theme',b.dataset.th)}catch(err){}location.reload()})}catch(e){}
   apply();
 })();
 
