@@ -3308,11 +3308,11 @@ function prodWxHtml0(Ls,items,okDay,ml,sold){const k=PRODV.wx;if(!k)return '';if
    <p class="s">현재 SKU 중 최근 1년에 이 날씨인 날 3일 이상 판 상품만 · 차이 = 그 날씨인 날 판매 ÷ 같은 요일 평균 · 숫자는 하루 판매 수량 · <b>조정</b> = 최근 4주 하루 판매 × 차이 (2개 이상일 때만) — 예보 보고 그날 생산 정할 때 참고하세요 · 비 = 하루 비 1mm 이상, 눈 = 그중 눈이 내린 날, 흐림 = 하늘의 70% 이상이 구름</p></div>`}
 /* ---------- 날씨 한눈에: 날씨별 매출·점유비·잘 나가는 상품을 한 화면에 (같은 요일 평소와 비교) ---------- */
 const WVU={per:'1y',w:'rain'};
-function renderWx(){if(!DS)return;const el=$('#wxMain');partBar($('#wxPart'),renderWx);const [pk,pl,Ls]=partOf(PART);pbCtx($('#wxPart'),[WVU.per==='1y'?'최근 1년':'25년 1월~'],'날씨');
-  seg($('#wxPer'),[['1y','최근 1년'],['all','전체 기간 (25년 1월~)']],WVU.per,v=>{WVU.per=v;renderWx()});
+function renderWx(){if(!DS)return;const el=$('#wxMain');partBar($('#wxPart'),renderWx);const [pk,pl,Ls]=partOf(PART);const wm=/^m\d+$/.test(WVU.per)?+WVU.per.slice(1):0,wy=S_END.slice(0,4);pbCtx($('#wxPart'),[wm?wm+'월':WVU.per==='1y'?'최근 1년':'25년 1월~'],'날씨');
+  seg($('#wxPer'),[['1y','최근 1년'],['all','전체 기간 (25년 1월~)'],...Array.from({length:+S_END.slice(5,7)},(_,i)=>+S_END.slice(5,7)-i).map(m=>['m'+m,m+'월'])],WVU.per,v=>{WVU.per=v;renderWx()});
   if(!WX||!WX[S_END]){wxLoad(renderWx);if(!WX){el.innerHTML=wxMsg();return}}
   const _w=WXF,_d=DAYF;WXF=null;DAYF=null;try{
-  const a=WVU.per==='1y'?shiftD(S_END,-364):DS.days.reduce((x,y)=>x<y?x:y),b=S_END,days=[...new Set(DS.days)].filter(d=>d>=a&&d<=b).sort(),all=()=>true;
+  const mm=String(wm).padStart(2,'0'),a=wm?`${wy}-${mm}-01`:WVU.per==='1y'?shiftD(S_END,-364):DS.days.reduce((x,y)=>x<y?x:y),b=wm?[`${wy}-${mm}-${new Date(+wy,wm,0).getDate()}`,S_END].sort()[0]:S_END,MN=wm?2:8,days=[...new Set(DS.days)].filter(d=>d>=a&&d<=b).sort(),all=()=>true;
   const rs=dsRows({date_from:a,date_to:b,filter:Ls?{Ls}:{}}),gk=Ls?(x=>x.p[1]):(x=>{const q=PARTS.slice(1).find(q=>q[2].includes(x.p[0]));return q?q[1]:null});
   const T0=wxCmp(rs.map(x=>({day:x.day,1:x.amt})),days,all),G=new Map(),P=new Map();
   for(const x of rs){const g=gk(x);if(g){let o=G.get(g);if(!o){o=[];G.set(g,o)}o.push({day:x.day,1:x.amt})}
@@ -3325,7 +3325,7 @@ function renderWx(){if(!DS)return;const el=$('#wxMain');partBar($('#wxPart'),ren
   /* 상품: 그 상품을 판 기간 안에서만 비교 */
   const PR={};for(const [k] of WXK)PR[k]=[];
   for(const [nm,R] of P){let lo='9',hi='0';for(const z of R){if(z.day<lo)lo=z.day;if(z.day>hi)hi=z.day}const c=wxCmp(R,days.filter(d=>d>=lo&&d<=hi),all);
-    for(const [k] of WXK){const z=c[k];if(z.n>=(k==='snow'?3:8)&&z.exp>=3&&z.r!=null)PR[k].push({nm,...z})}}
+    for(const [k] of WXK){const z=c[k];if(z.n>=(k==='snow'?Math.min(3,MN):MN)&&z.exp>=3&&z.r!=null)PR[k].push({nm,...z})}}
   const gl=Ls?'중분류':'파트',who=Ls?pl:'전체 매장';
   /* 1) 한 줄 요약 */
   const sumL=WXK.map(([k,l,ic])=>{const t=T0[k];if(!t.n)return `<li><b>${ic} ${l}</b><span>이 기간엔 ${l}인 날이 없어요</span></li>`;const gs=GC.filter(g=>g.c[k].r!=null&&g.c[k].exp>0).sort((p,q)=>q.c[k].r-p.c[k].r),up=gs[0],dn=gs[gs.length-1],ps=PR[k].slice().sort((p,q)=>q.r-p.r);
@@ -3340,13 +3340,13 @@ function renderWx(){if(!DS)return;const el=$('#wxMain');partBar($('#wxPart'),ren
   const k=WVU.w,L=PR[k].slice().sort((p,q)=>q.r-p.r),wn=WXN(k),li=o=>`<li><span class="nm">${esc(o.nm)}</span><span class="wvq">하루 ${o.exp.toFixed(1)} → <b>${o.avg.toFixed(1)}개</b></span>${pc(o.r)}</li>`;
   const ups=L.filter(o=>o.r>0).slice(0,7),dns=L.filter(o=>o.r<0).slice(-7).reverse();
   el.innerHTML=`<p class="sixt">${esc(who)} · 날씨에 따라 이렇게 달라져요 <span>${a.slice(2).replace(/-/g,'.')}~${b.slice(2).replace(/-/g,'.')} · 모든 비교는 <b>같은 요일 평소</b> 대비 (요일 차이는 빼고 날씨 영향만)</span></p>
-   <ul class="wvsum">${sumL}</ul>
+   ${wm?`<div class="wxnote">${wm}월 한 달만 보는 중이에요. 날 수가 적어서(그 날씨인 날이 며칠뿐) 숫자가 크게 흔들릴 수 있어요 — 상품은 그 날씨인 날 2일 이상 판 것부터 보여 줘요.</div>`:''}<ul class="wvsum">${sumL}</ul>
    <h4 class="wvh">① 매출이 어떻게 바뀌나 <small>하루 매출 · 평소 대비</small></h4><div class="wvbars">${salesRows}</div>
    <h4 class="wvh">② 어느 ${gl}가 더 타나 <small>${gl}별 하루 매출 · 평소 대비</small></h4><div class="tw"><table class="wvt2"><thead><tr>${hdr}</tr></thead><tbody>${tblS}</tbody></table></div>
    <h4 class="wvh">③ 점유비가 어떻게 바뀌나 <small>그 날씨인 날의 점유비 · 아래 ▲▼ = 평소보다 몇 %p</small></h4><div class="tw"><table class="wvt2"><thead><tr>${hdr}</tr></thead><tbody>${tblH}</tbody></table></div>
    <h4 class="wvh">④ 뭐가 더 나가고 덜 나가나 <small>상품별 하루 판매 수량</small></h4><div class="seg pmode pdow pwx" id="wvW" role="group" aria-label="날씨"></div>
    <div class="wvpp"><div><h5 class="up">▲ ${wn}인 날 더 나가는 상품</h5>${ups.length?`<ol>${ups.map(li).join('')}</ol>`:'<p class="s">뚜렷하게 더 나가는 상품이 없어요.</p>'}</div><div><h5 class="dn">▼ ${wn}인 날 덜 나가는 상품</h5>${dns.length?`<ol>${dns.map(li).join('')}</ol>`:'<p class="s">뚜렷하게 덜 나가는 상품이 없어요.</p>'}</div></div>
-   <p class="s" style="margin-top:10px">평소 = 같은 요일 평균 · 비 = 하루 1mm 이상, 눈 = 그중 눈이 내린 날, 흐림 = 하늘의 70% 이상이 구름, 맑음 = 나머지 · 상품은 그 날씨인 날에 8일 이상(눈은 3일 이상) 팔았고 평소 하루 3개 이상 나가는 것만 · 눈처럼 날 수가 적으면 숫자가 크게 흔들려요 · 이촌동 좌표 기준 무료 날씨 자료(Open-Meteo)</p>`;
+   <p class="s" style="margin-top:10px">평소 = 같은 요일 평균 · 비 = 하루 1mm 이상, 눈 = 그중 눈이 내린 날, 흐림 = 하늘의 70% 이상이 구름, 맑음 = 나머지 · 상품은 그 날씨인 날에 ${MN}일 이상(눈은 ${Math.min(3,MN)}일 이상) 팔았고 평소 하루 3개 이상 나가는 것만 · 눈처럼 날 수가 적으면 숫자가 크게 흔들려요 · 이촌동 좌표 기준 무료 날씨 자료(Open-Meteo)</p>`;
   seg($('#wvW'),WXK.map(([q,l,ic])=>[q,ic+' '+l]),WVU.w,v=>{WVU.w=v;const y=window.scrollY;renderWx();window.scrollTo(0,y)});
   }finally{WXF=_w;DAYF=_d}}
 /* ---------- SKU 분석 ---------- */
