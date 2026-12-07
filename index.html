@@ -599,7 +599,13 @@ html.dark .pdw .pwl{background:#3a2f25}html.dark .pwi input{background:#1f1914;c
 
 /* 생산 탭: 전체/평일/주말 크게 + 한 줄 표 */
 .wxbox{border:1px solid var(--line2,#334);border-radius:14px;padding:12px 14px;margin:0 0 14px}.wxbox h4{margin:0 0 4px;font-size:17px}.wxbox h4 em{font-style:normal;font-size:13px;opacity:.75;margin-left:4px}.wxs{margin:0 0 8px}.wxt td small{opacity:.8}.wxt .wxh th{text-align:left;padding-top:10px;font-size:14px}.wxsp{margin:0 0 8px}.wxi{width:1.2em;height:1.2em;vertical-align:-.25em;margin-right:4px;flex:none}th .wxi{margin:0}.wxnote{border:1px dashed var(--acc,#d7ff5a);border-radius:12px;padding:9px 12px;margin:0 0 12px;font-size:14px;line-height:1.5}.wxp{width:100%;font-size:14px;table-layout:fixed}.wxp th:nth-child(2),.wxp th:nth-child(3){width:15%}.wxp th:nth-child(4){width:19%}.wxp th:nth-child(5){width:13%}.wxp td,.wxp th{padding:7px 4px}.wxp td.pn,.wxp td.pn .nm{min-width:0;white-space:normal!important;word-break:keep-all}.wxp th,.wxp td.n{white-space:nowrap}.pmode.pwx{margin-top:-4px}
-.tab.tabwx{grid-column:1/-1}.wxlive{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500;opacity:.85;white-space:nowrap;letter-spacing:.02em}.wxlive i{width:11px;height:11px;border-radius:50%;border:1.6px solid currentColor;border-top-color:transparent;animation:wxsp 1s linear infinite;flex:none}@keyframes wxsp{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.wxlive i{animation:none}}@media(max-width:430px){.tab.tabwx small{display:none}}.tab.tabwx small{font-weight:400;opacity:.7;font-size:12px;margin-left:6px}
+.tab.tabwx{grid-column:1/-1}.wxlive{display:inline-flex;align-items:center;gap:9px;margin-left:12px;padding:5px 11px 5px 9px;border:1px solid #3dff8f99;border-radius:4px;background:#0b1a10;color:#c9ffdc;font-size:12.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap;box-shadow:0 0 10px #3dff8f44,inset 0 0 8px #3dff8f22;text-shadow:0 0 6px #3dff8f66;vertical-align:middle}
+.wxlive i{position:relative;width:8px;height:8px;margin:0 3px;border-radius:2px;background:#3dff8f;box-shadow:0 0 6px 1px #3dff8f,0 0 14px 3px #3dff8f99;animation:engsq 1.4s linear infinite;flex:none}
+.wxlive i::after{content:"";position:absolute;inset:-5px;border:1.5px solid #3dff8f;border-radius:3px;opacity:.75;box-shadow:0 0 8px #3dff8f88;animation:engsq2 2.2s linear infinite}
+@keyframes engsq{to{transform:rotate(360deg)}}@keyframes engsq2{from{transform:rotate(45deg)}to{transform:rotate(-315deg)}}
+@media(prefers-reduced-motion:reduce){.wxlive i,.wxlive i::after{animation:none}}
+.tab.tabwx[aria-pressed="true"] .wxlive{background:#0b1a10;color:#c9ffdc}
+@media(max-width:430px){.tab.tabwx small{display:none}}.tab.tabwx small{font-weight:400;opacity:.7;font-size:12px;margin-left:6px}
 .wvsum{list-style:none;margin:10px 0 4px;padding:0;display:grid;gap:8px}.wvsum li{border:1px solid var(--line2,#334);border-radius:12px;padding:9px 12px;line-height:1.55;font-size:14px}.wvsum li>b{display:block;font-size:16px;margin-bottom:2px}.wvsum li>b small{font-weight:400;opacity:.7;font-size:12px}.wvsum u{text-decoration:none;font-weight:700}
 .wvh{margin:20px 0 8px;font-size:16px}.wvh small{font-weight:400;opacity:.7;font-size:12px;margin-left:4px}
 .wvr{display:grid;grid-template-columns:78px 1fr 118px;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line,#223)}.wvl small{display:block;opacity:.7;font-size:11px}.wvt{position:relative;height:16px;border-left:0}.wvt:before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line2,#445)}.wvb{position:absolute;top:2px;bottom:2px;border-radius:3px}.wvb.up{background:#34d399}.wvb.dn{background:#f87171}.wvv{text-align:right;font-weight:700}.wvv small{display:block;font-weight:400;opacity:.7;font-size:11px}
@@ -2648,7 +2654,7 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
     <button type="button" class="tab" data-v="pl">손익종합</button>
     <button type="button" class="tab" data-v="sheet">월 마감표</button>
     <button type="button" class="tab" data-v="sku">SKU</button>
-    <button type="button" class="tab tabwx" data-v="wx">날씨 한눈에 <small>매출·점유비·잘 나가는 상품</small><span class="wxlive"><i></i>이촌동 날씨 기록 연동 중</span></button>
+    <button type="button" class="tab tabwx" data-v="wx">날씨 한눈에<span class="wxlive"><i></i>이촌동 날씨 기록 연동 중</span><small>매출·점유비·잘 나가는 상품</small></button>
   </div>
 </nav>
 
