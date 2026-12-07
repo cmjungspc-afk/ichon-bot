@@ -612,6 +612,14 @@ html.dark .pdw .pwl{background:#3a2f25}html.dark .pwi input{background:#1f1914;c
 .wvt2{width:100%;font-size:13.5px;table-layout:fixed}.wvt2 th:first-child{width:26%;text-align:left}.wvt2 td,.wvt2 th{padding:7px 6px 7px 2px}.wvt2 td:first-child{white-space:normal;word-break:keep-all}
 .wvpp{display:grid;gap:12px;margin-top:8px}@media(min-width:700px){.wvpp{grid-template-columns:1fr 1fr}}.wvpp h5{margin:0 0 4px;font-size:14px}.wvpp ol{margin:0;padding:0;list-style:none}.wvpp li{display:grid;grid-template-columns:1fr auto 64px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line,#223);font-size:14px}.wvpp li>span:last-child{text-align:right;font-weight:700}.wvq{opacity:.85;font-size:12.5px;white-space:nowrap}
 .pmode.pper .sb,html.tech .pmode.pper .sb{font-size:13.5px!important;min-height:36px!important;padding:4px 8px!important;flex:1 1 auto}.pcr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-2px 0 10px;font-size:14px}.pcr[hidden]{display:none}.pcr input{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line2,#39414b);border-radius:8px;background:#15191e;color:var(--ink,#ecebe6);color-scheme:dark}.pcr button{font:inherit;font-size:14px;font-weight:700;padding:7px 16px;border:0;border-radius:8px;background:var(--acc,#c8ff2e);color:#0b0d10;cursor:pointer}.pcr em{flex:1 0 100%;font-style:normal;font-size:12px;opacity:.7}
+.subbrk{flex:1 0 100%;height:0;margin:0;padding:0}
+html body .seg .sb.subo:not(#_):not(#__)[aria-pressed="true"],html body .seg .sb.subt:not(#_):not(#__)[aria-pressed="true"]{background:#5eead4!important;color:#04201c!important;border:1px solid #5eead4!important;box-shadow:none!important}html body .seg .sb.subo[aria-pressed="true"] *,html body .seg .sb.subt[aria-pressed="true"] *{color:#04201c!important;stroke:#04201c}
+.seg .sb.subt{border-style:dashed!important}
+.seg .sb.subo,html.tech .seg .sb.subo,html.tech .pmode .sb.subo{flex:0 1 auto!important;min-width:46px;min-height:36px!important;padding:4px 10px!important;font-size:14px!important;border:1px solid #5eead499!important;color:#99f6e4!important;background:#5eead414!important;box-shadow:none!important}
+.seg .sb.subo[aria-pressed="true"],html.tech .seg .sb.subo[aria-pressed="true"],html.tech .pmode .sb.subo[aria-pressed="true"]{background:#5eead4!important;color:#04201c!important;border-color:#5eead4!important}
+.seg .sb.subt[aria-pressed="true"],html.tech .seg .sb.subt[aria-pressed="true"],html.tech .pmode .sb.subt[aria-pressed="true"]{background:#5eead4!important;color:#04201c!important;border:1px solid #5eead4!important;box-shadow:none!important}
+html.tech:not(.tdark) .seg .sb.subo{color:#0f766e!important;border-color:#0f766e88!important;background:#0f766e12!important}
+#prodDow .sb,html.tech #prodDow .sb{border-color:#5eead499!important;color:#99f6e4!important;background:#5eead414!important}#prodDow .sb[aria-pressed="true"],html.tech #prodDow .sb[aria-pressed="true"]{background:#5eead4!important;color:#04201c!important;border-color:#5eead4!important;box-shadow:none!important}
 .pmode{gap:8px!important;margin:6px 0 10px}
 .pmode.pdow{gap:6px!important;margin:-2px 0 10px}.pmode.pdow .sb,html.tech .pmode.pdow .sb{font-size:14px!important;min-height:34px!important;padding:4px 6px!important}.pmode.pdow .sb:first-child{flex:1.6 1 0}.pmode.pwx .sb:first-child{flex:1.3 1 0}.pmode.pwx .sb{padding:4px 3px!important}
 .pmode .sb{font-size:17px!important;min-height:46px!important;padding:6px 16px!important;flex:1 1 0;justify-content:center}
@@ -3244,6 +3252,12 @@ function cperBox(el,v,rerender){if(!el||!el.insertAdjacentElement)return;let b=e
         if(PART&&typeof SMID==='object'){SMID[PART]=x.mid||'';try{localStorage.setItem('ib_smid',JSON.stringify(SMID))}catch(e){}}}}
       rerender();return}
     const t=e.target.closest&&e.target.closest('[data-cq],[data-pq]');if(!t)return;if(t.dataset.cq!=null){const [a,z]=t.dataset.cq.split(',');setCPER(a,z,null)}else{const [a,z]=t.dataset.pq.split(',');setCPER(CPER.d0,CPER.d1,null,a||'',z||'')}rerender()}}
+/* 버튼 줄 정리: 자주 쓰는 것만 한 줄에 두고, 나머지는 '○○로 보기' 버튼을 누르면 민트색 줄로 펼쳐짐 */
+function subSeg(el,main,sub,cur,cb,tl){if(!el)return;const inSub=sub.some(o=>o[0]===cur),open=el._so!=null?el._so:inSub,so=sub.find(o=>o[0]===cur);
+  seg(el,[...main.slice(0,tl.at==null?main.length:tl.at),['__sub',(inSub?(tl.sel?tl.sel(so):so[1]):tl.label)+(open?' ▴':' ▾'),inSub&&so[2]||''],...main.slice(tl.at==null?main.length:tl.at)],cur,v=>{if(v==='__sub'){el._so=!open;subSeg(el,main,sub,cur,cb,tl);return}el._so=sub.some(o=>o[0]===v)?true:null;cb(v)});
+  const tb=el.querySelector('[data-v="__sub"]');if(tb){tb.classList.add('subt');tb.setAttribute('aria-pressed',inSub);tb.setAttribute('aria-expanded',open)}
+  if(open)el.insertAdjacentHTML('beforeend','<i class="subbrk" aria-hidden="true"></i>'+sub.map(([v,l,ic])=>`<button type="button" class="sb subo" data-v="${esc(v)}" aria-pressed="${v===cur}">${ic||''}${esc(l)}</button>`).join(''))}
+function perBar(el,v,cb){const M=11;subSeg(el,[['ytd',`누적 1~${M}월`],['yday','어제'],['c','기간 설정']],Array.from({length:M},(_,i)=>[String(i+1),(i+1)+'월']),v,cb,{label:'월별로 보기',at:1})}
 function perOpts(maxM){const o=[['ytd',`누적 1~${maxM}월`]];for(let m=maxM;m>=1;m--)o.push([String(m),`${m}월`]);o.push(['yday','어제']);o.push(['c','기간 설정']);return o}
 function rangeOf(v){if(v==='c')return[CPER.d0,CPER.d1];if(v==='ytd')return[null,null];if(v==='yday')return['2026-11-30','2026-11-30'];return[`2026-${v.padStart(2,'0')}-01`,monthEnd(+v)]}
 const qOf=v=>v==='ytd'||v==='c'?'':v==='yday'?'어제 ':`${v}월 `;
@@ -3252,7 +3266,7 @@ const PARTS=[['','전체 매장',null],['bread','제빵',['제빵']],['sand','�
 const partOf=k=>PARTS.find(x=>x[0]===k)||PARTS[0];
 let PART='';try{PART=localStorage.getItem('part')||''}catch(e){}
 const PICON={'':'all',bread:'bread',sand:'sand',drink:'drink',cake:'cake',hall:'hall'};
-function partBar(el,rerender){seg(el,PARTS.map(x=>[x[0],x[1],ICON[PICON[x[0]]]]),PART,v=>{PART=v;try{localStorage.setItem('part',v)}catch(e){}rerender()});
+function partBar(el,rerender){const PO=PARTS.map(x=>[x[0],x[1],ICON[PICON[x[0]]]]);subSeg(el,[PO[0]],PO.slice(1),PART,v=>{PART=v;try{localStorage.setItem('part',v)}catch(e){}rerender()},{label:'파트별로 보기'});
   /* 지금 어느 파트 데이터인지 크게 표시 (데이터 카드 바로 위) */
   try{const sec=el.closest&&el.closest('section');if(!sec||!sec.querySelector)return;let b=sec.querySelector(':scope > .pbanner');
     if(!b){const c=sec.querySelector(':scope > .cards');b=document.createElement('div');b.className='pbanner';if(c&&c.parentNode===sec)sec.insertBefore(b,c);else sec.appendChild(b)}
@@ -3269,13 +3283,13 @@ function midBar(el,pk,Ls,rerender){if(!el||!el.insertAdjacentElement)return '';l
   const ms=[...am].filter(x=>x[1]>0).sort((a,z)=>z[1]-a[1]).map(x=>x[0]);let cur=SMID[pk]||'';if(cur&&!ms.includes(cur))cur='';
   seg(b,[['','전체'],...ms.map(m=>[m,m])],cur,v=>{SMID[pk]=v;try{localStorage.setItem('ib_smid',JSON.stringify(SMID))}catch(e){}rerender()});return cur}
 const WXV={sales:null,share:null};
-function wxBar(el,k,rr){if(!el)return;seg(el,[['x','날씨 전체'],...WXK.map(([q,l,ic])=>[q,l,ic])],WXV[k]||'x',v=>{WXV[k]=v==='x'?null:v;rr()})}
+function wxBar(el,k,rr){if(!el)return;subSeg(el,[['x','날씨 전체']],WXK.map(([q,l,ic])=>[q,l,ic]),WXV[k]||'x',v=>{WXV[k]=v==='x'?null:v;rr()},{label:'날씨별로 보기',sel:o=>'날씨: '+o[1]})}
 function wxNote(k,d0,d1){if(!WXV[k])return '';if(!WX||!WX[S_END])return `<div class="wxnote">${wxMsg()}</div>`;const n=wxDays(d0||CUR0,d1||CUR1);return `<div class="wxnote">${(WXK.find(z=>z[0]===WXV[k])||[])[2]} <b>${WXN(WXV[k])}인 날만</b> 보는 중 · 이 기간 <b>${n}일</b> — 작년이 아니라 <b>평소</b>(같은 기간 같은 요일 평균을 ${n}일치로 환산)와 비교해요</div>`}
 function renderSales(){if(!DS)return;wxBar($('#salesWxB'),'sales',renderSales);if(WXV.sales&&(!WX||!WX[S_END]))wxLoad(renderSales);wxRestore();const _w=WXF;WXF=WXV.sales;try{renderSales0();if(WXF)wxRelabel($('#v-sales'))}finally{WXF=_w}}
 function renderSales0(){const v=UI.sales,[d0,d1]=rangeOf(v);cmpArm(v);const [pk,pl0,Ls]=partOf(PART);
   partBar($('#salesPart'),renderSales);const mid=midBar($('#salesPart'),pk,Ls,renderSales),xf=Ls?{Ls,...(mid?{M:mid}:{})}:{},pl=mid?`${pl0} · ${mid}`:pl0;
   pbCtx($('#salesPart'),[mid,perName(v),...(WXF?[WXN(WXF)]:[])],'매출');
-  seg($('#salesPer'),perOpts(11),v,x=>{UI.sales=x;renderSales()});cperBox($('#salesPer'),v,renderSales);
+  perBar($('#salesPer'),v,x=>{UI.sales=x;renderSales()});cperBox($('#salesPer'),v,renderSales);
   $('#salesMain').innerHTML=wxNote('sales',d0,d1)+salesLine(xf,/^\d+$/.test(v)?+v:null,Ls?pl:'전체 매장',v==='c'?[d0,d1]:null)+(v==='ytd'?localSales('월별 매출',xf,Ls?pl:'',null,{noTop:1}):localSales(qOf(v)+'매출',xf,Ls?pl:'',v==='c'?[d0,d1]:null,{noTop:1}));/* 상품 TOP은 아래 카드에만 (중복 X) */
   const gk=mid?'product':Ls?'M':'L';$('#catsT').textContent=mid?`${mid} 상품별`:Ls?`${pl} 중분류별`:'대분류별';
   const cr=T.sales_daily({group:gk,date_from:d0,date_to:d1,filter:xf,limit:5000}),L=cr.items.filter(x=>x.amt>0||(mid&&x.prev_amt>0)).sort((a,b)=>b.amt-a.amt),cn=cr.compare&&cr.compare.custom?'비교 기간':'전년',ct=cr.total;
@@ -3331,7 +3345,7 @@ function prodWxHtml0(Ls,items,okDay,ml,sold){const k=PRODV.wx;if(!k)return '';if
 /* ---------- 날씨 한눈에: 날씨별 매출·점유비·잘 나가는 상품을 한 화면에 (같은 요일 평소와 비교) ---------- */
 const WVU={per:'1y',w:'rain'};
 function renderWx(){if(!DS)return;const el=$('#wxMain');partBar($('#wxPart'),renderWx);const [pk,pl,Ls]=partOf(PART);const wm=/^m\d+$/.test(WVU.per)?+WVU.per.slice(1):0,wy=S_END.slice(0,4);pbCtx($('#wxPart'),[wm?wm+'월':WVU.per==='1y'?'최근 1년':'25년 1월~'],'날씨');
-  seg($('#wxPer'),[['1y','최근 1년'],['all','전체 기간 (25년 1월~)'],...Array.from({length:+S_END.slice(5,7)},(_,i)=>+S_END.slice(5,7)-i).map(m=>['m'+m,m+'월'])],WVU.per,v=>{WVU.per=v;renderWx()});
+  subSeg($('#wxPer'),[['1y','최근 1년'],['all','전체 기간 (25년 1월~)']],Array.from({length:+S_END.slice(5,7)},(_,i)=>['m'+(i+1),(i+1)+'월']),WVU.per,v=>{WVU.per=v;renderWx()},{label:'월별로 보기'});
   if(!WX||!WX[S_END]){wxLoad(renderWx);if(!WX){el.innerHTML=wxMsg();return}}
   const _w=WXF,_d=DAYF;WXF=null;DAYF=null;try{
   const mm=String(wm).padStart(2,'0'),a=wm?`${wy}-${mm}-01`:WVU.per==='1y'?shiftD(S_END,-364):DS.days.reduce((x,y)=>x<y?x:y),b=wm?[`${wy}-${mm}-${new Date(+wy,wm,0).getDate()}`,S_END].sort()[0]:S_END,MN=wm?2:8,days=[...new Set(DS.days)].filter(d=>d>=a&&d<=b).sort(),all=()=>true;
@@ -3458,7 +3472,7 @@ function renderSku(){if(!DS)return;const ck=$('#skuCk'),O=SKUSP[PART],k=O&&O.som
   SKUF=o&&o[2]||null;SKUTY=!!SKUF&&PART==='cake';
   try{_renderSku();if(SKUF){const t=$('#skuT');if(t)t.textContent=t.textContent.replace(/^\S+ SKU 현황/,o[1]+' SKU 현황');const g=$('#skuGT');if(g)g.textContent=o[1]+(SKUTY?' 종류별 SKU':' 중분류별 SKU')}}finally{SKUF=null;SKUTY=false}}
 function _renderSku(){if(!DS)return;const v=UI.sku,[d0,d1]=rangeOf(v);cmpArm(v);const [pk,pl,Ls]=partOf(PART);
-  partBar($('#skuPart'),renderSku);seg($('#skuPer'),perOpts(11),v,x=>{UI.sku=x;renderSku()});cperBox($('#skuPer'),v,renderSku);
+  partBar($('#skuPart'),renderSku);perBar($('#skuPer'),v,x=>{UI.sku=x;renderSku()});cperBox($('#skuPer'),v,renderSku);
   {const O=SKUSP[PART],o=O&&O.find(x=>x[0]===UI.skuSp[PART]&&x[0]!=='all');pbCtx($('#skuPart'),[o?(o[1]===pl?'브런치 제외':o[1]):'',perName(v)],'SKU')}
   const R=skuCalc(d0,d1,Ls),sg=x=>(x>0?'+':'')+x,per=perName(v);
   $('#skuT').textContent=(Ls?pl+' ':'전체 매장 ')+'SKU 현황';$('#skuS').textContent=`26년 ${per} vs 25년 같은 기간 · 한 달에 1~3개만 찍힌 상품(펀칭 실수)과 옵션(샷추가·사이즈업·오트변경 등)·케이터링류·소모품은 SKU에서 뺌 (매출 합계에는 포함)`;
@@ -3479,7 +3493,7 @@ function _renderSku(){if(!DS)return;const v=UI.sku,[d0,d1]=rangeOf(v);cmpArm(v);
   $('#skuGone').innerHTML=lst(R.gone.slice(0,15),x=>`<tr><td>${esc(x.name)}${isSeason(x.name)?' <span class="pdt h24">시즌</span>':''}</td><td class="n">${esc(won(x.prev))}</td></tr>`)+(R.gone.length>15?`<p class="s">외 ${R.gone.length-15}개</p>`:'');
 }
 function renderLoss(){if(!LS)return;const v=UI.loss,[d0,d1]=rangeOf(v),t=UI.ltype;cmpArm(v);const [pk,pl,Ls]=partOf(PART);const xf=Ls?{Ls}:{};
-  partBar($('#lossPart'),renderLoss);seg($('#lossPer'),perOpts(11),v,x=>{UI.loss=x;renderLoss()});cperBox($('#lossPer'),v,renderLoss);
+  partBar($('#lossPart'),renderLoss);perBar($('#lossPer'),v,x=>{UI.loss=x;renderLoss()});cperBox($('#lossPer'),v,renderLoss);
   pbCtx($('#lossPart'),[UI.ltype||'',perName(v)],'로스');
   seg($('#lossType'),[['','전체 로스'],['폐기·기부','폐기·기부'],['간식','간식 (직원)'],['고객증정','고객증정']],t,x=>{UI.ltype=x;renderLoss()});
   const q=qOf(v)+(t&&t!=='기타'?t+' ':'')+'로스';
@@ -3881,13 +3895,13 @@ function adjHtml(Ls,md){const A=adjLists(Ls),sum=A.sum,SG=segOf(md)&&md!=='all'?
 <p class="s" style="margin:6px 0 14px">${PLB()}${WXF?` 중 ${WXN(WXF)}인 날`:''}을 평일(월~금)과 주말(토·일)로 나눠 따로 계산한 하루 수량이에요${one?` (지금은 ${SG[0][1]}만 보는 중 · 위에서 '전체'를 누르면 둘 다 나와요)`:''}. <b>감산 = 로스율 ${TG()}% 목표</b>(다 줄이면 일찍 품절되니까, 줄인 뒤에도 ${TG()}%쯤 남게 계산 · 목표는 위 − / + 버튼으로 바꿀 수 있어요 · 1개만 줄이는 건 애매해서 2개 이상일 때만 추천), 증산 = 그 요일대 하루 판매의 20%만큼(감산·증산 모두 1개짜리는 애매해서 빼고 2개 이상만) · <b>–</b> = 그 요일대는 그대로. '현재'는 지금 하루에 만드는 수량(판매+남은 것)이고, 화살표 뒤가 조정 후 수량이에요. 한 번에 다 바꾸기보다 1~2주 보면서 조정해 보세요.</p>`}
 function renderProd(){if(!DS||!LS)return;{const vk=PART+(PART==='cake'?':'+PRODV.cake:'');if(PRODV._k!==vk){if(PRODV._k)PRODV.st[PRODV._k]={mode:PRODV.mode,dow:PRODV.dow,wx:PRODV.wx};Object.assign(PRODV,PRODV.st[vk]||{mode:'all',dow:null,wx:null});PRODV._k=vk}}const k=PRODV.wx&&WX&&WX[S_END]?PRODV.wx:null;if(PRODV.wx&&!k)wxLoad(renderProd);const _w=WXF,_p=PWK;wxRestore();WXF=k;PWK=k?12:4;const _g=PRG,_gn=PRGN,_s=PSC,G=prgOf();PRG=G?G[0]:null;PRGN=G?G[1]:'';{const a=PRG?PRG[0]:shiftD(P_END,-7*PWK+1),b=PRG?PRG[1]:P_END;PSC=k?cntDays(a,b)/28:daySpan(a,b)/28;if(!(PSC>0))PSC=1}try{renderProd0();if(WXF)wxRelabel($('#v-prod'))}finally{WXF=_w;PWK=_p;PRG=_g;PRGN=_gn;PSC=_s}}
 function prodPerBar(){const el=$('#prodPer'),cr=$('#prodCr');if(!el)return;el.hidden=false;const m0=+S_END.slice(5,7);
-  seg(el,[['4w','최근 4주'],['8w','최근 8주'],['12w','최근 12주'],...[0,1,2].map(i=>['m'+(m0-i),(m0-i)+'월']),['c','기간 설정']],PRODV.per,v=>{PRODV.per=v;if(v==='c'&&!PRODV.cr)PRODV.cr=[shiftD(P_END,-27),P_END];renderProd()});
+  subSeg(el,[['4w','최근 4주'],['8w','최근 8주'],['12w','최근 12주'],['c','기간 설정']],Array.from({length:m0},(_,i)=>['m'+(i+1),(i+1)+'월']),PRODV.per,v=>{PRODV.per=v;if(v==='c'&&!PRODV.cr)PRODV.cr=[shiftD(P_END,-27),P_END];renderProd()},{label:'월별로 보기',at:3});
   cr.hidden=PRODV.per!=='c';if(PRODV.per==='c'){const [a,b]=PRODV.cr;const mn=DS.days.reduce((x,y)=>x<y?x:y);cr.innerHTML=`<label>시작 <input type="date" id="pcrA" min="${mn}" max="${S_END}" value="${a}"></label><span>~</span><label>끝 <input type="date" id="pcrB" min="${mn}" max="${S_END}" value="${b}"></label><button type="button" id="pcrGo">적용</button><em>${daySpan(a,b)}일 · 생산 판단 기준(남은 수량 등)은 기간 길이에 맞춰 늘리고 줄여요</em>`;
     $('#pcrGo').onclick=()=>{let x=$('#pcrA').value,y=$('#pcrB').value;if(!x||!y)return;if(x>y)[x,y]=[y,x];if(daySpan(x,y)<7){alert('7일 이상으로 골라 주세요.');return}PRODV.cr=[x,y];renderProd()}}}
 function showDayBars(){$('#prodMode').hidden=false;
   seg($('#prodMode'),[['all','전체'],['wk','평일 (월~금)'],['we','주말 (토·일)']],PRODV.mode,v=>{PRODV.mode=v;PRODV.dow=null;renderProd()});
   {const pd=$('#prodDow');if(pd){pd.hidden=PRODV.mode==='all';if(PRODV.mode!=='all'){const ds=PRODV.mode==='wk'?[1,2,3,4,5]:[6,0];seg(pd,[['x',PRODV.mode==='wk'?'평일 전체':'주말 전체'],...ds.map(w=>[String(w),'일월화수목금토'[w]])],PRODV.dow==null?'x':String(PRODV.dow),v=>{PRODV.dow=v==='x'?null:+v;renderProd()})}}}
-  {const pw=$('#prodWx');if(pw){pw.hidden=false;seg(pw,[['x','날씨 전체'],...WXK.map(([k,l,ic])=>[k,l,ic])],PRODV.wx||'x',v=>{PRODV.wx=v==='x'?null:v;renderProd()})}}}
+  {const pw=$('#prodWx');if(pw){pw.hidden=false;if(pw._vk!==PRODV._k){pw._vk=PRODV._k;pw._so=null}subSeg(pw,[['x','날씨 전체']],WXK.map(([k,l,ic])=>[k,l,ic]),PRODV.wx||'x',v=>{PRODV.wx=v==='x'?null:v;renderProd()},{label:'날씨별로 보기',sel:o=>'날씨: '+o[1]})}}}
 function renderProd0(){if(!DS||!LS)return;{const pw=$('#prodWx');if(pw)pw.hidden=true;const pp=$('#prodPer'),pc=$('#prodCr');if(pp)pp.hidden=true;if(pc)pc.hidden=true;const cp=$('#prodCper');if(cp)cp.hidden=true}
   partBar($('#prodPart'),renderProd);const [pk,pl,Ls]=partOf(PART);{const ckS=PART==='cake'&&PRODV.cake!=='prod',dl0=PRODV.dow!=null&&PRODV.mode!=='all'?segOf('d'+PRODV.dow)[1]:PRODV.mode==='wk'?'평일':PRODV.mode==='we'?'주말':'';pbCtx($('#prodPart'),ckS?[PRODV.cake==='whole'?'홀케익':'쇼트케익',{'4w':'최근 4주',m11:'11월',ytd:'1~11월'}[PRODV.cper],dl0,WXF?WXN(WXF):''].filter(Boolean):[...(PRG?[PRGN]:[]),dl0||(PRG?'':'최근 4주'),...(WXF?[WXN(WXF)]:[])].filter(Boolean),'생산')}
   const isCake=PART==='cake',ck=$('#prodCake');if(ck){ck.hidden=!isCake;if(isCake)seg(ck,[['prod','제과 생산'],['whole','홀케익 판매'],['short','쇼트케익 판매']],PRODV.cake,v=>{PRODV.cake=v;renderProd()})}
@@ -4053,7 +4067,7 @@ function shTable(L,tot,ptot,lab,top){const r1=v=>Math.round(v*10)/10;const rows=
    return `<tr><td>${esc(x.key)}</td><td class="n">${esc(won(x.amt))}</td><td class="n"><span class="shbar"><i style="width:${(c/mx*100).toFixed(0)}%"></i></span><b>${c.toFixed(1)}%</b></td><td class="n">${p.toFixed(1)}%</td><td class="n"><span class="dlt ${Math.abs(d)<0.05?'':d>0?'up':'dn'}">${d>0?'+':''}${d.toFixed(1)}%p</span></td></tr>`}).join('')+'</table></div>'}
 function renderShare(){if(!DS)return;wxBar($('#shWxB'),'share',renderShare);if(WXV.share&&(!WX||!WX[S_END]))wxLoad(renderShare);wxRestore();const _w=WXF;WXF=WXV.share;try{renderShare0();if(WXF)wxRelabel($('#v-share'))}finally{WXF=_w}}
 function renderShare0(){if(!DS)return;const v=SHUI.per,[d0,d1]=rangeOf(v);cmpArm(v);const [pk,pl,Ls]=partOf(PART);
-  partBar($('#shPart'),renderShare);seg($('#shPer'),perOpts(11),v,x=>{SHUI.per=x;renderShare()});cperBox($('#shPer'),v,renderShare);
+  partBar($('#shPart'),renderShare);perBar($('#shPer'),v,x=>{SHUI.per=x;renderShare()});cperBox($('#shPer'),v,renderShare);
   pbCtx($('#shPart'),['',perName(v),...(WXF?[WXN(WXF)]:[])],'점유비');
   const per=perName(v);
   const A=T.sales_daily({group:'L',date_from:d0,date_to:d1,limit:99});const tot=A.total.amt,ptot=A.total.prev_amt;
