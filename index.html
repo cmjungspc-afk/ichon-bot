@@ -613,6 +613,8 @@ html.dark .pdw .pwl{background:#3a2f25}html.dark .pwi input{background:#1f1914;c
 .wvpp{display:grid;gap:12px;margin-top:8px}@media(min-width:700px){.wvpp{grid-template-columns:1fr 1fr}}.wvpp h5{margin:0 0 4px;font-size:14px}.wvpp ol{margin:0;padding:0;list-style:none}.wvpp li{display:grid;grid-template-columns:1fr auto 64px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line,#223);font-size:14px}.wvpp li>span:last-child{text-align:right;font-weight:700}.wvq{opacity:.85;font-size:12.5px;white-space:nowrap}
 .pmode.pper .sb,html.tech .pmode.pper .sb{font-size:13.5px!important;min-height:36px!important;padding:4px 8px!important;flex:1 1 auto}.pcr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-2px 0 10px;font-size:14px}.pcr[hidden]{display:none}.pcr input{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line2,#39414b);border-radius:8px;background:#15191e;color:var(--ink,#ecebe6);color-scheme:dark}.pcr button{font:inherit;font-size:14px;font-weight:700;padding:7px 16px;border:0;border-radius:8px;background:var(--acc,#c8ff2e);color:#0b0d10;cursor:pointer}.pcr em{flex:1 0 100%;font-style:normal;font-size:12px;opacity:.7}
 .subbrk{flex:1 0 100%;height:0;margin:0;padding:0}
+.seg .sb.yrb,html.tech .seg .sb.yrb{flex:0 0 auto!important;min-width:0;padding:4px 10px!important;font-family:"IBM Plex Mono",monospace;font-size:13.5px!important;border-radius:999px!important}.yrsep{width:1px;align-self:stretch;margin:4px 2px;background:var(--line2,#39414b)}
+.cmpt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;margin:10px 0 0;padding:10px 12px;font:inherit;font-size:14px;font-weight:700;text-align:left;border:1px dashed var(--line2,#39414b);border-radius:10px;background:transparent;color:inherit;cursor:pointer}.cmpt em{font-style:normal;font-weight:400;font-size:12.5px;opacity:.75}.cpg[hidden]{display:none!important}
 html body .seg .sb.subo:not(#_):not(#__)[aria-pressed="true"],html body .seg .sb.subt:not(#_):not(#__)[aria-pressed="true"]{background:#5eead4!important;color:#04201c!important;border:1px solid #5eead4!important;box-shadow:none!important}html body .seg .sb.subo[aria-pressed="true"] *,html body .seg .sb.subt[aria-pressed="true"] *{color:#04201c!important;stroke:#04201c}
 .seg .sb.subt{border-style:dashed!important}
 .seg .sb.subo,html.tech .seg .sb.subo,html.tech .pmode .sb.subo{flex:0 1 auto!important;min-width:46px;min-height:36px!important;padding:4px 10px!important;font-size:14px!important;border:1px solid #5eead499!important;color:#99f6e4!important;background:#5eead414!important;box-shadow:none!important}
@@ -3228,24 +3230,26 @@ const cpsvNow=()=>{const P=PARTS.find(x=>x[0]===PART)||PARTS[0],mid=PART&&typeof
   return{name:((CPER.memo||perLabel(CPER.d0,CPER.d1))+(PART?` · ${P[1]}${mid?'·'+mid:''}`:'')).slice(0,40),d0:CPER.d0,d1:CPER.d1,memo:CPER.memo||'',p0:CPER.p0||'',p1:CPER.p1||'',part:PART||'',mid}};
 const cpsvSame=x=>{const n=cpsvNow();return x.d0===n.d0&&x.d1===n.d1&&(x.p0||'')===n.p0&&(x.p1||'')===n.p1&&(x.part||'')===n.part&&(x.mid||'')===n.mid};
 const perName=v=>v==='ytd'?'1~11월':v==='yday'?'어제':v==='c'?perLabel(CPER.d0,CPER.d1)+(CPER.memo?` (${CPER.memo})`:''):v+'월';
-function cperBox(el,v,rerender){if(!el||!el.insertAdjacentElement)return;let b=el.nextElementSibling;const has=b&&b.classList&&b.classList.contains('cper');if(v!=='c'){if(has)b.remove();return}
+let CPCMP=null,YSEL=null;/* YSEL = 25년 보기(월 또는 연간) */
+function cperBox(el,v,rerender){if(!el||!el.insertAdjacentElement)return;if(YSEL&&v==='c')v='__y';let b=el.nextElementSibling;const has=b&&b.classList&&b.classList.contains('cper');if(v!=='c'){if(has)b.remove();return}
   if(!has){b=document.createElement('div');b.className='cper';el.insertAdjacentElement('afterend',b)}
   const nd=daySpan(CPER.d0,CPER.d1),md=d=>(d.slice(0,4)!=='2026'?d.slice(2,4)+'년 ':'')+ +d.slice(5,7)+'/'+ +d.slice(8),E=S_END,cus=!!(CPER.p0&&CPER.p1),q=(l,a,z)=>`<button type="button" data-cq="${a},${z}" class="${CPER.d0===a&&CPER.d1===z?'on':''}">${l}</button>`;
   const ap0=nd<=7?shiftD(CPER.d0,-364):ly(CPER.d0),ap1=nd<=7?shiftD(CPER.d1,-364):ly(CPER.d1),bf1=shiftD(CPER.d0,-1),bf0=shiftD(CPER.d0,-nd),noPrev=ap1<CP_MIN;
   const yr=d=>d.slice(2,4)+'년 '+ +d.slice(5,7)+'/'+ +d.slice(8),rg=(a,z)=>a.slice(0,4)!==z.slice(0,4)?`${yr(a)} ~ ${yr(z)}`:`${md(a)} ~ ${md(z)}`;
-  const pq=(l,a,z,on)=>`<button type="button" data-pq="${a},${z}" class="${on?'on':''}">${l}</button>`;
-  b.innerHTML=`<p class="cpt"><b>기간 직접 설정</b>경쟁점 오픈·행사·공사·날씨처럼 <u>특정 기간만 따로</u> 봐야 할 때 써요. 볼 기간과, 그 기간을 무엇과 비교할지(전년 또는 원하는 기간)를 고를 수 있어요.</p>
+  const cmpOpen=CPCMP==null?cus:CPCMP;const pq=(l,a,z,on)=>`<button type="button" data-pq="${a},${z}" class="${on?'on':''}">${l}</button>`;
+  b.innerHTML=`<p class="cpt"><b>기간 직접 설정</b>경쟁점 오픈·행사·공사·날씨처럼 <u>특정 기간만 따로</u> 봐야 할 때 써요. 비교는 따로 안 건드리면 전년 같은 기간과 자동으로 비교해요 (바꾸려면 아래 '비교 기간 설정하기').</p>
 <div class="cpq cpsv"><span>저장한 설정</span>${CPSV.map((x,i)=>`<div class="svc${cpsvSame(x)?' on':''}"><button type="button" data-sv="${i}">${esc(x.name)}</button><button type="button" data-svx="${i}" aria-label="${esc(x.name)} 지우기">✕</button></div>`).join('')}<button type="button" data-sv="add" class="svadd">${CPSV.some(cpsvSame)?'✓ 저장됨':'＋ 지금 설정 저장'}</button>${CPSV.length?'':'<em>기간·비교 기간·메모·파트·세부 유형을 이 기기에 저장해 두고 한 번에 불러와요</em>'}</div>
 <div class="cpg"><span class="cpl">볼 기간</span><div class="cpr"><label>시작일<input type="date" data-cp="d0" min="${CP_MIN}" max="${E}" value="${CPER.d0}"></label><i>~</i><label>끝일<input type="date" data-cp="d1" min="${CP_MIN}" max="${E}" value="${CPER.d1}"></label><label class="cpm">메모 (선택)<input type="text" data-cp="memo" maxlength="20" placeholder="예: 경쟁점 오픈 후" value="${esc(CPER.memo||'')}"></label></div>
 <div class="cpq"><span>빠른 선택</span>${q('최근 1주',shiftD(E,-6),E)}${q('최근 2주',shiftD(E,-13),E)}${q('최근 4주',shiftD(E,-27),E)}${q('최근 8주',shiftD(E,-55),E)}${q('작년 12월','2025-12-01','2025-12-31')}</div></div>
-<div class="cpg"><span class="cpl">비교 기간 <em>${cus?'직접 설정':'자동 · 전년'}</em></span><div class="cpr"><label>시작일<input type="date" data-cp="p0" min="${CP_MIN}" max="${E}" value="${cus?CPER.p0:(noPrev?'':ap0)}"></label><i>~</i><label>끝일<input type="date" data-cp="p1" min="${CP_MIN}" max="${E}" value="${cus?CPER.p1:(noPrev?'':ap1)}"></label></div>
+<button type="button" class="cmpt" data-cmpt="1" aria-expanded="${cmpOpen}">비교 기간 설정하기 ${cmpOpen?'▴':'▾'}<em>지금: ${cus?'직접 설정 '+rg(CPER.p0,CPER.p1):noPrev?'비교 없음':'자동 · 전년 같은 기간'}</em></button>
+<div class="cpg"${cmpOpen?'':' hidden'}><span class="cpl">비교 기간 <em>${cus?'직접 설정':'자동 · 전년'}</em></span><div class="cpr"><label>시작일<input type="date" data-cp="p0" min="${CP_MIN}" max="${E}" value="${cus?CPER.p0:(noPrev?'':ap0)}"></label><i>~</i><label>끝일<input type="date" data-cp="p1" min="${CP_MIN}" max="${E}" value="${cus?CPER.p1:(noPrev?'':ap1)}"></label></div>
 <div class="cpq"><span>빠른 선택</span>${pq('전년 같은 기간 (자동)','','',!cus)}${bf0>=CP_MIN?pq(`바로 앞 ${nd}일 (${md(bf0)}~${md(bf1)})`,bf0,bf1,cus&&CPER.p0===bf0&&CPER.p1===bf1):''}</div></div>
 <p class="cps">지금 <b>${rg(CPER.d0,CPER.d1)}</b> (${nd}일${CPER.memo?` · ${esc(CPER.memo)}`:''})${noPrev&&!cus?'을 보고 있어요 (비교 대상 없음).':`을 <b>${cus?rg(CPER.p0,CPER.p1):rg(ap0<CP_MIN?CP_MIN:ap0,ap1)}</b> ${cus?`(${daySpan(CPER.p0,CPER.p1)}일 · 직접 설정)`:`(전년 ${nd<=7?'같은 요일':'같은 날짜'})`}과 비교 중이에요.`}${!cus&&!noPrev&&ap0<CP_MIN?` <b>전년 자료가 25년 1월부터라, 증감(%)은 ${rg(nd<=7?shiftD(CP_MIN,364):ny(CP_MIN),CPER.d1)} 구간끼리만 비교해요.</b>`:''}${cus?` 화면에 '전년'이라고 적힌 숫자는 이 비교 기간 숫자예요.${daySpan(CPER.p0,CPER.p1)!==nd?' 두 기간의 날 수가 달라서 합계 비교는 감안해서 보세요.':''}`:''}${noPrev&&!cus?' 2025년 기간은 그 전년(2024년) 데이터가 없어서, 비교하려면 아래 비교 기간을 직접 골라 주세요.':''} 데이터는 25년 1/1 ~ 26년 ${+E.slice(5,7)}/${+E.slice(8)}까지 있고, 이 설정은 매출·로스·SKU·점유비 탭에 같이 적용돼요.</p>`;
   b.onchange=e=>{const t=e.target,k=t&&t.dataset&&t.dataset.cp;if(!k)return;const g=n=>{const i=b.querySelector(`[data-cp=${n}]`);return i?i.value:''};
     /* 시작일을 끝일보다 뒤로(또는 끝일을 시작일보다 앞으로) 고르면 반대쪽 날짜를 같은 날로 맞춤 */
     if(k==='p0'||k==='p1'){let a=g('p0'),z=g('p1');if(_isD(a)&&_isD(z)){if(a>z){if(k==='p0')z=a;else a=z}setCPER(CPER.d0,CPER.d1,null,a,z)}else if(!a&&!z)setCPER(CPER.d0,CPER.d1,null,'','');else if(_isD(a)||_isD(z)){const one=_isD(a)?a:z;setCPER(CPER.d0,CPER.d1,null,one,one)}else return}
     else{if(k!=='memo'&&!_isD(t.value))return;let a=g('d0'),z=g('d1');if(_isD(a)&&_isD(z)&&a>z){if(k==='d0')z=a;else if(k==='d1')a=z}setCPER(a,z,g('memo'))}rerender()};
-  b.onclick=e=>{const sv=e.target.closest&&e.target.closest('[data-sv],[data-svx]');
+  b.onclick=e=>{{const ct=e.target.closest&&e.target.closest('[data-cmpt]');if(ct){CPCMP=!(CPCMP==null?!!(CPER.p0&&CPER.p1):CPCMP);rerender();return}}const sv=e.target.closest&&e.target.closest('[data-sv],[data-svx]');
     if(sv){if(sv.dataset.svx!=null){CPSV.splice(+sv.dataset.svx,1);cpsvPut()}
       else if(sv.dataset.sv==='add'){const n=cpsvNow(),i=CPSV.findIndex(x=>x.name===n.name||cpsvSame(x));if(i>=0)CPSV[i]=n;else{CPSV.unshift(n);CPSV=CPSV.slice(0,8)}cpsvPut()}
       else{const x=CPSV[+sv.dataset.sv];if(x){setCPER(x.d0,x.d1,x.memo||'',x.p0||'',x.p1||'');PART=x.part||'';try{localStorage.setItem('part',PART)}catch(e){}
@@ -3257,7 +3261,17 @@ function subSeg(el,main,sub,cur,cb,tl){if(!el)return;const inSub=sub.some(o=>o[0
   seg(el,[...main.slice(0,tl.at==null?main.length:tl.at),['__sub',(inSub?(tl.sel?tl.sel(so):so[1]):tl.label)+(open?' ▴':' ▾'),inSub&&so[2]||''],...main.slice(tl.at==null?main.length:tl.at)],cur,v=>{if(v==='__sub'){el._so=!open;subSeg(el,main,sub,cur,cb,tl);return}el._so=sub.some(o=>o[0]===v)?true:null;cb(v)});
   const tb=el.querySelector('[data-v="__sub"]');if(tb){tb.classList.add('subt');tb.setAttribute('aria-pressed',inSub);tb.setAttribute('aria-expanded',open)}
   if(open)el.insertAdjacentHTML('beforeend','<i class="subbrk" aria-hidden="true"></i>'+sub.map(([v,l,ic])=>`<button type="button" class="sb subo" data-v="${esc(v)}" aria-pressed="${v===cur}">${ic||''}${esc(l)}</button>`).join(''))}
-function perBar(el,v,cb){const M=11;subSeg(el,[['ytd',`누적 1~${M}월`],['yday','어제'],['c','기간 설정']],Array.from({length:M},(_,i)=>[String(i+1),(i+1)+'월']),v,cb,{label:'월별로 보기',at:1})}
+function perAll(x){UI.sales=UI.loss=UI.sku=x;try{SHUI.per=x}catch(e){}}
+function perBar(el,v,cb){if(YSEL&&v!=='c')YSEL=null;const y25=!!YSEL,M=y25?12:11,disp=y25?YSEL.m:v;
+  const pick25=m=>{YSEL={m,prev:YSEL?YSEL.prev:{...CPER}};const d0=m==='ytd'?'2025-01-01':`2025-${m.padStart(2,'0')}-01`,d1=m==='ytd'?'2025-12-31':`2025-${m.padStart(2,'0')}-${new Date(2025,+m,0).getDate()}`;setCPER(d0,d1,m==='ytd'?'연간':'','','');perAll('c');cb('c')};
+  subSeg(el,[['__y26','26년'],['__y25','25년'],['ytd',y25?'연간 1~12월':`누적 1~${M}월`],...(y25?[]:[['yday','어제']]),['c','기간 설정']],Array.from({length:M},(_,i)=>[String(i+1),(i+1)+'월']),disp,x=>{
+    if(x==='__y26'){if(!y25){cb(v);return}const pv=YSEL.prev;YSEL=null;el._so=null;if(pv)setCPER(pv.d0,pv.d1,pv.memo||'',pv.p0||'',pv.p1||'');perAll('ytd');cb('ytd');return}
+    if(x==='__y25'){pick25(y25?YSEL.m:(/^\d+$/.test(v)?v:'ytd'));return}
+    if(y25&&x!=='c'){pick25(x);return}
+    if(x==='c'&&y25){YSEL=null;setCPER(CPER.d0,CPER.d1,'','','')}
+    cb(x)},{label:'월별로 보기',at:3});
+  for(const [k,on] of [['__y26',!y25],['__y25',y25]]){const t=el.querySelector(`[data-v="${k}"]`);if(t){t.classList.add('yrb');t.setAttribute('aria-pressed',on)}}
+  if(!el.querySelector('.yrsep')){const t=el.querySelector('[data-v="__y25"]');t&&t.insertAdjacentHTML('afterend','<i class="yrsep" aria-hidden="true"></i>')}}
 function perOpts(maxM){const o=[['ytd',`누적 1~${maxM}월`]];for(let m=maxM;m>=1;m--)o.push([String(m),`${m}월`]);o.push(['yday','어제']);o.push(['c','기간 설정']);return o}
 function rangeOf(v){if(v==='c')return[CPER.d0,CPER.d1];if(v==='ytd')return[null,null];if(v==='yday')return['2026-11-30','2026-11-30'];return[`2026-${v.padStart(2,'0')}-01`,monthEnd(+v)]}
 const qOf=v=>v==='ytd'||v==='c'?'':v==='yday'?'어제 ':`${v}월 `;
