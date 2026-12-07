@@ -1,7 +1,7 @@
 {
  "id": "/ichon-bot/",
- "name": "이촌봇",
- "short_name": "이촌봇",
+ "name": "데이터봇",
+ "short_name": "데이터봇",
  "description": "PC이촌점 매출·로스·손익",
  "start_url": "./",
  "scope": "./",
