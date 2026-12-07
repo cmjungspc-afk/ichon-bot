@@ -4950,7 +4950,7 @@ initBuilder();
   /* 눈은 항상 켜짐 */
   /* 확대·축소: 버튼만 (스크롤 중 저절로 확대되던 핀치 처리 제거) */
   let zm=1;try{zm=+localStorage.getItem('ib_zoom')||1}catch(e){}
-  const setZ=v=>{zm=Math.min(2,Math.max(.7,Math.round(v*100)/100));document.body.style.zoom=zm;try{localStorage.setItem('ib_zoom',zm)}catch(e){}};
+  const setZ=v=>{zm=Math.min(2,Math.max(.7,Math.round(v*100)/100));document.body.style.zoom=zm;{let z=document.getElementById('zfix');if(!z){z=document.createElement('style');z.id='zfix';document.head.appendChild(z)}z.textContent='#bootx{zoom:'+(1/zm).toFixed(4)+'}'}/* 로딩 화면은 확대값과 상관없이 항상 원래 크기 */try{localStorage.setItem('ib_zoom',zm)}catch(e){}};
   setZ(zm);
   document.getElementById('bZin').addEventListener('click',()=>setZ(zm+.1));
   document.getElementById('bZout').addEventListener('click',()=>setZ(zm-.1));
