@@ -598,6 +598,7 @@ html.dark .pdr{background:#2e261f;border-color:#5a4a3a}html.dark .pdi input{back
 html.dark .pdw .pwl{background:#3a2f25}html.dark .pwi input{background:#1f1914;color:#f3e9da;border-color:#6b5a48}
 
 /* 생산 탭: 전체/평일/주말 크게 + 한 줄 표 */
+.wxbox{border:1px solid var(--line2,#334);border-radius:14px;padding:12px 14px;margin:0 0 14px}.wxbox h4{margin:0 0 4px;font-size:17px}.wxbox h4 em{font-style:normal;font-size:13px;opacity:.75;margin-left:4px}.wxs{margin:0 0 8px}.wxt td small{opacity:.8}.wxt .wxh th{text-align:left;padding-top:10px;font-size:14px}.wxsp{margin:0 0 8px}.wxp{width:100%;font-size:14px;table-layout:fixed}.wxp th:nth-child(2),.wxp th:nth-child(3){width:15%}.wxp th:nth-child(4){width:19%}.wxp th:nth-child(5){width:13%}.wxp td,.wxp th{padding:7px 4px}.wxp td.pn,.wxp td.pn .nm{min-width:0;white-space:normal!important;word-break:keep-all}.wxp th,.wxp td.n{white-space:nowrap}.pmode.pwx{margin-top:-4px}
 .pmode{gap:8px!important;margin:6px 0 10px}
 .pmode.pdow{gap:6px!important;margin:-2px 0 10px}.pmode.pdow .sb,html.tech .pmode.pdow .sb{font-size:14px!important;min-height:34px!important;padding:4px 6px!important}.pmode.pdow .sb:first-child{flex:1.6 1 0}
 .pmode .sb{font-size:17px!important;min-height:46px!important;padding:6px 16px!important;flex:1 1 0;justify-content:center}
@@ -2689,6 +2690,7 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
     <div class="card"><h3 id="catsT">대분류별</h3><p class="s">오른쪽은 전년 대비</p><div id="cats"></div></div>
     <div class="card"><h3 id="salesTopT">상품 TOP 10</h3><p class="s">매출 금액 순 · 오른쪽은 전년 대비 · A·B·C = 매출등급</p><div id="salesTop"></div></div>
     <div class="card"><h3>요일별 일평균</h3><p class="s">전년 동요일 대비</p><div id="salesWd"></div></div>
+    <div class="card"><h3>날씨별 하루 평균</h3><p class="s">맑음 · 흐림 · 비·눈 오는 날을 같은 요일 평소와 비교</p><div id="salesWx"></div></div>
     <div class="card"><h3>시간대별 매출</h3><p class="s" id="hrSub">금년 vs 전년</p><div class="fig"><svg id="hr" role="img" aria-label="시간대별 매출 막대 그래프"></svg></div>
       <div class="legend"><span><i style="background:#6f9650"></i>금년</span><span><i style="background:#e3d5bd"></i>전년</span></div></div>
   </div>
@@ -2699,6 +2701,7 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
   <div class="seg pmode ckseg" id="prodCake" role="group" aria-label="케익 보기" hidden></div>
   <div class="seg pmode" id="prodMode" role="group" aria-label="평일·주말"></div>
   <div class="seg pmode pdow" id="prodDow" role="group" aria-label="요일" hidden></div>
+  <div class="seg pmode pdow pwx" id="prodWx" role="group" aria-label="날씨" hidden></div>
   <div class="cards">
     <div class="card wide"><div id="prodHead"></div><div id="prodList"></div></div>
   </div>
@@ -3242,7 +3245,41 @@ function renderSales(){if(!DS)return;const v=UI.sales,[d0,d1]=rangeOf(v);cmpArm(
     const chips=AB.size?`<div class="abcs">${['A','B','C'].map(g=>`<span class="${g.toLowerCase()}"><b>${g}군</b><i>${GC[g][0]}개</i><small>매출의 ${GT?(GC[g][1]/GT*100).toFixed(0):0}%<br>${esc(won(GC[g][1]))}</small></span>`).join('')}</div>`:'';
     $('#salesTop').innerHTML=tp.length?chips+ybars(tp,x=>x.key,null,AB.size?ao:null)+(rest.length?`<details class="abcd topmore"><summary>나머지 ${rest.length}개 더 보기 (11위~)</summary>${ybars(rest,x=>x.key,mx,AB.size?ao:null)}</details>`:'')+(AB.size?'<p class="s" style="margin-top:8px">매출등급: <b>A군</b> = 매출 큰 순으로 줄 세워 매출의 80%를 만드는 핵심 상품 · <b>B군</b> = 그다음 15% · <b>C군</b> = 나머지 5% · <b>–</b> = 옵션·펀칭 실수 등 SKU로 안 세는 것. 지금 보는 파트·기간 기준이에요.</p>':''):'<p class="s">판매 내역이 없어요.</p>'}
   const w=T.sales_daily({group:'weekday',date_from:d0,date_to:d1,filter:xf}).items;$('#salesWd').innerHTML=d0&&d0===d1?'<p class="s">하루만 선택돼서 요일별은 생략했어요.</p>':ybars(w.map(x=>({...x,like_amt:undefined,amt:Math.round(x.amt/x.days),prev_amt:x.prev_days?Math.round(x.prev_amt/x.prev_days):0})),x=>x.key+'요일');
-  HR=[d0,d1];HRF=xf;$('#hrSub').textContent=(Ls?pl0+' · ':'')+(d0&&d0===d1?'금년 vs 전년 동요일':'금년 vs 전년 동기간')+(mid?` · 시간대 자료는 대분류까지만 있어서 ${pl0} 전체예요`:'');drawHours()}
+  salesWx(xf,mid?pl0+' · '+mid:Ls?pl:'전체 매장',d0,d1);HR=[d0,d1];HRF=xf;$('#hrSub').textContent=(Ls?pl0+' · ':'')+(d0&&d0===d1?'금년 vs 전년 동요일':'금년 vs 전년 동기간')+(mid?` · 시간대 자료는 대분류까지만 있어서 ${pl0} 전체예요`:'');drawHours()}
+/* ---------- 날씨 (Open-Meteo 무료 과거 날씨 · 이촌동 좌표 · 키 없음) ----------
+   비·눈 = 하루 강수 1mm 이상 · 흐림 = 하루 평균 구름 70% 이상 · 맑음 = 나머지. 한 번 받으면 기기에 저장 */
+const WXK=[['sun','맑음','☀️'],['cloud','흐림','☁️'],['rain','비·눈','🌧️']],WXN=k=>(WXK.find(z=>z[0]===k)||[])[1]||'';
+let WX=null,WXST='';try{const o=JSON.parse(localStorage.getItem('ib_wx1')||'null');if(o&&o.d)WX=o.d}catch(e){}
+const wxCls=d=>{const z=WX&&WX[d];if(!z)return null;return z[0]>=1?'rain':z[1]>=70?'cloud':'sun'};
+function wxLoad(cb){const d0=DS.days.reduce((a,b)=>a<b?a:b),d1=S_END;if(WX&&WX[d0]&&WX[d1])return;if(WXST==='ing')return;WXST='ing';
+  const u=`https://archive-api.open-meteo.com/v1/archive?latitude=37.5225&longitude=126.972&start_date=${d0}&end_date=${d1}&daily=precipitation_sum,cloud_cover_mean&timezone=Asia%2FSeoul`;
+  fetch(u).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{const t=j.daily.time,p=j.daily.precipitation_sum,c=j.daily.cloud_cover_mean,o={};t.forEach((d,i)=>{if(p[i]!=null)o[d]=[+p[i],c[i]==null?0:+c[i]]});WX=o;WXST='ok';try{localStorage.setItem('ib_wx1',JSON.stringify({d:o}))}catch(e){}cb&&cb()})
+   .catch(()=>{WXST='fail';cb&&cb()})}
+const wxMsg=()=>WXST==='fail'&&!WX?'<p class="s">날씨 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.</p>':'<p class="s">날씨 정보를 불러오는 중이에요…</p>';
+/* 요일 보정 비교: 그 날씨인 날의 실제 판매 ÷ 같은 요일 평균으로 예상한 판매 */
+function wxCmp(rows,days,okDay){const byD=new Map();for(const x of rows){byD.set(x.day,(byD.get(x.day)||0)+x[1])}
+  const dw=d=>new Date(d+'T00:00:00').getDay(),S=[0,0,0,0,0,0,0],N=[0,0,0,0,0,0,0];for(const d of days){if(!okDay(d))continue;const w=dw(d);S[w]+=byD.get(d)||0;N[w]++}
+  const R={};for(const [k] of WXK){let a=0,e=0,n=0;for(const d of days){if(!okDay(d)||wxCls(d)!==k)continue;const w=dw(d);a+=byD.get(d)||0;e+=N[w]?S[w]/N[w]:0;n++}R[k]={n,avg:n?a/n:0,exp:n?e/n:0,r:e?a/e-1:null}}return R}
+const wxPct=r=>r==null?'<i class="z">–</i>':`<span class="${r>=0?'up':'dn'}">${r>=0?'▲':'▼'}${Math.abs(r*100).toFixed(1)}%</span>`;
+let WXSP='1y';
+function salesWx(xf,lab,d0,d1){const el=$('#salesWx');if(!el)return;if(!WX||!WX[S_END]){wxLoad(renderSales);if(!WX){el.innerHTML=wxMsg();return}}
+  const [a,b]=WXSP==='1y'?[shiftD(S_END,-364),S_END]:[d0||CUR0,d1||CUR1];const days=[...new Set(DS.days)].filter(d=>d>=a&&d<=b).sort();
+  const rs=dsRows({date_from:a,date_to:b,filter:xf}),ra=rs.map(x=>({day:x.day,1:x.amt})),rq=rs.map(x=>({day:x.day,1:x.q}));
+  const wk=d=>{const w=new Date(d+'T00:00:00').getDay();return w>0&&w<6},seg2=[['평일',wk],['주말',d=>!wk(d)]];
+  const blk=([nm,ok])=>{const A=wxCmp(ra,days,ok),Q=wxCmp(rq,days,ok);return `<tr class="wxh"><th colspan="4">${nm}</th></tr>`+WXK.map(([k,l,ic])=>`<tr><td>${ic} ${l} <small>${A[k].n}일</small></td><td class="n">${A[k].n?esc(won(A[k].avg)):'–'}<br><small>평소 대비 ${wxPct(A[k].r)}</small></td><td class="n">${A[k].n?Math.round(Q[k].avg).toLocaleString()+'개':'–'}<br><small>평소 대비 ${wxPct(Q[k].r)}</small></td></tr>`).join('')};
+  el.innerHTML=`<div class="seg wxsp" role="group" aria-label="날씨 비교 기간"></div><div class="tw"><table class="wxt"><thead><tr><th>날씨</th><th class="n">하루 매출</th><th class="n">하루 판매 수량</th></tr></thead><tbody>${seg2.map(blk).join('')}</tbody></table></div>
+   <p class="s" style="margin-top:6px">${esc(lab)} · ${a.slice(2).replace(/-/g,'.')}~${b.slice(2).replace(/-/g,'.')} · <b>평소 대비</b> = 그 날씨인 날을 같은 요일 평균과 비교 (요일 차이는 빼고 날씨 영향만) · 비·눈 = 하루 비 1mm 이상, 흐림 = 하늘의 70% 이상이 구름 · 이촌동 좌표 기준 무료 날씨 자료(Open-Meteo)</p>`;
+  seg(el.querySelector('.wxsp'),[['1y','최근 1년'],['sel','고른 기간']],WXSP,v=>{WXSP=v;renderSales()})}
+/* 생산: 고른 날씨인 날 상품별 판매가 평소(같은 요일)보다 얼마나 다른지 — 최근 1년 */
+function prodWxHtml(Ls,items,okDay,ml,sold){const k=PRODV.wx;if(!k)return '';if(!WX||!WX[S_END]){wxLoad(renderProd);if(!WX)return `<div class="wxbox">${wxMsg()}</div>`}
+  const a=shiftD(P_END,-364),b=P_END,days=[...new Set(DS.days)].filter(d=>d>=a&&d<=b).sort(),f=Ls?{Ls}:{},by=new Map();
+  for(const x of dsRows({date_from:a,date_to:b,filter:f})){if(isMTO(x.p))continue;const n=norm(x.p[3]);let o=by.get(n);if(!o){o=[];by.set(n,o)}o.push({day:x.day,1:x.q})}
+  const tot=wxCmp([...by.values()].flat(),days,okDay)[k];
+  const rows=[];for(const x of items){const R=by.get(norm(x.name));if(!R)continue;const lo=R.reduce((m,z)=>z.day<m?z.day:m,'9'),hi=R.reduce((m,z)=>z.day>m?z.day:m,'0');const c=wxCmp(R,days.filter(d=>d>=lo&&d<=hi),okDay)[k];if(c.n<3||c.r==null||c.exp<1)continue;rows.push({x,c,cut:Math.round((sold(x)||0)*c.r)})}
+  rows.sort((p,q)=>p.c.r-q.c.r);const ic=(WXK.find(z=>z[0]===k)||[])[2];
+  return `<div class="wxbox"><h4>${ic} ${WXN(k)}인 날 판매 · ${esc(ml)} <em>최근 1년 · ${tot.n}일</em></h4><p class="wxs">파트 전체 판매 수량 평소 대비 <b>${wxPct(tot.r)}</b> <small>(같은 요일 평균과 비교)</small></p>
+   ${rows.length?`<div class="tw"><table class="wxt wxp"><thead><tr><th>상품</th><th class="n">평소</th><th class="n">${WXN(k)}</th><th class="n">차이</th><th class="n">조정</th></tr></thead><tbody>${rows.map(o=>`<tr><td class="pn"><span class="nm">${esc(o.x.name)}</span> <small>${o.c.n}일</small></td><td class="n">${o.c.exp.toFixed(1)}</td><td class="n">${o.c.avg.toFixed(1)}</td><td class="n">${wxPct(o.c.r)}</td><td class="n aj">${Math.abs(o.cut)>=2?`<i class="${o.cut<0?'dn':'up'}">${o.cut<0?'−':'+'}${Math.abs(o.cut)}</i>`:'<i class="z">–</i>'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="s">비교할 만큼 그 날씨인 날이 많지 않아요.</p>'}
+   <p class="s">현재 SKU 중 최근 1년에 이 날씨인 날 3일 이상 판 상품만 · 차이 = 그 날씨인 날 판매 ÷ 같은 요일 평균 · 숫자는 하루 판매 수량 · <b>조정</b> = 최근 4주 하루 판매 × 차이 (2개 이상일 때만) — 예보 보고 그날 생산 정할 때 참고하세요 · 비·눈 = 하루 비 1mm 이상, 흐림 = 하늘의 70% 이상이 구름</p></div>`}
 /* ---------- SKU 분석 ---------- */
 /* 잘못 찍힌 상품 거르기: 한 달에 1~3개만 팔린 건 POS 펀칭 실수로 보고 SKU 개수·상품 목록에서 뺌 (매출·로스 금액 합계에는 그대로 포함) */
 const MIS_MAX=3;let _GMQ=null;
@@ -3568,7 +3605,7 @@ function relaunchHtml(Ls){const {a,b}=relaunchCalc(Ls);if(!a.length&&!b.length)r
   return `<div class="relb"><h4>재생산 추천 <em>${a.length+b.length}개 품목</em></h4><p class="s">지금은 안 만들지만(최근 2주 판매 없음) 성적이 좋았던 상품이에요. 다시 만들어 볼 만해요. 크리스마스 같은 시즌·이벤트 상품은 뺐어요. 하루 판매·로스율은 ${a.length?'빠지기 직전 4주':''}${a.length&&b.length?' / ':''}${b.length?'작년 같은 시기 4주':''} 기준.</p>
    <div class="tw"><table class="pdtb"><thead><tr><th>상품</th><th class="n">하루 판매</th><th class="n">로스율</th><th class="n">마지막 판매</th></tr></thead><tbody>${a.length?`<tr class="gsep rl"><td colspan="4">① 빠졌지만 잘 팔리던 상품 (${a.length}개)</td></tr>`+a.map(row).join(''):''}${b.length?`<tr class="gsep rl"><td colspan="4">② 작년 이맘때 잘 팔렸는데 지금 없는 상품 (${b.length}개)</td></tr>`+b.map(row).join(''):''}</tbody></table></div></div>`}
 /* ---------- 생산 탭: 파트별 상품 한 줄씩 (전체/평일/주말) ---------- */
-const PRODV={mode:'all',dow:null,cake:'prod',cper:'4w',sort:{k:'lr',d:'desc'},pyAll:false,pyOpen:new Set()};
+const PRODV={mode:'all',dow:null,wx:null,cake:'prod',cper:'4w',sort:{k:'lr',d:'desc'},pyAll:false,pyOpen:new Set()};
 
 /* 감산·증산 수량 목록 — 평일(월~금)·주말(토·일)을 따로 계산: 감산 = 그 요일대 목표 로스율(기본 7%)에 맞춤(줄인 뒤에도 목표만큼은 남게, −), 증산 = 그 요일대 하루 판매의 20%(+) */
 const ADJ_SEG=[['wk','평일',20],['we','주말',8]],DOW_SEG=[1,2,3,4,5,6,0].map(w=>['d'+w,'일월화수목금토'[w]+'요일',4]),SEG_ALL=[...ADJ_SEG,...DOW_SEG],segOf=k=>SEG_ALL.find(z=>z[0]===k);/* 목표 로스율: 기본 7%, 생산 화면에서 3~15% 사이로 바꿀 수 있음(기기에 저장). 감산 = 줄인 뒤에도 목표만큼은 남게 */let LOSS_TGT=.07;try{const v=+localStorage.getItem('ib_ltgt');if(v>=3&&v<=15)LOSS_TGT=v/100}catch(e){}const TG=()=>Math.round(LOSS_TGT*100);function setTG(p){p=Math.max(3,Math.min(15,Math.round(p)));LOSS_TGT=p/100;try{localStorage.setItem('ib_ltgt',String(p))}catch(e){}}const DN_MIN=2;/* −1개는 애매해서 추천하지 않음 *//* 조정 후 수량 = 하루 판매 ÷ (1−목표) 을 반올림(목표 로스율에 가장 가깝게). 단 그렇게 하면 목표의 절반 남짓도 안 남는(사실상 품절) 경우엔 1개 더 남김 */const dnTo=z=>{const sd=z.sold||0;let t=Math.round(sd/(1-LOSS_TGT));if(t<=0||(t-sd)/t<LOSS_TGT*.55)t++;return t};const dnN=z=>Math.round(z.made||0)-dnTo(z);const UP_PCT=.2,UP_MIN=2,upN=z=>Math.round((z.sold||0)*UP_PCT);/* +1개도 애매해서 2개 이상일 때만 *//* 증산 = 그 요일대 하루 판매의 20% (최소 +1) */
@@ -3714,8 +3751,8 @@ function adjHtml(Ls,md){const A=adjLists(Ls),sum=A.sum,SG=segOf(md)&&md!=='all'?
   return `<div class="adjx"><div class="adjc dnc"><h4>감산해야 할 것 <em>${dn.length}개 품목 · ${hs(sum.dn,'−')}</em></h4>${hero}${dn.length?hd+`<ol>${dn.map(o=>row(o,-1)).join('')}</ol>`:'<p class="s">줄일 상품이 없어요.</p>'}</div>
 <div class="adjc upc"><h4>증산해야 할 것 ${up.length?'<span class="chls">찬스로스 발생!</span>':''} <em>${up.length}개 품목 · ${hs(sum.up,'+')}</em></h4>${up.length?hd+`<ol>${up.map(o=>row(o,1)).join('')}</ol>`:'<p class="s">늘릴 상품이 없어요.</p>'}</div></div>
 <p class="s" style="margin:6px 0 14px">최근 4주를 평일(월~금)과 주말(토·일)로 나눠 따로 계산한 하루 수량이에요${one?` (지금은 ${SG[0][1]}만 보는 중 · 위에서 '전체'를 누르면 둘 다 나와요)`:''}. <b>감산 = 로스율 ${TG()}% 목표</b>(다 줄이면 일찍 품절되니까, 줄인 뒤에도 ${TG()}%쯤 남게 계산 · 목표는 위 − / + 버튼으로 바꿀 수 있어요 · 1개만 줄이는 건 애매해서 2개 이상일 때만 추천), 증산 = 그 요일대 하루 판매의 20%만큼(감산·증산 모두 1개짜리는 애매해서 빼고 2개 이상만) · <b>–</b> = 그 요일대는 그대로. '현재'는 지금 하루에 만드는 수량(판매+남은 것)이고, 화살표 뒤가 조정 후 수량이에요. 한 번에 다 바꾸기보다 1~2주 보면서 조정해 보세요.</p>`}
-function renderProd(){if(!DS||!LS)return;
-  partBar($('#prodPart'),renderProd);const [pk,pl,Ls]=partOf(PART);pbCtx($('#prodPart'),[PRODV.dow!=null&&PRODV.mode!=='all'?segOf('d'+PRODV.dow)[1]:PRODV.mode==='wk'?'평일':PRODV.mode==='we'?'주말':'최근 4주'],'생산');
+function renderProd(){if(!DS||!LS)return;{const pw=$('#prodWx');if(pw)pw.hidden=true}
+  partBar($('#prodPart'),renderProd);const [pk,pl,Ls]=partOf(PART);pbCtx($('#prodPart'),[PRODV.dow!=null&&PRODV.mode!=='all'?segOf('d'+PRODV.dow)[1]:PRODV.mode==='wk'?'평일':PRODV.mode==='we'?'주말':'최근 4주',...(PRODV.wx?[WXN(PRODV.wx)]:[])],'생산');
   const isCake=PART==='cake',ck=$('#prodCake');if(ck){ck.hidden=!isCake;if(isCake)seg(ck,[['prod','제과 생산'],['whole','홀케익 판매'],['short','쇼트케익 판매']],PRODV.cake,v=>{PRODV.cake=v;renderProd()})}
   if(isCake&&PRODV.cake!=='prod'){const M=PRODV.cake==='whole'?'홀케익':'쇼트케익';$('#prodMode').hidden=false;
     seg($('#prodMode'),[['4w','최근 4주'],['m11','11월'],['ytd','1~11월']],PRODV.cper,v=>{PRODV.cper=v;renderProd()});
@@ -3732,7 +3769,8 @@ function renderProd(){if(!DS||!LS)return;
   $('#prodMode').hidden=false;
   seg($('#prodMode'),[['all','전체'],['wk','평일 (월~금)'],['we','주말 (토·일)']],PRODV.mode,v=>{PRODV.mode=v;PRODV.dow=null;renderProd()});
   {const pd=$('#prodDow');if(pd){pd.hidden=PRODV.mode==='all';if(PRODV.mode!=='all'){const ds=PRODV.mode==='wk'?[1,2,3,4,5]:[6,0];seg(pd,[['x',PRODV.mode==='wk'?'평일 전체':'주말 전체'],...ds.map(w=>[String(w),'일월화수목금토'[w]])],PRODV.dow==null?'x':String(PRODV.dow),v=>{PRODV.dow=v==='x'?null:+v;renderProd()})}}}
-  if(Ls&&Ls.every(l=>NOPROD_L.includes(l))){$('#prodHead').innerHTML=`<p><b>${esc(pl)}</b>는 주문 후 만들거나 완제품이라 생산 수량 관리 대상이 아니에요.</p>`;$('#prodList').innerHTML='';return}
+  {const pw=$('#prodWx');if(pw){pw.hidden=false;seg(pw,[['x','날씨 전체'],...WXK.map(([k,l,ic])=>[k,ic+' '+l])],PRODV.wx||'x',v=>{PRODV.wx=v==='x'?null:v;renderProd()})}}
+  if(Ls&&Ls.every(l=>NOPROD_L.includes(l))){$('#prodWx').hidden=true;$('#prodHead').innerHTML=`<p><b>${esc(pl)}</b>는 주문 후 만들거나 완제품이라 생산 수량 관리 대상이 아니에요.</p>`;$('#prodList').innerHTML='';return}
   const r=prodLists(Ls),cutM=new Map(r.cut.map((x,i)=>[x.name,x]).filter(([n,x],i)=>x.action==='컷오프'||i<10)),upS=new Set([...r.up,...r.soldout].slice(0,10).map(x=>x.name));const rng=`${r.range[0].slice(5).replace('-','/')}~${r.range[1].slice(5).replace('-','/')}`;
   const md=PRODV.mode!=='all'&&PRODV.dow!=null?'d'+PRODV.dow:PRODV.mode,V=x=>md==='wk'?x.wk:md==='we'?x.we:md[0]==='d'?x[md]:{made:x.per_day_made,sold:x.per_day_sold,lr:x.left_rate,days:x.active_days};
   const NW=skuNow(Ls),nwN=new Set([...NW.ids].map(i=>DS.p[i][3])),cur=r.items.filter(x=>nwN.has(x.name)),fw=d=>+d.slice(5,7)+'/'+ +d.slice(8);/* 현재 SKU = 최근 1주 판매 상품 */
@@ -3764,7 +3802,8 @@ function renderProd(){if(!DS||!LS)return;
     return `<tr class="gone"><td class="pn"><s>${esc(g.name)}</s> <span class="pdt cut">컷오프${ds?` (${ds})`:''}</span></td><td class="n"><s>${z?z.made:'-'}</s></td><td class="n"><s>${z?z.sold:'-'}</s></td><td class="n"><s>${z?(z.lr??0)+'%':'-'}</s></td><td class="n aj"><i class="z">–</i></td></tr>`}).join('');
   const sth=k=>`<th class="n" data-ps="${k}"${SK.k===k?` data-sort="${SK.d}"`:''}>${SKN[k].replace(' ','<br>')}</th>`,sbt=k=>`<button type="button" class="psb${SK.k===k?' on':''}" data-ps="${k}">${SKN[k]} ${SK.k===k?(SK.d==='desc'?'▼':'▲'):'⇅'}</button>`;
   {const sec=$('#prodPart').closest&&$('#prodPart').closest('section'),bn=sec&&sec.querySelector&&sec.querySelector(':scope > .pbanner');if(bn&&bn.insertAdjacentHTML&&(r.cut.length||r.down.length||r.up.length||r.soldout.length)){bn.insertAdjacentHTML('afterbegin','<div class="adjdls"><button type="button" class="adjdl" data-k="xl" title="평일/주말 증감산표를 엑셀로 받기"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg><span>증감산표 엑셀 받기</span></button><button type="button" class="adjdl img" data-k="img" title="평일/주말 증감산표를 이미지로 받기 (카톡 공유용)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-7 8"/></svg><span>증감산표 이미지 받기</span></button></div>');bn.querySelectorAll('.adjdl').forEach(db=>{db.onclick=()=>adjExport(Ls,pl,db,db.dataset.k)})}}
-  $('#prodList').innerHTML=adjHtml(Ls,md)+relaunchHtml(Ls)+`<div class="psort"><span>정렬</span>${sbt('made')}${sbt('sold')}${sbt('lr')}<button type="button" class="psb pyall${PRODV.pyAll?' on':''}" data-pyall="1" title="상품마다 1년 전 같은 4주와 비교한 줄을 한꺼번에 열고 닫아요">${PRODV.pyAll?'전년비 모두 접기':'전년비 모두 펼치기'}</button><em>${SK.d==='desc'?'내림차순 (큰 것부터)':'오름차순 (작은 것부터)'} · 한 번 더 누르면 반대로</em></div><div class="tw"><table class="pdtb"><thead><tr><th>상품</th>${sth('made')}${sth('sold')}${sth('lr')}<th class="n ajh">조정<small>${sgs.length>1?'평일/주말':md==='wk'?'평일':'주말'}</small></th></tr></thead><tbody>${rows}${goneRows?`<tr class="gsep"><td colspan="5">✂️ 이미 컷오프된 상품 (최근 1주 넘게 판매 없음)</td></tr>`+goneRows:''}</tbody></table></div>`+
+  {const okD=d=>{const w=new Date(d+'T00:00:00').getDay();return md[0]==='d'?w===+md.slice(1):md==='wk'?w>0&&w<6:md==='we'?w===0||w===6:true};var WXH=prodWxHtml(Ls,cur,okD,ml,x=>V(x).sold)}
+  $('#prodList').innerHTML=WXH+adjHtml(Ls,md)+relaunchHtml(Ls)+`<div class="psort"><span>정렬</span>${sbt('made')}${sbt('sold')}${sbt('lr')}<button type="button" class="psb pyall${PRODV.pyAll?' on':''}" data-pyall="1" title="상품마다 1년 전 같은 4주와 비교한 줄을 한꺼번에 열고 닫아요">${PRODV.pyAll?'전년비 모두 접기':'전년비 모두 펼치기'}</button><em>${SK.d==='desc'?'내림차순 (큰 것부터)':'오름차순 (작은 것부터)'} · 한 번 더 누르면 반대로</em></div><div class="tw"><table class="pdtb"><thead><tr><th>상품</th>${sth('made')}${sth('sold')}${sth('lr')}<th class="n ajh">조정<small>${sgs.length>1?'평일/주말':md==='wk'?'평일':md==='we'?'주말':segOf(md)[1]}</small></th></tr></thead><tbody>${rows}${goneRows?`<tr class="gsep"><td colspan="5">✂️ 이미 컷오프된 상품 (최근 1주 넘게 판매 없음)</td></tr>`+goneRows:''}</tbody></table></div>`+
     '<p class="s" style="margin-top:8px">선물류 중 기본선물류·조합형선물류(세트)는 생산·컷오프·증감산 판단에서 뺐어요(간식용선물류는 포함) · 하루 생산 = (판매+폐기·기부)÷판매나 로스가 있던 날 · 로스율 = 폐기·기부÷생산(간식·기타 제외) · 신규 = 판매 시작 2주 이내 · <b style="color:#f87171">컷오프 추천(빨강)</b> = 파트 안 판매 하위 절반 + 로스율 35% 이상으로 극단적인 상품 · 컷오프 검토 = 판매 하위 절반 + 로스율 20% 이상 · <b>조정</b> = 평일/주말 하루 조정 수량(위 증감산 목록과 같은 계산, 0 = 조정 없음) · 감산·증산 = 2개 이상 조정이 필요한 상품 · 유지 = 0 / 0 · 빨간 줄 = 이미 컷오프(날짜부터 판매 없음) · 2일판매 품목(제빵: 호두호밀·저지방·브리오쉬·밤식빵 / 제과: 구겔호프·초코퍼지·컵케이크·두바이타르트·두쫀볼·마들렌·스콘·파운드조각 / 냉장제과: 티라미수·고구마스퀘어·초코파이·푸딩·클라우드·바스크)은 이틀 동안 파니까, 남은 비율 30% 이상이거나 거의 품절(1% 이하)일 때만 추천에 넣어요</p>'}
 /* ---------- 원형(도넛) 그래프 ---------- */
 const DPAL=THEME==='cute'?['#e0664f','#6f9650','#2b6cb0','#e09a2f','#d26a8a','#8a6ad0','#3aa98a','#b5542f','#5b8fd0','#a0a04a','#8a7a66','#c0c0c0']:THEME==='report'?['#2b2b2b','#8c1c13','#7a7a7a','#c9a36b','#3d5a80','#b8b2a7','#5f7f5a','#d8d2c6','#4a4a4a','#a7a29a','#666','#999']:['#d7ff5a','#9be870','#5fd08d','#34b3a0','#2a93a8','#3373a6','#445a94','#4b4a78','#5d677a','#48505f','#3a4150','#2e3440'];
