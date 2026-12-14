@@ -2629,8 +2629,8 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
 <input id="lockPw" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" placeholder="비밀번호 (영어 소문자)"><button type="submit">열기</button><p class="lockmsg" id="lockMsg"></p></form></div>
 <button type="button" id="newData" class="newdata" hidden>새 데이터가 올라왔어요 · 눌러서 새로고침</button>
 <div class="snow" aria-hidden="true"><i class="fl" style="left:7%;animation-duration:11s;animation-delay:-0s;font-size:10px">❄</i><i style="left:37%;animation-duration:15s;animation-delay:-3s;width:7px;height:7px"></i><i style="left:74%;animation-duration:13s;animation-delay:-6s;width:9px;height:9px"></i><i class="fl" style="left:94%;animation-duration:16s;animation-delay:-12s;font-size:22px">❄</i><i style="left:48%;animation-duration:9s;animation-delay:-1s;width:7px;height:7px"></i><i style="left:85%;animation-duration:16s;animation-delay:-4s;width:9px;height:9px"></i><i class="fl" style="left:81%;animation-duration:11s;animation-delay:-11s;font-size:18px">❄</i><i style="left:59%;animation-duration:12s;animation-delay:-10s;width:7px;height:7px"></i><i style="left:96%;animation-duration:10s;animation-delay:-2s;width:9px;height:9px"></i><i class="fl" style="left:68%;animation-duration:16s;animation-delay:-10s;font-size:14px">❄</i><i style="left:70%;animation-duration:15s;animation-delay:-8s;width:7px;height:7px"></i><i style="left:7%;animation-duration:13s;animation-delay:-0s;width:9px;height:9px"></i><i class="fl" style="left:55%;animation-duration:11s;animation-delay:-9s;font-size:10px">❄</i><i style="left:81%;animation-duration:9s;animation-delay:-6s;width:7px;height:7px"></i><i style="left:18%;animation-duration:16s;animation-delay:-9s;width:9px;height:9px"></i><i class="fl" style="left:42%;animation-duration:16s;animation-delay:-8s;font-size:22px">❄</i><i style="left:92%;animation-duration:12s;animation-delay:-4s;width:7px;height:7px"></i><i style="left:29%;animation-duration:10s;animation-delay:-7s;width:9px;height:9px"></i><i class="fl" style="left:29%;animation-duration:11s;animation-delay:-7s;font-size:18px">❄</i><i style="left:3%;animation-duration:15s;animation-delay:-2s;width:7px;height:7px"></i><i style="left:40%;animation-duration:13s;animation-delay:-5s;width:9px;height:9px"></i><i class="fl" style="left:16%;animation-duration:16s;animation-delay:-6s;font-size:14px">❄</i><i style="left:14%;animation-duration:9s;animation-delay:-0s;width:7px;height:7px"></i><i style="left:51%;animation-duration:16s;animation-delay:-3s;width:9px;height:9px"></i><i class="fl" style="left:3%;animation-duration:11s;animation-delay:-5s;font-size:10px">❄</i><i style="left:25%;animation-duration:12s;animation-delay:-9s;width:7px;height:7px"></i><i style="left:62%;animation-duration:10s;animation-delay:-1s;width:9px;height:9px"></i><i class="fl" style="left:90%;animation-duration:16s;animation-delay:-4s;font-size:22px">❄</i><i style="left:36%;animation-duration:15s;animation-delay:-7s;width:7px;height:7px"></i><i style="left:73%;animation-duration:13s;animation-delay:-10s;width:9px;height:9px"></i></div>
-<header>
-  <div class="top">
+<header style="position:relative">
+  <button type="button" class="hwb hwabs" id="hwbtn" title="어떻게 작동하는지 보기"><i>▶</i>작동기재</button><div class="top">
     <svg class="doodle" viewBox="0 0 150 70" aria-hidden="true" fill="none" stroke="#5b4636" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
   <path d="M8 46c6-14 22-22 36-18 7 2 12 8 12 14-9-5-20-3-28 4-6 5-14 6-20 0z" fill="#f6c56b"/>
   <path d="M22 33c2 6 2 11 0 16M32 30c3 7 3 13 1 19M43 31c2 6 2 11 0 15"/>
@@ -5324,5 +5324,122 @@ document.addEventListener('click',function(e){if(!d.contains(e.target))set(false
 document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
 })();</script>
 <script src="inapp.js"></script>
+<!--howx--><div id="howx" hidden style="--hk:#d7ff5a"><style>
+#howx{position:fixed;inset:0;z-index:99000;background:rgba(4,7,12,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;padding:12px;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;text-align:left}
+#howx[hidden]{display:none}
+#howx *{box-sizing:border-box}
+#howx .hx{width:min(460px,100%);max-height:calc(100dvh - 24px);overflow:auto;background:linear-gradient(165deg,#161d2b,#0c111b);border:1px solid #2c3852;border-radius:18px;color:#e9edf5;box-shadow:0 30px 80px -20px #000;padding:12px 12px 10px;font-size:12px;line-height:1.4}
+#howx .hxh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#howx .hxh b{font-size:15px;flex:1;color:#fff;font-family:inherit}#howx .hxh small{font:700 9.5px/1 ui-sans-serif,system-ui;letter-spacing:.2em;color:var(--hk);display:block;margin-bottom:3px}
+#howx .hxh button{all:unset;font-size:12px;font-weight:600;padding:6px 10px;border-radius:9px;border:1px solid #35435f;color:#e9edf5;cursor:pointer;white-space:nowrap}
+#howx .dots{display:flex;gap:4px;margin:0 0 8px}#howx .dots i{flex:1;height:3px;border-radius:3px;background:#ffffff1c;transition:background .3s}#howx .dots i.on{background:var(--hk)}
+#howx .cap{min-height:56px;font-size:14px;line-height:1.45;font-weight:600;margin:0 0 6px;color:#f3f5f9}#howx .cap em{font-style:normal;color:var(--hk)}#howx .cap small{display:block;font-size:11.5px;font-weight:400;color:#9fb0c8;margin-top:2px}
+#howx .chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}
+#howx .chips span{padding:4px 8px;border-radius:99px;border:1px solid #35435f;color:#aebbd0;font-size:11px;opacity:.3;transform:translateY(4px);transition:all .3s}
+#howx .chips span.on{opacity:1;transform:none}#howx .chips span.hot{border-color:var(--hk);color:var(--hk)}
+#howx table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10.5px;margin:0;background:transparent}
+#howx th,#howx td{border:1px solid #37445f;padding:4px 3px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#e9edf5;background:transparent;height:auto;font-family:inherit;font-weight:400}
+#howx th{background:#232d42;font-size:10px;font-weight:700}
+#howx .pop{animation:hwpop .45s ease-out}@keyframes hwpop{0%{background:var(--hk);color:#111}}
+#howx .fin{opacity:0;transform:translateY(6px);transition:all .4s}#howx .fin.in{opacity:1;transform:none}
+#howx .okb{margin-top:8px;padding:7px 10px;border-radius:10px;background:#15301f;border:1px solid #2f6b45;color:#bfe7cb;font-size:12px;font-weight:600}
+#howx .note{margin:8px 0 0;font-size:10.5px;color:#7f8ba0}
+.hwfly{position:fixed;z-index:99010;padding:2px 6px;border-radius:5px;background:#ffe27a;color:#1b1f27;font:700 11px/1.3 "Pretendard Variable",system-ui,sans-serif;pointer-events:none;transition:transform .55s cubic-bezier(.3,.7,.2,1);white-space:nowrap;box-shadow:0 6px 16px -6px #000}
+html body .hwb{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px 0 8px;border-radius:99px;border:1px solid #f0dcae;background:linear-gradient(180deg,#f5e3b8,#d9b76f);color:#241b0b!important;-webkit-text-fill-color:#241b0b;font:800 13.5px/1 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 0 0 0 rgba(224,197,143,.6),0 6px 16px -8px #000;animation:hwbp 2.2s ease-out infinite;-webkit-tap-highlight-color:transparent}
+html body .hwb i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#241b0b;color:#f5e3b8;-webkit-text-fill-color:#f5e3b8;font-size:9px;padding-left:1px}
+@keyframes hwbp{70%,100%{box-shadow:0 0 0 9px rgba(224,197,143,0),0 6px 16px -8px #000}}
+@media (prefers-reduced-motion:reduce){#howx *{animation-duration:.01s!important;transition-duration:.01s!important}.hwb{animation:none}}
+
+#howx .ph{display:none;min-height:330px}#howx .ph.on{display:block;animation:hwin .35s ease-out}@keyframes hwin{from{opacity:0;transform:translateY(8px)}}
+#howx .files{display:flex;gap:6px;margin:0 0 8px}
+#howx .files span{flex:1;padding:6px 9px;border-radius:9px;background:#143d27;border:1px solid #2a6b45;color:#e6fff0;font-size:11px;font-weight:700;opacity:0;transform:translateY(8px);transition:all .35s}
+#howx .files span.in{opacity:1;transform:none}#howx .files span small{display:block;font-size:9.5px;font-weight:500;color:#9fd9b4;margin-top:2px}
+#howx .scan{display:grid;grid-template-columns:1fr 96px;gap:8px;height:178px}
+#howx .tk{border:1px solid #37445f;border-radius:10px;overflow:hidden;background:#0b0f17;position:relative}
+#howx .tk:after{content:"";position:absolute;left:0;right:0;top:0;height:28px;background:linear-gradient(180deg,color-mix(in srgb,var(--hk) 26%,transparent),transparent);border-top:2px solid var(--hk);pointer-events:none}
+#howx .tk p{margin:0;height:25px;padding:0 7px;display:grid;grid-template-columns:34px 1fr auto auto;gap:5px;align-items:center;font-size:10px;border-bottom:1px solid #1f2838;color:#d5dce8}
+#howx .tk p u{text-decoration:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#howx .tk p i{font-style:normal;color:#7f8ba0;font-size:9.5px}
+#howx .tk p b{font-family:inherit;font-weight:500;font-variant-numeric:tabular-nums;color:#9fb0c8;font-size:9.5px}
+#howx .cnt{border:1px solid #37445f;border-radius:10px;background:#0b0f17;display:grid;place-content:center;text-align:center}
+#howx .cnt b{font-family:inherit;font-size:23px;font-weight:800;color:var(--hk);font-variant-numeric:tabular-nums;line-height:1.1;letter-spacing:-.02em;display:block}
+#howx .cnt small{font-size:10.5px;color:#9fb0c8}
+#howx .got{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+#howx .got span,#howx .tagrow span{padding:3px 7px;border-radius:99px;border:1px solid #35435f;font-size:10.5px;color:#cfd8e6}
+#howx .src{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:11px;border:1px solid #2f5fa8;background:#10233f;color:#cfe2ff;font-size:11.5px;font-weight:700;margin-bottom:8px}
+#howx .src small{display:block;font-size:10px;font-weight:500;color:#8fb0de;margin-top:1px}#howx .src i{font-style:normal;font-size:20px}
+#howx .wx{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+#howx .wx span{border:1px solid #2a3548;border-radius:8px;background:#121925;text-align:center;padding:4px 0 3px;font-size:9.5px;color:#8b98ad}
+#howx .wx span b{display:block;font-size:17px;line-height:1.25;height:22px;font-family:inherit;opacity:0;transform:scale(.4);transition:all .25s}
+#howx .wx span.in b{opacity:1;transform:none}#howx .wx span small{display:block;font-size:8.5px;height:11px;color:#8fb0de}
+#howx .wx span.r{border-color:#2f5fa8;background:#10233f}#howx .wx span.n{border-color:#8fa3c4;background:#1c2536}
+#howx .res{margin-top:8px;display:grid;gap:5px}
+#howx .res p{margin:0;display:grid;grid-template-columns:54px 1fr 46px;gap:6px;align-items:center;font-size:11px;opacity:0;transform:translateX(-8px);transition:all .35s}
+#howx .res p.in{opacity:1;transform:none}#howx .res p u{text-decoration:none;height:9px;border-radius:9px;background:#1c2536;overflow:hidden;display:block}
+#howx .res p u s{display:block;height:100%;width:0;border-radius:9px;background:var(--c);transition:width .7s}#howx .res p.in u s{width:var(--w)}
+#howx .res p b{font-family:inherit;text-align:right;font-variant-numeric:tabular-nums;color:var(--c)}
+#howx .flow{display:flex;flex-wrap:wrap;gap:4px;min-height:52px;margin-bottom:8px}
+#howx .flow span{padding:3px 7px;border-radius:7px;background:#1c2536;border:1px solid #2a3548;font-size:10px;color:#d5dce8;transition:opacity .3s}#howx .flow span.gone{opacity:.25}
+#howx .pt{display:grid;gap:4px}
+#howx .pt p{margin:0;display:grid;grid-template-columns:44px 1fr 62px 50px;gap:6px;align-items:center;padding:5px 7px;border-radius:8px;border:1px solid #2a3548;border-left:3px solid var(--c);background:#121925;font-size:11px}
+#howx .pt p u{text-decoration:none;height:8px;border-radius:8px;background:#1c2536;overflow:hidden;display:block}#howx .pt p u s{display:block;height:100%;width:0;background:var(--c);border-radius:8px;transition:width .5s}
+#howx .pt p b{font-family:inherit;text-align:right;font-variant-numeric:tabular-nums}#howx .pt p em{font-style:normal;text-align:right;font-weight:700;font-size:10.5px;opacity:0;transition:opacity .3s}
+#howx .pt p em.in{opacity:1}#howx .up{color:#ff8f86}#howx .dn{color:#8fb4ff}
+#howx .two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+#howx .sheet{border:1px solid #2a6b45;border-radius:10px;background:#0f2a1c;padding:7px 9px;font-size:11px;font-weight:700;color:#e6fff0;opacity:0;transform:scale(.85);transition:all .35s}
+#howx .sheet.in{opacity:1;transform:none}#howx .sheet small{display:block;font-size:9.5px;font-weight:500;color:#9fd9b4;margin-top:2px}
+#howx .boom{margin-top:7px;text-align:center;font-size:12px;font-weight:800;color:var(--hk);opacity:0;transition:opacity .4s}#howx .boom.in{opacity:1}
+#howx .cards{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#howx .cards div{border:1px solid #2a3548;border-radius:11px;background:#121925;padding:9px 10px;opacity:0;transform:translateY(10px);transition:all .4s}
+#howx .cards div.in{opacity:1;transform:none}#howx .cards small{display:block;font-size:10px;color:#9fb0c8}
+#howx .cards b{display:block;font-family:inherit;font-size:19px;font-weight:800;color:var(--c,#fff);margin:2px 0;letter-spacing:-.02em}#howx .cards i{font-style:normal;font-size:10px;color:#cfd8e6}
+#howx .outs{display:grid;gap:6px;margin-top:8px}
+#howx .outs span{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:11px;border:1px solid #35435f;background:#161d2b;font-size:12px;font-weight:700;opacity:0;transform:translateY(10px);transition:all .4s}
+#howx .outs span.in{opacity:1;transform:none}#howx .outs span i{font-style:normal;font-size:17px}#howx .outs span small{display:block;font-size:10px;font-weight:500;color:#9fb0c8}
+html body #howx .got span{all:unset;padding:3px 7px;border-radius:99px;border:1px solid #35435f;font-size:10.5px;color:#cfd8e6}
+html body #howx .res p>span,html body #howx .pt p>span{all:unset;font-size:11px;color:#e9edf5;white-space:nowrap;font-weight:600}
+html body .hwb.hwabs{position:absolute;top:8px;right:8px;z-index:6}
+</style><div class="hx" role="dialog" aria-label="작동기재"><div class="hxh"><b><small>HOW IT WORKS</small>엑셀 두 개가 분석이 되는 과정</b><button type="button" id="hwre">↻ 다시 보기</button><button type="button" id="hwx">✕ 닫기</button></div><div class="dots" id="hwdots"><i></i><i></i><i></i><i></i><i></i></div><p class="cap" id="hwcap"></p><div class="ph" data-p="0"><div class="files"><span id="hwf1">다차원분석.xlsx<small>일자·상품·시간대 매출</small></span><span id="hwf2">판매로스.xlsx<small>폐기·기부·간식·기타</small></span></div>
+<div class="scan"><div class="tk" id="hwtk"></div><div class="cnt"><div><b id="hwn">0</b><small>줄 읽음</small></div></div></div>
+<div class="got" id="hwgot"></div></div>
+<div class="ph" data-p="1"><div class="src"><i>🛰️</i><div>Open-Meteo 과거 날씨<small>이촌동 좌표 · 날짜별 강수량 · 구름 · 눈 · 무료</small></div></div>
+<div class="wx" id="hwwx"></div><div class="res" id="hwres"></div></div>
+<div class="ph" data-p="2"><div class="flow" id="hwflow"></div><div class="pt" id="hwpt"></div>
+<div class="two"><div class="sheet" id="hws1">📄 당월 전년비<small>25년 11월 vs 26년 11월</small></div><div class="sheet" id="hws2">📄 누계 전년비<small>25년 1~11월 vs 26년 1~11월</small></div></div><div class="boom" id="hwboom">⚡ 대·중분류 실적표 2개를 한 번에 추출</div></div>
+<div class="ph" data-p="3"><div class="cards" id="hwcards"><div style="--c:#ff8f86"><small>로스</small><b>폐기+기부 · 간식</b><i>재베이킹(기타)은 빼고 계산</i></div><div style="--c:#8fb4ff"><small>감산 추천</small><b>− 몇 개</b><i>자주 남는 상품을 하루 기준으로</i></div><div style="--c:#d7ff5a"><small>증산 추천</small><b>+ 몇 개</b><i>일찍 다 팔리면 「찬스로스 발생!」</i></div><div style="--c:#f5d76e"><small>시간대 · 피크</small><b>언제 몰리나</b><i>전년 같은 요일과 비교</i></div></div>
+<div class="outs" id="hwouts"><span><i>🔊</i><div>Voice 브리핑받기<small>핵심 숫자를 목소리로 읽어줘요</small></div></span><span><i>📊</i><div>보고서로 받기<small>도넛·화살표 그래프로 한 장 요약</small></div></span><span><i>💬</i><div>파트별 질문하기<small>제빵 · 샌드 · 음료 · 케익 · 선물류</small></div></span></div></div>
+<p class="note">데모 속 상품·숫자·날씨는 예시예요. 실제 값은 각 탭에서 확인하세요.</p></div><script>(function(){const X=document.getElementById('howx'),q=id=>document.getElementById(id),qa=s=>[...X.querySelectorAll(s)];let run=0;
+const sl=(ms,r)=>new Promise((ok,no)=>setTimeout(()=>r===run?ok():no('stop'),ms));
+const cap=(i,t,s)=>{q('hwcap').innerHTML=t+(s?'<small>'+s+'</small>':'');[...q('hwdots').children].forEach((d,k)=>d.classList.toggle('on',k<=i))};
+const pop=e=>{e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')};
+async function fly(src,dst,text,r,keep){const a=src.getBoundingClientRect(),b=dst.getBoundingClientRect(),f=document.createElement('div');f.className='hwfly';f.textContent=text;f.style.left=a.left+'px';f.style.top=a.top+'px';document.body.appendChild(f);
+  await sl(30,r);f.style.transform=`translate(${b.left+b.width/2-a.left-f.offsetWidth/2}px,${b.top+b.height/2-a.top-f.offsetHeight/2}px)`;await sl(580,r);f.remove();if(!keep){dst.textContent=text}pop(dst)}
+function open(){X.hidden=false;play()}function close(){run++;X.hidden=true;document.querySelectorAll('.hwfly').forEach(e=>e.remove())}
+q('hwre').onclick=()=>play();q('hwx').onclick=close;X.addEventListener('click',e=>{if(e.target===X)close()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#hwbtn');if(b){e.preventDefault();e.stopPropagation();open()}},true);window.howDemo=open;
+const N=v=>Math.round(v).toLocaleString(),ph=i=>qa('.ph').forEach(p=>p.classList.toggle('on',+p.dataset.p===i));
+const PR=[['우유식빵','제빵'],['치킨클럽','샌드'],['아메리카노','음료'],['생크림케이크','케익'],['마들렌','선물류'],['소금버터롤','제빵'],['카페라떼','음료'],['햄치즈크라상','샌드'],['슈커스타드','케익'],['밤식빵','제빵'],['쿠키세트','선물류'],['크라상','제빵']];
+const PT=[['제빵','#d7ff5a',142300,4.2],['샌드','#5fd08d',68900,7.5],['음료','#34b3a0',51200,-1.8],['케익','#3d8fc4',60400,2.1],['선물류','#8f86e0',41200,11.3]];
+const WX=[['s'],['s'],['c'],['r',12],['s'],['s'],['c'],['s'],['r',4],['r',21],['s'],['n',3],['c'],['s']],IC={s:'☀️',c:'☁️',r:'🌧️',n:'❄️'};
+function reset(){q('hwtk').innerHTML='';q('hwn').textContent='0';q('hwgot').innerHTML='';['hwf1','hwf2','hws1','hws2','hwboom'].forEach(i=>q(i).classList.remove('in'));
+  q('hwwx').innerHTML=WX.map((w,i)=>`<span>12/${i+1}<b>${IC[w[0]]}</b><small>${w[1]?w[1]+'mm':''}</small></span>`).join('');
+  q('hwres').innerHTML=[['☀️ 맑음','#f5d76e','100%','기준'],['☁️ 흐림','#9aa8c0','96%','▼'],['🌧️ 비','#6fa8ff','88%','▼▼'],['❄️ 눈','#cfe2ff','80%','▼▼']].map(a=>`<p style="--c:${a[1]};--w:${a[2]}"><span>${a[0]}</span><u><s></s></u><b>${a[3]}</b></p>`).join('');
+  q('hwflow').innerHTML=PR.map(p=>`<span data-p="${p[1]}">${p[0]}</span>`).join('');
+  q('hwpt').innerHTML=PT.map(p=>`<p style="--c:${p[1]}" data-p="${p[0]}"><span>${p[0]}</span><u><s></s></u><b></b><em class="${p[3]>0?'up':'dn'}">${p[3]>0?'▲':'▼'}${Math.abs(p[3])}%</em></p>`).join('');
+  qa('.cards div,.outs span').forEach(e=>e.classList.remove('in'))}
+function line(){const p=document.createElement('p'),x=PR[Math.random()*PR.length|0];p.innerHTML=`<i>${1+(Math.random()*11|0)}/${1+(Math.random()*28|0)}</i><u>${x[0]}</u><b>${8+(Math.random()*14|0)}시</b><b>${N(3e3+Math.random()*9e4)}</b>`;q('hwtk').prepend(p);while(q('hwtk').children.length>8)q('hwtk').lastChild.remove()}
+async function play(){const r=++run;reset();try{
+  ph(0);cap(0,'① 엑셀 두 개만 올리면 <em>1년치 판매 기록</em>을 통째로 읽어요','일자 · 상품 · 중분류 · 대분류 · 시간대 · 수량 · 금액을 한 번에');await sl(500,r);q('hwf1').classList.add('in');await sl(350,r);q('hwf2').classList.add('in');await sl(900,r);
+  const T=80,ALL=48210;for(let t=1;t<=T;t++){line();q('hwn').textContent=N(ALL*(t/T)*(t/T));await sl(t<8?110:32,r)}
+  for(const g of ['매출','점유비','생산','시간대·피크','로스','SKU']){q('hwgot').insertAdjacentHTML('beforeend','<span>✓ '+g+'</span>');await sl(140,r)}await sl(1200,r);
+  ph(1);cap(1,'② 날짜마다 <em>그날 날씨</em>를 자동으로 가져와 붙여요','비 = 하루 1mm 이상 · 눈 = 그중 눈 온 날 · 흐림 = 구름 70% 이상');await sl(700,r);
+  for(const e of q('hwwx').children){const w=WX[[...q('hwwx').children].indexOf(e)][0];e.classList.add('in');if(w==='r'||w==='n')e.classList.add(w);await sl(150,r)}await sl(700,r);
+  cap(1,'② 날씨별로 <em>같은 요일 평소</em>와 비교해요','요일 차이는 빼고 날씨 영향만 — 「날씨 한눈에」 탭에서 매출·점유비·잘 나가는 상품까지');for(const p of q('hwres').children){p.classList.add('in');await sl(350,r)}await sl(2600,r);
+  ph(2);cap(2,'③ 상품 수백 개를 <em>대분류 · 중분류</em>로 자동으로 모아요','POS 분류 그대로 — 금액을 더하고 전년 같은 기간과 비교');await sl(600,r);const S={};
+  for(const e of [...q('hwflow').children]){const row=q('hwpt').querySelector('[data-p="'+e.dataset.p+'"]'),p=PT.find(x=>x[0]===e.dataset.p);S[p[0]]=(S[p[0]]||0)+1;const n=PR.filter(x=>x[1]===p[0]).length,v=p[2]*S[p[0]]/n;
+    await fly(e,row.children[2],N(v),r);e.classList.add('gone');row.querySelector('s').style.width=(v/1423)+'%';if(S[p[0]]===n)row.querySelector('em').classList.add('in');await sl(60,r)}
+  await sl(600,r);cap(2,'③ 본사 취합용 <em>유형별 실적표 2개</em>가 동시에 나와요','당월 전년비 + 누계 전년비 — 버튼 한 번에 엑셀로');q('hws1').classList.add('in');await sl(350,r);q('hws2').classList.add('in');await sl(450,r);q('hwboom').classList.add('in');await sl(2800,r);
+  ph(3);cap(3,'④ 모인 숫자로 <em>로스 · 생산 · 시간대</em>를 바로 분석해요','2일판매 · 여러날 상품은 따로 구분해서 판단해요');await sl(400,r);for(const e of q('hwcards').children){e.classList.add('in');await sl(420,r)}await sl(2200,r);
+  cap(4,'⑤ 결과는 <em>브리핑 · 보고서 · 질문</em>으로 꺼내 써요','매주 수요일 엑셀만 새로 올리면 전부 다시 계산돼요');for(const e of q('hwouts').children){e.classList.add('in');await sl(450,r)}await sl(6000,r);play()}catch(e){}}
+})();</script></div><!--/howx-->
 </body>
 </html>
