@@ -2987,7 +2987,7 @@ const STAMP=(st,sm)=>{const m=(THEME==='cute'?{good:['up','개선!'],bad:['dn','
 const stUp=(v,th=1)=>v==null?'flat':v>=th?'good':v<=-th?'bad':'flat';/* 클수록 좋은 값 */
 const stDn=(v,th=0.1)=>v==null?'flat':v<=-th?'good':v>=th?'bad':'flat';/* 작을수록 좋은 값 */
 /* ---------- 일자별 매출 엔진 (26년 + 25년 비교) ---------- */
-let DS=null;const CUR0='2026-01-01';let CUR1='2026-12-09';/* ← 데이터 마지막 날. 업데이트할 때 여기만 바꾸면 아래가 전부 따라옴 */
+let DS=null;const CUR0='2026-01-01';let CUR1='2026-12-13';/* ← 데이터 마지막 날. 업데이트할 때 여기만 바꾸면 아래가 전부 따라옴 */
 const LASTM=+CUR1.slice(5,7),LASTD=+CUR1.slice(8),MM0=`2026-${CUR1.slice(5,7)}-01`,MFULL=LASTD===new Date(2026,LASTM,0).getDate(),YTDL=MFULL?`1~${LASTM}월`:`1/1~${LASTM}/${LASTD}`,MNOW=MFULL?`${LASTM}월`:`${LASTM}월(~${LASTD}일)`;
 const S_END=CUR1,P_END=(()=>{const t=new Date(CUR1+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-t.getUTCDay());return t.toISOString().slice(0,10)})();/* S_END=매출·로스 마지막 날 · P_END=생산 판단용 마지막 일요일(최근 4주 월~일) */
 const PM0=(()=>{const m=LASTM-1;return m<1?null:[`2026-${String(m).padStart(2,'0')}-01`,`2026-${String(m).padStart(2,'0')}-${new Date(2026,m,0).getDate()}`]})();
