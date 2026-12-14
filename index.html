@@ -5415,6 +5415,16 @@ html body #howx .vb{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;mar
 html body #howx .vb>span{all:unset;display:block;text-align:center;padding:5px 2px;border-radius:9px;border:1px solid #2a3548;border-top:3px solid var(--c);background:#0b0f17;transition:background .15s}
 html body #howx .vb>span.hit{background:color-mix(in srgb,var(--c) 22%,#0b0f17)}
 #howx .vb small{display:block;font-size:10px;color:#9fb0c8}#howx .vb b{display:block;font-family:inherit;font-size:19px;font-weight:800;color:var(--c);font-variant-numeric:tabular-nums;line-height:1.15}
+#howx .ty2{display:grid;grid-template-columns:1fr 1fr;gap:6px}#howx .ty2[hidden]{display:none}
+#howx .ty2 h6{margin:0;padding:4px 6px;background:#1d5f3a;color:#e9fff1;font-size:10px;font-weight:800;font-family:inherit;border-radius:7px 7px 0 0}#howx .ty2 h6 small{font-weight:500;color:#b9e8cb;margin-left:3px}
+html body #howx .ty2 table{table-layout:fixed;width:100%}
+html body #howx .ty2 td,html body #howx .ty2 th{font-size:9px!important;line-height:1.2!important;padding:2.5px 3px!important;height:auto!important;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:clip}
+html body #howx .ty2 td:first-child,html body #howx .ty2 th:first-child{text-align:left}html body #howx .ty2 th{font-size:8.5px!important;text-align:center}
+#howx .ty2 tr.g td{background:#232d42;font-weight:800;color:#fff}#howx .ty2 tr.t td{background:#17301f;font-weight:800;color:#bff0cd}
+html body #howx .ty2 tr.m td:first-child{padding-left:8px!important;color:#aebbd0}
+#howx .ty2 tr.nw td{animation:hwpop .35s ease-out}
+html body #howx .ty2 td.up{color:#ff8f86}html body #howx .ty2 td.dn{color:#8fb4ff}
+#howx .ph.sheet2 .flow,#howx .ph.sheet2 .pt,#howx .ph.sheet2 .two,#howx .ph.sheet2 #hwboom{display:none}
 #howx .rule{margin:4px 0 0;font-size:10px;color:#8b98ad;line-height:1.45}
 html body .hwb.hwabs{position:absolute;top:8px;right:8px;z-index:6}
 </style><div class="hx" role="dialog" aria-label="작동기재"><div class="hxh"><b><small>HOW IT WORKS</small>엑셀 두 개가 분석이 되는 과정</b><button type="button" id="hwre">↻ 다시 보기</button><button type="button" id="hwx">✕ 닫기</button></div><div class="dots" id="hwdots"><i></i><i></i><i></i><i></i><i></i></div><p class="cap" id="hwcap"></p><div class="ph" data-p="0"><div class="files"><span id="hwf1">다차원분석.xlsx<small>일자·상품·시간대 매출</small></span><span id="hwf2">판매로스.xlsx<small>폐기·기부·간식·기타</small></span></div>
@@ -5423,7 +5433,8 @@ html body .hwb.hwabs{position:absolute;top:8px;right:8px;z-index:6}
 <div class="ph" data-p="1"><div class="src"><i>🛰️</i><div>Open-Meteo 과거 날씨<small>이촌동 좌표 · 날짜별 강수량 · 구름 · 눈 · 무료</small></div></div>
 <div class="wx" id="hwwx"></div><div class="res" id="hwres"></div></div>
 <div class="ph" data-p="2"><div class="flow" id="hwflow"></div><div class="pt" id="hwpt"></div>
-<div class="two"><div class="sheet" id="hws1">📄 당월 전년비<small>25년 11월 vs 26년 11월</small></div><div class="sheet" id="hws2">📄 누계 전년비<small>25년 1~11월 vs 26년 1~11월</small></div></div><div class="boom" id="hwboom">⚡ 대·중분류 실적표 2개를 한 번에 추출</div></div>
+<div class="two"><div class="sheet" id="hws1">📄 당월 전년비<small>25년 11월 vs 26년 11월</small></div><div class="sheet" id="hws2">📄 누계 전년비<small>25년 1~11월 vs 26년 1~11월</small></div></div><div class="boom" id="hwboom">⚡ 대·중분류 실적표 2개를 한 번에 추출</div>
+<div class="ty2" id="hwty" hidden><div><h6>📄 당월 전년비 <small>11월</small></h6><table id="hwt1"></table></div><div><h6>📄 누계 전년비 <small>1~11월</small></h6><table id="hwt2"></table></div></div><div class="boom" id="hwboom2">✓ 엑셀 한 파일 · 시트 2개로 내려받기</div></div>
 <div class="ph" data-p="3"><div class="mech" id="hwm1"><h6>로스 계산</h6><div class="tagrow"><span class="ok">폐기+기부 ✓</span><span class="ok">간식 ✓</span><span class="no">기타(재베이킹) ✕ 제외</span></div><p class="eq">로스 금액 ÷ 매출 = <b>로스율</b> <small>파트별 · 상품별 · 전년비</small></p></div>
 <div class="mech" id="hwm2"><h6>생산 판단 <small>상품마다 판 수량 vs 남은 수량</small></h6>
 <div class="scan" style="height:128px"><div class="tk t2" id="hwtk2"></div><div class="cnt"><div><b id="hwn2">0</b><small>/ 312개 상품</small></div></div></div>
@@ -5448,7 +5459,7 @@ function reset(){q('hwtk').innerHTML='';q('hwn').textContent='0';q('hwgot').inne
   q('hwres').innerHTML=[['☀️ 맑음','#f5d76e','100%','기준'],['☁️ 흐림','#9aa8c0','96%','▼'],['🌧️ 비','#6fa8ff','88%','▼▼'],['❄️ 눈','#cfe2ff','80%','▼▼']].map(a=>`<p style="--c:${a[1]};--w:${a[2]}"><span>${a[0]}</span><u><s></s></u><b>${a[3]}</b></p>`).join('');
   q('hwflow').innerHTML=PR.map(p=>`<span data-p="${p[1]}">${p[0]}</span>`).join('');
   q('hwpt').innerHTML=PT.map(p=>`<p style="--c:${p[1]}" data-p="${p[0]}"><span>${p[0]}</span><u><s></s></u><b></b><em class="${p[3]>0?'up':'dn'}">${p[3]>0?'▲':'▼'}${Math.abs(p[3])}%</em></p>`).join('');
-  qa('.mech,.tagrow span,.outs span').forEach(e=>e.classList.remove('in'));q('hwtk2').innerHTML='';q('hwn2').textContent='0';[...q('hwvb').children].forEach(e=>e.lastChild.textContent='0')}
+  qa('.mech,.tagrow span,.outs span').forEach(e=>e.classList.remove('in'));q('hwtk2').innerHTML='';q('hwty').hidden=true;q('hwboom2').classList.remove('in');X.querySelector('.ph[data-p="2"]').classList.remove('sheet2');q('hwn2').textContent='0';[...q('hwvb').children].forEach(e=>e.lastChild.textContent='0')}
 function line(){const p=document.createElement('p'),x=PR[Math.random()*PR.length|0];p.innerHTML=`<i>${1+(Math.random()*11|0)}/${1+(Math.random()*28|0)}</i><u>${x[0]}</u><b>${8+(Math.random()*14|0)}시</b><b>${N(3e3+Math.random()*9e4)}</b>`;q('hwtk').prepend(p);while(q('hwtk').children.length>8)q('hwtk').lastChild.remove()}
 async function play(){const r=++run;reset();try{
   ph(0);cap(0,'① 엑셀 두 개만 올리면 <em>1년치 판매 기록</em>을 통째로 읽어요','일자 · 상품 · 중분류 · 대분류 · 시간대 · 수량 · 금액을 한 번에');await sl(500,r);q('hwf1').classList.add('in');await sl(350,r);q('hwf2').classList.add('in');await sl(900,r);
@@ -5460,7 +5471,13 @@ async function play(){const r=++run;reset();try{
   ph(2);cap(2,'③ 상품 수백 개를 <em>대분류 · 중분류</em>로 자동으로 모아요','POS 분류 그대로 — 금액을 더하고 전년 같은 기간과 비교');await sl(600,r);const S={};
   for(const e of [...q('hwflow').children]){const row=q('hwpt').querySelector('[data-p="'+e.dataset.p+'"]'),p=PT.find(x=>x[0]===e.dataset.p);S[p[0]]=(S[p[0]]||0)+1;const n=PR.filter(x=>x[1]===p[0]).length,v=p[2]*S[p[0]]/n;
     await fly(e,row.children[2],N(v),r);e.classList.add('gone');row.querySelector('s').style.width=(v/1423)+'%';if(S[p[0]]===n)row.querySelector('em').classList.add('in');await sl(60,r)}
-  await sl(600,r);cap(2,'③ 본사 취합용 <em>유형별 실적표 2개</em>가 동시에 나와요','당월 전년비 + 누계 전년비 — 버튼 한 번에 엑셀로');q('hws1').classList.add('in');await sl(350,r);q('hws2').classList.add('in');await sl(450,r);q('hwboom').classList.add('in');await sl(2800,r);
+  await sl(600,r);cap(2,'③ 본사 취합용 <em>유형별 실적표 2개</em>가 동시에 나와요','당월 전년비 + 누계 전년비 — 버튼 한 번에 엑셀로');q('hws1').classList.add('in');await sl(300,r);q('hws2').classList.add('in');await sl(350,r);q('hwboom').classList.add('in');await sl(1100,r);
+  const P2=X.querySelector('.ph[data-p="2"]'),MID={제빵:['식빵류','조리빵류','페이스트리'],샌드:['콜드','핫','HMR'],음료:['커피','논커피'],케익:['홀케이크','쇼트케이크','제과'],선물류:['간식용','기본','조합']},SH=[.5,.3,.2],rows=[];let TT=0;
+  PT.forEach(p=>{rows.push(['g',p[0],p[2],p[3]]);MID[p[0]].forEach((m,i)=>rows.push(['m',m,p[2]*(MID[p[0]].length===2?[.62,.38][i]:SH[i]),p[3]+[1.6,-2.4,.9][i]]));TT+=p[2]});rows.push(["t","합계",TT,4.6]);
+  const hd='<colgroup><col style="width:31%"><col><col><col style="width:25%"></colgroup><tr><th>유형 (백만)</th><th>25년</th><th>26년</th><th>전년비</th></tr>',sA=q('hwt1'),sB=q('hwt2');sA.innerHTML=sB.innerHTML=hd;P2.classList.add('sheet2');q('hwty').hidden=false;
+  const F1=v=>v>=1e6?Math.round(v/1000).toLocaleString():(v/1000).toFixed(1),mk=(c,n,v,g)=>`<tr class="${c} nw"><td>${n}</td><td>${F1(v/(1+g/100))}</td><td>${F1(v)}</td><td class="${g>0?'up':'dn'}">${g>0?'▲':'▼'}${Math.abs(g).toFixed(1)}%</td></tr>`;
+  for(const [c,n,v,g] of rows){sA.insertAdjacentHTML('beforeend',mk(c,n,v,g));sB.insertAdjacentHTML('beforeend',mk(c,n,v*10.4,g-1.1));await sl(55,r)}
+  await sl(350,r);q('hwboom2').classList.add('in');await sl(2800,r);
   ph(3);cap(3,'④ <em>로스</em>는 유형을 가려서 계산해요','폐기+기부 · 간식은 넣고, 재베이킹(기타)은 빼요');await sl(250,r);q('hwm1').classList.add('in');for(const e of qa('.tagrow span')){await sl(200,r);e.classList.add('in')}await sl(500,r);q('hwm2').classList.add('in');
   const NM=['우유식빵','소금버터롤','크라상','밤식빵','치킨클럽','햄치즈크라상','튜나믹스','생크림케이크','슈커스타드','치즈타르트','마들렌','쿠키세트','구겔호프','스콘','호두호밀','브리오쉬','초코퍼지','티라미수','모닝롤','바게트','단팥빵','소보로','에그타르트','파운드'],VD=[['유지','#9aa8c0',241],['감산','#8fb4ff',38],['증산','#d7ff5a',21],['컷오프','#ff8f86',12]],vb=q('hwvb').children,t2=q('hwtk2');
   await sl(500,r);cap(3,'④ 상품 <em>312개</em>를 하나씩 계산해서 <em>증산 · 감산</em>을 가려내요','판 수량과 남은 수량을 비교 — 순식간에 끝나요');
