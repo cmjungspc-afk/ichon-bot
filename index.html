@@ -4977,7 +4977,7 @@ initBuilder();
   const zLay=z=>{const b=document.body;b.style.zoom=z;if(z>1){b.style.width=document.documentElement.clientWidth+'px';b.style.overflowX='visible'}else{b.style.width='';b.style.overflowX=''}};
   const hz=z=>Math.max(1,z);
   if(typeof addEventListener==='function')addEventListener('resize',()=>{if(zm>1)zLay(zm)});
-  const setZ=v=>{const o=zm,cx=innerWidth/2,sx=scrollX;zm=Math.min(2,Math.max(.7,Math.round(v*100)/100));zLay(zm);if(hz(o)!==hz(zm))scrollTo(Math.max(0,(sx+cx)*hz(zm)/hz(o)-cx),scrollY);{let z=document.getElementById('zfix');if(!z){z=document.createElement('style');z.id='zfix';document.head.appendChild(z)}z.textContent='#bootx{zoom:'+(1/zm).toFixed(4)+'}'}/* 로딩 화면은 확대값과 상관없이 항상 원래 크기 */try{localStorage.setItem('ib_zoom',zm)}catch(e){}};
+  const setZ=v=>{const o=zm,W=typeof window!=='undefined'?window:{},cx=(W.innerWidth||0)/2,sx=W.scrollX||0;zm=Math.min(2,Math.max(.7,Math.round(v*100)/100));try{zLay(zm);if(hz(o)!==hz(zm))W.scrollTo(Math.max(0,(sx+cx)*hz(zm)/hz(o)-cx),W.scrollY)}catch(e){document.body.style.zoom=zm}{let z=document.getElementById('zfix');if(!z){z=document.createElement('style');z.id='zfix';document.head.appendChild(z)}z.textContent='#bootx{zoom:'+(1/zm).toFixed(4)+'}'}/* 로딩 화면은 확대값과 상관없이 항상 원래 크기 */try{localStorage.setItem('ib_zoom',zm)}catch(e){}};
   setZ(zm);
   document.getElementById('bZin').addEventListener('click',()=>setZ(zm+.1));
   document.getElementById('bZout').addEventListener('click',()=>setZ(zm-.1));
@@ -5327,7 +5327,6 @@ h.addEventListener('click',function(e){e.stopPropagation();set(!d.classList.cont
 document.addEventListener('click',function(e){if(!d.contains(e.target))set(false)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
 })();</script>
-<script src="inapp.js"></script>
 <!--howx--><div id="howx" hidden style="--hk:#d7ff5a"><style>
 #howx{position:fixed;inset:0;z-index:99000;background:rgba(4,7,12,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;padding:12px;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;text-align:left}
 #howx[hidden]{display:none}
@@ -5491,5 +5490,6 @@ async function play(){const r=++run;reset();try{
   await sl(500,r);cap(3,'④ <em>감산 38개 · 증산 21개</em> — 상품마다 하루 몇 개인지까지 나와요','증산 쪽에는 「찬스로스 발생!」 표시가 붙어요');await sl(3000,r);
   ph(4);cap(4,'⑤ 결과는 <em>브리핑 · 보고서 · 질문</em>으로 꺼내 써요','매주 수요일 엑셀만 새로 올리면 전부 다시 계산돼요');for(const e of q('hwouts').children){e.classList.add('in');await sl(350,r)}await sl(6000,r);play()}catch(e){}}
 })();</script></div><!--/howx-->
+<script src="inapp.js"></script>
 </body>
 </html>
