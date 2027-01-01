@@ -2652,7 +2652,7 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
       <button type="button" class="cta togb" id="ctaProg" aria-expanded="false"><span class="tgtx"><span class="ctat">이번달 진행 누계 요약</span><span class="ctas" id="ctaSub"></span></span><i class="tgi"><b>열기</b>▼</i></button>
       <div id="mkBox" style="margin-top:10px" hidden></div>
     </div>
-    <button type="button" class="kpitog togb" id="kpiTog" aria-expanded="false"><span class="tgtx"><span class="ctat">이번년도 진행 누계 요약</span><span class="ctas">1~11월 매출·로스·원가·인건비·소모품·점포이익</span></span><i class="tgi"><b>열기</b>▼</i></button>
+    <button type="button" class="kpitog togb" id="kpiTog" aria-expanded="false"><span class="tgtx"><span class="ctat">이번년도 진행 누계 요약</span><span class="ctas">1~12월 매출·로스·원가·인건비·소모품·점포이익</span></span><i class="tgi"><b>열기</b>▼</i></button>
     <div class="kpis" id="kpis" hidden></div>
   </div>
   <p class="warn" id="warn">데이터 불러오는 중…</p>
@@ -2683,7 +2683,7 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
     <p class="s">위에서부터 순서대로 누르면 아래에 바로 답이 나와요.</p>
     <div class="qrow"><b class="qn">1</b><div><p class="ql">파트</p><div class="seg pseg" id="qbPart"></div></div></div>
     <div class="qrow"><b class="qn">2</b><div><p class="ql">기간 <span id="qbPerNote"></span></p><div class="seg" id="qbPer"></div>
-      <label class="dpick">날짜 고르기 <input type="date" id="qbDate" min="2026-01-01" max="2026-11-30"></label></div></div>
+      <label class="dpick">날짜 고르기 <input type="date" id="qbDate" min="2026-01-01" max="2026-12-31"></label></div></div>
     <div class="qrow"><b class="qn">3</b><div><p class="ql">주제</p><div class="seg" id="qbTopic"></div></div></div>
     <div class="qrow"><b class="qn">4</b><div><p class="ql">질문</p><div class="seg qq" id="qbQ"></div></div></div>
   </div>
@@ -2811,7 +2811,7 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
   <div id="plOut"></div>
   <p class="s">제상품원가 = 본사·식유통·직사입 실금액 + 출하마진. 빨간 글씨는 비용 증가·이익 감소(불리)예요. 월목표·재고·BEP는 원본에 없어 빠져 있어요.</p>
 </section>
-<p class="foot">데이터: 다차원분석(상품×시간대, 25년 연간 비교) · 일자별 매출 25년 1월~26년 11월 · 판매로스 25년 1월~26년 11월 · 손익 25년 1월~26년 12월 (11월 확정, 12월은 점장 월 마감표 기준) · 12/31까지 마감 반영</p>
+<p class="foot">데이터: 다차원분석(상품×시간대, 25년 연간 비교) · 일자별 매출 25년 1월~26년 12월 · 판매로스 25년 1월~26년 12월 · 손익 25년 1월~26년 12월 (11월 확정, 12월은 점장 월 마감표 기준) · 12/31까지 마감 반영</p>
 <div class="dpin">
   <button type="button" class="dpbtn" id="dpBtn" aria-expanded="false">데이터 넣기 <span>매주 수요일 · 점장용</span><i>▼</i></button>
   <div class="dpbody" id="dpBody" hidden>
@@ -2987,7 +2987,7 @@ const STAMP=(st,sm)=>{const m=(THEME==='cute'?{good:['up','개선!'],bad:['dn','
 const stUp=(v,th=1)=>v==null?'flat':v>=th?'good':v<=-th?'bad':'flat';/* 클수록 좋은 값 */
 const stDn=(v,th=0.1)=>v==null?'flat':v<=-th?'good':v>=th?'bad':'flat';/* 작을수록 좋은 값 */
 /* ---------- 일자별 매출 엔진 (26년 + 25년 비교) ---------- */
-let DS=null;const CUR0='2026-01-01';let CUR1='2026-12-13';/* ← 데이터 마지막 날. 업데이트할 때 여기만 바꾸면 아래가 전부 따라옴 */
+let DS=null;const CUR0='2026-01-01';let CUR1='2026-12-31';/* ← 데이터 마지막 날. 업데이트할 때 여기만 바꾸면 아래가 전부 따라옴 */
 const LASTM=+CUR1.slice(5,7),LASTD=+CUR1.slice(8),MM0=`2026-${CUR1.slice(5,7)}-01`,MFULL=LASTD===new Date(2026,LASTM,0).getDate(),YTDL=MFULL?`1~${LASTM}월`:`1/1~${LASTM}/${LASTD}`,MNOW=MFULL?`${LASTM}월`:`${LASTM}월(~${LASTD}일)`;
 const S_END=CUR1,P_END=(()=>{const t=new Date(CUR1+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-t.getUTCDay());return t.toISOString().slice(0,10)})();/* S_END=매출·로스 마지막 날 · P_END=생산 판단용 마지막 일요일(최근 4주 월~일) */
 const PM0=(()=>{const m=LASTM-1;return m<1?null:[`2026-${String(m).padStart(2,'0')}-01`,`2026-${String(m).padStart(2,'0')}-${new Date(2026,m,0).getDate()}`]})();
@@ -4580,7 +4580,7 @@ function progForecastHtml(){if(!PG||!PG.forecast||!PL)return '';const F=PG.forec
     const cls=v=>v==null?'':(good(l)?v>=0:v<=0)?'up':'dn';
     return `<tr class="${['순매출액','점포이익'].includes(l)?'tot':''}"><td>${esc(l)}${F.notes&&F.notes[l]?` <span class="nt">${esc(F.notes[l])}</span>`:''}</td><td class="n">${k1(c*1000)}</td><td class="n">${l==='순매출액'?'':sh+'%'}</td><td class="n">${k1(p*1000)}</td><td class="n">${l==='순매출액'?'':psh+'%'}</td><td class="n"><span class="${cls(l==='순매출액'?g:dp)}">${l==='순매출액'?(g>=0?'+':'')+g+'%':dp==null?'-':(dp>0?'+':'')+dp+'%p'}</span></td></tr>`}).join('');
   const op=fv['점포이익'],pop=prev('점포이익');
-  return `<div class="pfc">${STAMP(op>pop?'good':op<pop?'bad':'flat',1)}<p class="ph">${m}월 ${F.final?'마감 (월말 확정 기입본)':'마감 예상'} <span class="rdate">${F.final?'11/30 기준':'작성본'} · 월목표 ${k1(F.month_target*1000)}</span></p>
+  return `<div class="pfc">${STAMP(op>pop?'good':op<pop?'bad':'flat',1)}<p class="ph">${m}월 ${F.final?'마감 (월말 확정 기입본)':'마감 예상'} <span class="rdate">${F.final?((F.as_of||'').slice(5).replace('-','/')+' 기준'):'작성본'} · 월목표 ${k1(F.month_target*1000)}</span></p>
    <p>점포이익 ${F.final?'':'예상 '}<b>${k1(op*1000)}</b> (${pct1(op,S)}%) · 전년 ${m}월 ${k1(pop*1000)} (${pct1(pop,PS/1000)}%) 대비 <b class="${op>=pop?'up':'dn'}">${op-pop>=0?'+':''}${k1((op-pop)*1000)}</b></p>
    <div class="tw"><table><tr><th>항목</th><th class="n">${F.final?'마감':'예상'}</th><th class="n">점유비</th><th class="n">전년 ${m}월</th><th class="n">점유비</th><th class="n">증감</th></tr>${rows}</table></div>
    <p class="s">단위 천원 · 증감은 순매출은 금액%, 나머지는 매출 대비 비중 %p · 전년은 ${m}월 마감 손익 기준.</p></div>`}
@@ -4793,7 +4793,7 @@ function local(q){
   const pw=/샌드파트|샌드 |^샌드|샌드$/.test(q)?'sand':/케익/.test(q)?'cake':/홀\(?선물|홀파트|^홀 |홀 매출|홀 로스/.test(q)?'hall':/제빵파트|제빵 파트/.test(q)?'bread':/음료파트|음료 파트/.test(q)?'drink':'';
   if(pw){const [,pl,Ls]=partOf(pw);const qq=q.replace(/샌드|케익|홀\(선물\)|홀|파트/g,' ');
     {const [hf,ht]=hourRange(q);if(hf!=null){const r=T.ranking({metric:/수량|개수/.test(q)?'qty':'amt',level:'product',filter:{Ls},hour_from:hf,hour_to:ht,limit:10});const g=group(rows({Ls},hf,ht),'__all')[0]||{amt:0,q:0};
-      return `<p><b>${esc(pl)} ${hf}~${ht}시 판매</b> <span style="color:var(--sub);font-size:13px">26년 1~11월 누적</span></p><p>${esc(won(g.amt))} · ${g.q.toLocaleString()}개</p><p><b>상품 TOP 10</b></p>`+bars(r.items.map(x=>({...x,pamt:undefined})),'amt',x=>x.name,v=>won(v))+'<p class="s">시간대별 상품 데이터는 1~11월 누적만 있어요(날짜별 시간대는 대분류 단위).</p>'}}if(LS&&/로스|폐기|시식/.test(q))return localLoss(qq,{Ls},pl);if(DS)return localSales(/매출|월별|일별|요일|감소|증가|어제|오늘|\d+월/.test(qq)?qq:qq+' 매출',{Ls},pl)}
+      return `<p><b>${esc(pl)} ${hf}~${ht}시 판매</b> <span style="color:var(--sub);font-size:13px">26년 1~12월 누적</span></p><p>${esc(won(g.amt))} · ${g.q.toLocaleString()}개</p><p><b>상품 TOP 10</b></p>`+bars(r.items.map(x=>({...x,pamt:undefined})),'amt',x=>x.name,v=>won(v))+'<p class="s">시간대별 상품 데이터는 1~12월 누적만 있어요(날짜별 시간대는 대분류 단위).</p>'}}if(LS&&/로스|폐기|시식/.test(q))return localLoss(qq,{Ls},pl);if(DS)return localSales(/매출|월별|일별|요일|감소|증가|어제|오늘|\d+월/.test(qq)?qq:qq+' 매출',{Ls},pl)}
   if(LS&&/로스|폐기|시식|loss/i.test(q))return localLoss(q);
   if(DS&&!/진행/.test(q)&&!hourRange(q)[0]&&(lossDates(q)[0]||/월별|일별|요일|일평균|전년|작년|감소|증가|줄어|늘어|빠진|떨어/.test(q)))return localSales(q);
   const n=norm(q),[hf,ht]=hourRange(q);
@@ -4836,13 +4836,13 @@ function local(q){
 
 /* ---------- AI 답변 ---------- */
 const INSTR=`너는 '데이터봇'. PC이촌점(베이커리 직영점) 점장을 돕는 매장 데이터 비서다. 반드시 도구로 데이터를 조회한 뒤 숫자로 답하고, 데이터에 없는 건 지어내지 마라. 데이터 마지막 날은 ${CUR1}(${'일월화수목금토'[new Date(CUR1+'T00:00:00').getDay()]})이다. '어제'·'오늘'은 이 날로 본다. ${MFULL?'':LASTM+'월은 '+LASTD+'일까지만 있는 진행 중인 달이라, 전년과 비교할 때는 전년도 같은 날짜까지만 비교한다.'}
-[1순위] sales_daily: 일자별 매출 2026-01-01~11-30과 2025년 1~12월. 매출·전년비 질문은 이 도구로 답하라. 기간 비교 기준: 기간/월/누적은 '전년 동기간(같은 날짜)', 하루·일별·요일별은 '전년 동요일(364일 전)'. 결과의 compare.basis를 답에 한 줄로 밝혀라. 전년비는 증감률(+/-%)과 증감액을 함께 적어라. loss_amt/loss_rate(로스÷매출)도 같이 온다.
-[보조] overview/ranking/search_products/product_hours: 상품×시간대 데이터(26년 1~11월 vs 25년 연간 1~12월). 상품별 시간대 분포는 product_hours로만 볼 수 있다. 이 데이터로 25년과 비교할 땐 반드시 '진행률 = 금년 누적 ÷ 25년 연간'으로만 표기하고 증감률이라 부르지 마라(ranking의 rate=진행률). 사용자가 '진행률'을 물을 때만 써라.
+[1순위] sales_daily: 일자별 매출 2026-01-01~12-31과 2025년 1~12월. 매출·전년비 질문은 이 도구로 답하라. 기간 비교 기준: 기간/월/누적은 '전년 동기간(같은 날짜)', 하루·일별·요일별은 '전년 동요일(364일 전)'. 결과의 compare.basis를 답에 한 줄로 밝혀라. 전년비는 증감률(+/-%)과 증감액을 함께 적어라. loss_amt/loss_rate(로스÷매출)도 같이 온다.
+[보조] overview/ranking/search_products/product_hours: 상품×시간대 데이터(26년 1~12월 vs 25년 연간 1~12월). 상품별 시간대 분포는 product_hours로만 볼 수 있다. 이 데이터로 25년과 비교할 땐 반드시 '진행률 = 금년 누적 ÷ 25년 연간'으로만 표기하고 증감률이라 부르지 마라(ranking의 rate=진행률). 사용자가 '진행률'을 물을 때만 써라.
 [용어] 답변에서 '리포트'라는 말 대신 매장 용어(진행 점검, 현황, 손익 분석, 보고)를 써라.
 [손익 분석] '어디가 몇% 악화/개선' 같은 질문은 비용 항목의 순매출 대비 비중(점유비) 변화(%p)와 금액 증감률로 설명하라. 점포이익률 변화도 같이.
 [손익] pl_query: 월별 손익(진행 실적) 2025-01~2026-10. 중요: 이 매장에서 '원가'는 '제상품원가'(= 본사·식유통·직사입 실금액 + 출하마진)를 그달 원가로 본다. '원가'·'원가율'을 물으면 제상품원가와 제상품원가÷순매출액으로 답하라(매출원가 아님). 항목=순매출액(부가세 제외, 다차원 총매출액과 다름), 매출원가(제상품원가·출하마진변경·제조기사), 일반관리비(인건비·제조지원·소모품비·감가상각비·임차료·전력비·지급수수료·기타경비(물류비·제휴카드 등)), 직접영업외수지, 점포이익, 본부경비, 사업부이익, 지원비용 합계, 영업이익, 영업외수지, 경상이익 등 95개. month_from/month_to=YYYY-MM, items=항목명 배열(하나만 주면 월별 추이 포함). 결과: cur/prev(전년 같은 달)/diff/yoy/ratio(매출비 %)/progress(25년 연간 대비). 비용 항목은 증가가 부담 증가라는 점을 고려해 해석하라. 11월 손익은 아직 없다.
 [로스 기준] 로스에는 폐기·기부·간식(직원)·고객증정 등을 넣고, '기타'(재베이킹·가공)만 로스가 아니므로 제외한다(loss_query 결과에 이미 빠져 있음).
-[로스] loss_query: 판매로스 2025-01-01~2026-11-30 일자별·상품별(기본 조회는 26년, 전년 자동 비교). 유형=시식,비매,서비스,고객증정,간식,교육,기부,폐기,폐기원료,기타,군장병 교환쿠폰,행사. share=로스점유비(로스÷로스발생상품 판매, 본사 기준). loss_rate_vs_sales=로스÷매출. 로스도 25년 1~12월 데이터가 있어 자동으로 전년 비교(prev_loss_amt, loss_yoy, prev_loss_rate_vs_sales)가 온다. 비교 기준은 compare.basis. 로스는 증가가 나쁜 것이다.
+[로스] loss_query: 판매로스 2025-01-01~2026-12-31 일자별·상품별(기본 조회는 26년, 전년 자동 비교). 유형=시식,비매,서비스,고객증정,간식,교육,기부,폐기,폐기원료,기타,군장병 교환쿠폰,행사. share=로스점유비(로스÷로스발생상품 판매, 본사 기준). loss_rate_vs_sales=로스÷매출. 로스도 25년 1~12월 데이터가 있어 자동으로 전년 비교(prev_loss_amt, loss_yoy, prev_loss_rate_vs_sales)가 온다. 비교 기준은 compare.basis. 로스는 증가가 나쁜 것이다.
 주방 질문(뭘 늘리고 줄일지, 품절, 생산량, 컷오프·단종)은 production_check로 답하고(cutoff=적게 만드는데 많이 남는 컷오프·감산 추천 상품(is_new=true면 판매 시작 2주 이내 신규 → 반드시 '신규'라고 표시하고 판단 보류 권고. 2주 지나면 신규 아님), 시즌 상품은 이미 제외됨). 브런치·음료·케이터링·옵션처럼 주문 후 만드는 상품과 OEM·주류 같은 완제품은 매장에서 미리 만들지 않으므로 늘리기/줄이기/컷오프 대상이 아니다(production_check에서 이미 제외됨), 상품마다 '하루 몇 개' 단위로 구체적으로 제안하라. 남은 수량 데이터는 로스 기록 기준이라 실제 생산량과 다를 수 있다고 한 줄 덧붙여라.
 매장 파트: 제빵=대분류 제빵, 샌드=델리+케이터링, 음료=음료, 케익=케이크, 홀(선물)=선물류+OEM+주류+와인+소모품+소모+재료. 파트를 물으면 sales_daily/loss_query의 filter.Ls에 대분류 배열을 넣어라(예: {Ls:['델리','케이터링']}).
 시간대는 6~23시(정수). 상품명이 애매하면 search_products로 찾아라.
@@ -4852,7 +4852,7 @@ const tools=[
   {name:'categories',description:'대분류>중분류>소분류 목록',inputSchema:{type:'object',properties:{}},execute:()=>T.categories()},
   {name:'search_products',description:'상품명/분류명 부분일치 검색. 합계(q,amt=금년 누적, pq,pamt=25년 연간, rate=진행률%) 반환',inputSchema:{type:'object',properties:{query:{type:'string'},limit:{type:'integer'}},required:['query']},execute:T.search_products},
   {name:'product_hours',description:'한 상품의 시간대별 수량·매출(금년 누적/25년 연간)',inputSchema:{type:'object',properties:{name:{type:'string'}},required:['name']},execute:T.product_hours},
-  {name:'sales_daily',description:'일자별 매출 2026(기본 2026-01-01~11-30) + 자동 전년 비교. group=day|month|weekday|hour|L(대분류)|M(중분류)|product. date_from/date_to=YYYY-MM-DD(2026 날짜로). filter={L,Ls(대분류 배열=파트),M,name_contains}. order=desc|asc|diff_asc|diff_desc|yoy_asc|yoy_desc|loss_amt|loss_rate. total·items: q,amt,days,prev_q,prev_amt,yoy(%),diff,loss_amt,loss_rate. compare.basis/range=비교 기준.',
+  {name:'sales_daily',description:'일자별 매출 2026(기본 2026-01-01~12-31) + 자동 전년 비교. group=day|month|weekday|hour|L(대분류)|M(중분류)|product. date_from/date_to=YYYY-MM-DD(2026 날짜로). filter={L,Ls(대분류 배열=파트),M,name_contains}. order=desc|asc|diff_asc|diff_desc|yoy_asc|yoy_desc|loss_amt|loss_rate. total·items: q,amt,days,prev_q,prev_amt,yoy(%),diff,loss_amt,loss_rate. compare.basis/range=비교 기준.',
    inputSchema:{type:'object',properties:{group:{type:'string'},date_from:{type:'string'},date_to:{type:'string'},filter:{type:'object'},order:{type:'string'},limit:{type:'integer'}}},execute:a=>T.sales_daily(a)},
   {name:'pl_query',description:'월별 손익(진행 실적) 2025-01~2026-10. month_from/month_to=YYYY-MM(기본: 26년 1월~최근월 누적), items=항목명 배열(생략 시 주요 항목). 전년 같은 달과 비교, 매출비 포함. 항목명을 모르면 items 없이 호출하면 all_item_names가 온다.',
    inputSchema:{type:'object',properties:{month_from:{type:'string'},month_to:{type:'string'},items:{type:'array',items:{type:'string'}}}},execute:a=>T.pl_query(a)},
@@ -5065,7 +5065,7 @@ if(LS)mergeDispDon();if(LS)LSEX=new Set(LOSS_EXCLUDE.map(t=>LS.types.indexOf(t))
     $('#cats').innerHTML=st.items.filter(c=>c.amt>0).map(c=>`<div class="br"><span>${esc(c.key)}</span><span class="t"><i style="width:${(c.amt/st.items[0].amt*100).toFixed(1)}%"></i></span><span class="v">${esc(won(c.amt))} ${yoyH(c.amt,c.prev_amt)}</span></div>`).join('')}
   else $('#kpis').innerHTML=[[won(t.amt),'금년 누적 매출'],[t.qty.toLocaleString()+'개','금년 판매 수량'],[prog(t.amt,t.prev_amt).toFixed(1)+'%','25년 연간 대비 진행률',1],[dWon(t.amt-t.prev_amt),'진행 증감 (금년 누적 − 25년 연간)',1]]
     .map(([v,l,d])=>`<div class="kpi"><b class="${d?'d':''}">${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
-  if(!st)$('#warn').textContent=`조회 ${j.meta.cur} · 대비 ${j.meta.prev}(연간). 대비가 25년 1년 전체라 증감률 대신 진행률(금년 누적 ÷ 25년 연간)로 표시해요. 참고로 11/30 기준 연간 경과일은 91.5%예요.`;
+  if(!st)$('#warn').textContent=`조회 ${j.meta.cur} · 대비 ${j.meta.prev}(연간). 대비가 25년 1년 전체라 증감률 대신 진행률(금년 누적 ÷ 25년 연간)로 표시해요. 12/31까지 연간 전체가 반영돼 있어요.`;
   if(!st)$('#cats').innerHTML=o.by_category.filter(c=>c.amt>0).map(c=>`<div class="br"><span>${esc(c.name)}</span><span class="t"><i style="width:${(c.amt/o.by_category[0].amt*100).toFixed(1)}%"></i></span><span class="v">${esc(won(c.amt))} (${pctH(c.amt,c.pamt)})</span></div>`).join('');
   drawHours();
   if(LS){const lq=T.loss_query({group:'month'});const lt=lq.total;
